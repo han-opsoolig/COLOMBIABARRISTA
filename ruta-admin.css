@@ -1,0 +1,6 @@
+#route-admin-form .cb-team-route__calendar{margin-bottom:.7rem}
+#route-admin-form :is(input:not([type="checkbox"]),textarea,select){width:100%;display:block;margin:.2rem 0 .55rem;color:#f7f2df;background:#172c22;border:1px solid #789484;border-radius:.5rem;font:inherit;min-height:44px;padding:.4rem .6rem}
+#route-admin-fields{border:1px solid #597563;border-radius:.55rem;margin:0;padding:.75rem;min-width:0}#route-admin-fields:disabled{opacity:.65}
+#route-admin-fields legend{padding:0 .35rem;font-weight:750;color:#f7f2df}
+#route-admin-form .cb-team-route__publish{min-height:44px;display:flex;align-items:center;gap:.6rem}
+#route-admin-publish{width:1.2rem;height:1.2rem;flex:none;accent-color:#dcff70}

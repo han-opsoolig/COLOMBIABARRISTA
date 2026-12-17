@@ -8,3 +8,5 @@ chat-schema.sql
 
 staff-access-v2.sql
 test-staff-access-v2.sql
+team-routes.sql
+test-team-routes.sql

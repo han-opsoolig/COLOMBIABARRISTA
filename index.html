@@ -43,6 +43,8 @@
     <link rel="stylesheet" href="./club-panels.css">
     <link rel="stylesheet" href="./club-content.css">
     <link rel="stylesheet" href="./ruta.css">
+    <link rel="stylesheet" href="./ruta-diaria.css">
+    <link rel="stylesheet" href="./ruta-admin.css">
 </head>
 <body class="club">
 
@@ -218,6 +220,34 @@
                         <button id="trib-account-play" type="button" class="cb-action" aria-controls="trib-audio" hidden>Escuchar en vivo</button>
                         <p id="trib-account-status" role="status"></p>
                     </div>
+<details id="team-route" class="cb-team-route" hidden>
+  <summary class="cb-team-route__trigger">
+    <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5ZM8.5 4v13.5M15.5 6.5V20"/>
+    </svg>
+    <span>Ruta diaria de mi equipo</span>
+  </summary>
+  <div class="cb-team-route__body">
+    <h3>Ruta del día</h3>
+    <p>Equipo de tu cuenta: <strong id="team-route-team"></strong>. Las fechas corresponden a Bogotá.</p>
+    <div class="cb-team-route__calendar">
+      <label for="team-route-date">Fecha de la ruta<input id="team-route-date" type="date"></label>
+      <div class="cb-team-route__steps" role="group" aria-label="Cambiar fecha">
+        <button type="button" id="team-route-prev" aria-label="Día anterior">←</button>
+        <button type="button" id="team-route-today">Hoy</button>
+        <button type="button" id="team-route-next" aria-label="Día siguiente">→</button>
+      </div>
+    </div>
+    <p id="team-route-status" role="status"></p>
+    <button type="button" id="team-route-retry" hidden>Volver a consultar</button>
+    <article id="team-route-result" hidden aria-labelledby="team-route-title">
+      <h4 id="team-route-title"></h4>
+      <p id="team-route-place" hidden></p>
+      <p id="team-route-note" hidden></p>
+      <a id="team-route-source" target="_blank" rel="noopener noreferrer" hidden>Ver fuente oficial (abre otra pestaña)</a>
+    </article>
+  </div>
+</details>
                 </section>
                 <nav class="cb-role-links" aria-label="Accesos de tu cuenta">
                     <a class="cb-action" id="account-tribuna-link" href="#member-tribuna" hidden>Radio</a>
@@ -589,6 +619,51 @@
   <p>Conteo agregado informado por AzuraCast. No equivale a personas únicas ni a cuentas registradas.</p>
   <p id="admin-station-checked" hidden>Última consulta: <time id="admin-station-time"></time> (hora de Bogotá).</p>
 </section>
+<details id="route-admin" class="cb-team-route" hidden>
+  <summary class="cb-team-route__trigger">
+    <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5ZM8.5 4v13.5M15.5 6.5V20"/></svg>
+    <span>Administrar rutas diarias</span>
+  </summary>
+  <div class="cb-team-route__body">
+    <p>Usa datos confirmados. Cambiar la fecha o el equipo vuelve a cargar los datos guardados.</p>
+    <form id="route-admin-form" method="post" autocomplete="off">
+      <div class="cb-team-route__calendar">
+        <label for="route-admin-date">Fecha (Bogotá)<input id="route-admin-date" type="date" required></label>
+        <label for="route-admin-team">Equipo
+          <select id="route-admin-team" required>
+            <option value="">Elige un equipo</option>
+            <option value="AtleticoBucaramanga">Atlético Bucaramanga</option>
+            <option value="AtleticoNacional">Atlético Nacional</option>
+            <option value="AmericaDeCali">América de Cali</option>
+            <option value="Millonarios">Millonarios</option>
+            <option value="SantaFe">Independiente Santa Fe</option>
+            <option value="Junior">Junior</option>
+            <option value="DeportivoCali">Deportivo Cali</option>
+            <option value="Medellin">Independiente Medellín</option>
+            <option value="OnceCaldas">Once Caldas</option>
+            <option value="DeportesTolima">Deportes Tolima</option>
+            <option value="Pereira">Deportivo Pereira</option>
+          </select>
+        </label>
+      </div>
+      <p id="route-admin-existing"></p>
+      <fieldset id="route-admin-fields" disabled>
+        <legend>Información de la ruta</legend>
+        <label for="route-admin-title">Título<input id="route-admin-title" maxlength="120" required></label>
+        <label for="route-admin-city">Ciudad<input id="route-admin-city" maxlength="100" required></label>
+        <label for="route-admin-venue">Recinto<input id="route-admin-venue" maxlength="140" required></label>
+        <label for="route-admin-details">Detalles (opcional)<textarea id="route-admin-details" rows="3" maxlength="1000"></textarea></label>
+        <label for="route-admin-source">Fuente oficial HTTPS (opcional)<input id="route-admin-source" maxlength="512" type="url" aria-describedby="route-admin-source-note"></label>
+        <p id="route-admin-source-note"><small>Dimayor, Federación Colombiana de Fútbol o una entidad .gov.co.</small></p>
+        <label class="cb-team-route__publish" for="route-admin-publish"><input type="checkbox" id="route-admin-publish" autocomplete="off"> Publicar para los miembros de este equipo</label>
+        <p><small>Sin marcar se guarda como borrador, incluso si antes estaba publicada.</small></p>
+        <button id="route-admin-save" type="submit" disabled>Guardar ruta</button>
+      </fieldset>
+    </form>
+    <p id="route-admin-status" role="status"></p>
+    <button type="button" id="route-admin-retry" hidden>Volver a consultar</button>
+  </div>
+</details>
         <section aria-labelledby="admin-chart-title">
             <h3 id="admin-chart-title">Actividad y registros · 14 días</h3>
             <p>Totales diarios en horario de Colombia, sin contenidos ni datos de participantes. No representan cifras de audiencia.</p>
@@ -632,6 +707,9 @@
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
     <script src="./ruta.js"></script>
+    <script src="./ruta-diaria.js"></script>
+    <script src="./ruta-admin.js"></script>
+    <script src="./ruta-mapa-tap.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>
