@@ -93,6 +93,33 @@
             </div>
         </section>
 
+        <section class="cb-chat" id="chat-en-vivo" aria-labelledby="cb-chat-title">
+            <p class="cb-chat-kicker">La tribuna · Conversación</p>
+            <h2 id="cb-chat-title">Chat en vivo</h2>
+            <p>Comenta lo que suena con respeto. Los mensajes se ven públicamente con un alias. No compartas datos personales.</p>
+            <div class="cb-chat-window" id="cb-chat-window" tabindex="0" role="region" aria-label="Mensajes de la tribuna"><ol id="cb-chat-feed" class="cb-chat-feed"></ol></div>
+            <p id="cb-chat-state" class="cb-chat-state" role="status">Cargando mensajes…</p>
+            <p id="cb-chat-guest">Puedes leer sin cuenta. <a href="#auth-section">Inicia sesión para comentar.</a></p>
+            <p id="cb-chat-moderator" hidden><strong>Modo DJ:</strong> puedes ocultar o volver a mostrar mensajes públicos.</p>
+            <form id="cb-chat-form" method="post" hidden>
+                <label for="cb-chat-message">Tu mensaje</label>
+                <textarea id="cb-chat-message" maxlength="560" rows="2" aria-describedby="cb-chat-count" required></textarea>
+                <div class="cb-chat-actions">
+                    <div class="cb-chat-emoji" role="group" aria-label="Añadir emoji">
+                        <button type="button" data-chat-emoji="⚽" aria-label="Añadir balón">⚽</button>
+                        <button type="button" data-chat-emoji="🙌" aria-label="Añadir celebración">🙌</button>
+                        <button type="button" data-chat-emoji="🔥" aria-label="Añadir fuego">🔥</button>
+                        <button type="button" data-chat-emoji="💛" aria-label="Añadir corazón amarillo">💛</button>
+                        <button type="button" data-chat-emoji="🎵" aria-label="Añadir nota musical">🎵</button>
+                    </div>
+                    <span id="cb-chat-count">0 de 280 caracteres</span>
+                    <button id="cb-chat-submit" type="submit" disabled>Enviar</button>
+                </div>
+            </form>
+            <p id="cb-chat-feedback" class="cb-chat-state" role="status"></p>
+            <noscript><p>Activa JavaScript para leer y participar en el chat.</p></noscript>
+        </section>
+
         <!-- VIDEO OFICIAL DE YOUTUBE -->
         <div style="width: 100%; max-width: 900px; margin: 2rem auto;">
 
@@ -464,8 +491,6 @@
 
                 </div>
 
-                <label class="cb-preference"><input id="regRadio" type="checkbox"> Quiero activar la radio en mi cuenta</label>
-                <p class="cb-choice-note">Puedes cambiarlo después. La radio no empieza sola.</p>
                 <button type="submit"
                         disabled
                         class="btn-console"
@@ -634,6 +659,8 @@
 
                 </div>
 
+                <label class="cb-preference"><input id="regRadio" type="checkbox"> Quiero activar la radio en mi cuenta</label>
+                <p class="cb-choice-note">Puedes cambiarlo después. La radio no empieza sola.</p>
                 <button type="submit"
                         disabled
                         class="btn-console"
@@ -665,6 +692,7 @@
             <a href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Biblioteca musical en AzuraCast</a>
           </section>
         </div>
+        <p><a href="#chat-en-vivo" class="cb-action">Moderar el chat de la tribuna</a></p>
         <div id="dj-web-frame"></div>
         <details id="dj-rehearsal">
           <summary>Mezclador de ensayo · No está al aire</summary>
@@ -707,6 +735,7 @@
 
     <!-- FUNCIONALIDAD DE LA PORTADA -->
     <script src="./cabina.js"></script>
+    <script src="./live-chat.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>

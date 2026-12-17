@@ -138,7 +138,7 @@ function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
 }
 
-let currentAccount=null,currentRole=null,roleSeq=0,rehearsal=null;
+let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null;
 function el(id){return document.getElementById(id);}
 function changeAccountRadio(active){
     el('account-radio-enabled').checked=active;
@@ -167,6 +167,7 @@ function openAccountView(id,force){
 }
 function showAccountRole(role,move=true){
     currentRole=role;clearRole();
+    window.CBLiveChat?.setAccount(currentAccountUser,role);
     el('account-role-status').textContent=role==='dj'?'Acceso DJ confirmado.':role==='listener'?'Acceso de oyente.':'No se pudo comprobar el perfil. La cabina permanece cerrada.';
     el('account-title').textContent=role==='dj'?'Mi cuenta · DJ':role==='listener'?'Mi cuenta · Oyente':'Mi cuenta';
     if(role==='listener')el('account-listener').hidden=false;
@@ -187,6 +188,8 @@ async function confirmRole(userId,marker,force=false){
 }
 function renderSession(session,force=false){
     const user=session?.user??null,signedIn=!!user;
+    currentAccountUser=user;
+    window.CBLiveChat?.setAccount(user,user?.id===currentAccount?currentRole:null);
     el('sessionPanel').hidden=!signedIn;
     el('authTabs').style.display=signedIn?'none':'';
     el('sessionEmail').textContent=signedIn?'Sesión iniciada: '+user.email:'';
@@ -355,6 +358,7 @@ async function initializeAuth() {
     try {
         if (!window.supabase) throw new Error('SDK unavailable');
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+        window.CBLiveChat?.mount(authClient);
         authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
         const { data, error } = await authClient.auth.getSession();
         if (error) throw error;
