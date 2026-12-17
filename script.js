@@ -187,6 +187,10 @@ async function submitAuth(event, mode) {
         let result;
 
         if (registering) {
+            if (password.length < 12) {
+                showAuthMessage('Usa una contraseña de al menos 12 caracteres.');
+                return;
+            }
             const equipoSeleccionado = document.getElementById('regEquipo').value;
             const equipo = equipoSeleccionado === 'OtroEquipo' ? document.getElementById('regOtroEquipo').value.trim() : equipoSeleccionado;
             const barraSelect = document.getElementById('regBarraOficial').value;
@@ -244,6 +248,11 @@ async function handleLogout() {
 }
 
 async function initializeAuth() {
+    const local = location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (location.protocol !== 'https:' && !local) {
+        showAuthMessage('Abre la versión HTTPS para iniciar sesión o registrarte.');
+        return;
+    }
     try {
         if (!window.supabase) throw new Error('SDK unavailable');
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
@@ -251,6 +260,10 @@ async function initializeAuth() {
         const { data, error } = await authClient.auth.getSession();
         if (error) throw error;
         renderSession(data.session);
+        for (const button of document.querySelectorAll('#auth-section form button[type="submit"]')) {
+            button.disabled = false;
+        }
+        showAuthMessage('');
     } catch (error) {
         console.error('[Colombia Barrista] Inicialización Supabase:', error);
         showAuthMessage(authError(error));

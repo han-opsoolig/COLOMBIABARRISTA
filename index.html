@@ -102,6 +102,7 @@
         <a href="#auth-section" class="btn-console" onclick="reproducirAudioInicio()">
             Acceso VIP / Registro
         </a>
+        <a href="./radio/" class="btn-console">Escuchar la radio</a>
 
     </section>
 
@@ -320,7 +321,8 @@
 
         <div class="auth-box card">
 
-            <p id="authMessage" role="status" aria-live="polite"></p>
+            <p id="authMessage" role="status" aria-live="polite">Preparando el acceso…</p>
+            <noscript><p>Activa JavaScript para iniciar sesión o registrarte.</p></noscript>
 
             <!-- SESIÓN ACTIVA -->
             <div id="sessionPanel" hidden>
@@ -360,6 +362,7 @@
             <!-- FORMULARIO DE INICIO DE SESIÓN -->
             <form id="formLogin"
                   class="auth-form"
+                  method="post"
                   onsubmit="handleLogin(event)">
 
                 <h2 class="font-display text-primary">
@@ -395,16 +398,19 @@
                 </div>
 
                 <button type="submit"
+                        disabled
                         class="btn-console"
                         style="width: 100%; margin-top: 1rem;">
                     Entrar a la Plataforma
                 </button>
+                <p><a href="./recuperar/">¿Olvidaste tu contraseña?</a></p>
 
             </form>
 
             <!-- FORMULARIO DE REGISTRO -->
             <form id="formRegister"
                   class="auth-form"
+                  method="post"
                   style="display: none;"
                   onsubmit="handleRegister(event)">
 
@@ -435,9 +441,9 @@
                     <input type="password"
                            id="regPassword"
                            autocomplete="new-password"
-                           minlength="8"
+                           minlength="12"
                            required
-                           placeholder="Crea una contraseña segura">
+                           placeholder="Mínimo 12 caracteres">
 
                 </div>
 
@@ -560,6 +566,7 @@
                 </div>
 
                 <button type="submit"
+                        disabled
                         class="btn-console"
                         style="width: 100%; margin-top: 1rem;">
                     Registrarme Ahora
@@ -597,4 +604,7 @@
     <!-- CONEXIÓN CON SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- FUNCIONALI
+    <!-- FUNCIONALIDAD DE LA PORTADA -->
+    <script src="./script.js"></script>
+</body>
+</html>
