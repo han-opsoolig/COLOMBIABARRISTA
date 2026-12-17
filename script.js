@@ -145,6 +145,8 @@ function clearRole(){
     window.CBLiveChat?.setAccount(null,null);
     window.CBAccessPanels?.setAccount(null,null);
     window.CBAdminStation?.setAccess(false);
+    window.CBTeamRoute?.setAccount(null,false);
+    window.CBRouteAdmin?.setAccount(null,false);
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
@@ -195,6 +197,8 @@ function showAccountRole(role,move){
     window.CBLiveChat?.setAccount(valid?currentAccountUser:null,dj||admin?'dj':'listener');
     window.CBAccessPanels?.setAccount(dj||admin?currentAccountUser:null,role);
     window.CBAdminStation?.setAccess(admin);
+    window.CBTeamRoute?.setAccount(currentAccountUser,listener);
+    window.CBRouteAdmin?.setAccount(currentAccountUser,admin);
     if(valid)window.dispatchEvent(new Event('cb-radio-refresh'));
     if(valid&&(changed||move)){
         if(admin&&dj&&move)selectStaffPanel(false);
@@ -386,6 +390,8 @@ async function initializeAuth() {
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         window.CBLiveChat?.mount(authClient);
         window.CBAccessPanels?.mount(authClient);
+        window.CBTeamRoute?.mount(authClient);
+        window.CBRouteAdmin?.mount(authClient);
         authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
         const { data, error } = await authClient.auth.getSession();
         if (error) throw error;

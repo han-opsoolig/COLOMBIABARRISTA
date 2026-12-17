@@ -1,0 +1,19 @@
+#team-route[hidden],#team-route [hidden]{display:none!important}
+.cb-team-route{margin:1rem 0;color:#f7f2df;border:1px solid #597563;border-radius:.85rem;background:#0a0f0c;text-align:left;overflow-wrap:anywhere}
+.cb-team-route__trigger{display:flex;align-items:center;gap:.65rem;width:100%;padding:.7rem .85rem;min-height:44px;color:#dcff70;font-weight:780;cursor:pointer;list-style:none}
+.cb-team-route__trigger::-webkit-details-marker{display:none}.cb-team-route__trigger svg{flex:none}
+.cb-team-route__trigger::after{content:"+";margin-inline-start:auto;font-size:1.25em}
+.cb-team-route[open]>.cb-team-route__trigger{border-bottom:1px solid #597563}.cb-team-route[open]>.cb-team-route__trigger::after{content:"−"}
+.cb-team-route__body{padding:clamp(.75rem,3vw,1.25rem)}
+.cb-team-route__body h3,.cb-team-route__body h4{margin:.2rem 0 .48rem;color:#f7f2df}
+.cb-team-route__calendar,.cb-team-route__steps{display:flex;flex-wrap:wrap;align-items:end;gap:.4rem .65rem}
+.cb-team-route__calendar label{flex:0 1 14rem;color:#f7f2df;font-size:.88rem;font-weight:700}
+.cb-team-route__calendar input,.cb-team-route button{display:block;min-height:44px;min-width:44px;padding:.35rem .65rem;color:#f7f2df;background:#172c22;border:1px solid #789484;border-radius:.5rem;font:inherit}
+.cb-team-route__calendar input{width:100%;margin-top:.2rem;color-scheme:dark}
+.cb-team-route button{cursor:pointer}
+.cb-team-route :focus-visible{outline:3px solid #dcff70;outline-offset:3px}
+#team-route-result{margin-top:.6rem;padding:.8rem;border:1px solid #597563;border-radius:.55rem;background:#102019}
+#team-route-note{white-space:pre-wrap}#team-route-source{display:inline-flex;align-items:center;min-height:44px;color:#dcff70;text-underline-offset:.2em}
+@media(max-width:34rem){.cb-team-route__calendar label{flex:1 1 100%}.cb-team-route__steps{justify-content:space-between;width:100%}.cb-team-route__steps button{flex:1}}
+
+.cb-route-pin--tappable{cursor:pointer}
