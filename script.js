@@ -153,6 +153,27 @@ function clearRole(){
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
+function mountRehearsal(){
+    const studio=el('dj-rehearsal'), cabin=el('cabina-dj');
+    if(!studio?.open||cabin.hidden||rehearsal||!canDj()||!currentAccount||!authClient)return;
+    const root=el('dj-rehearsal-mount');
+    root.replaceChildren(el('dj-template').content.cloneNode(true));
+    try{
+        rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});
+    }catch{
+        const message=document.createElement('p'), retry=document.createElement('button');
+        message.setAttribute('role','status');
+        message.textContent='No se pudo iniciar la consola de mezcla.';
+        retry.type='button';retry.className='cb-action';retry.textContent='Volver a abrir la consola';
+        retry.addEventListener('click',mountRehearsal,{once:true});
+        root.replaceChildren(message,retry);
+    }
+}
+function revealRehearsal(){
+    if(!canDj()||el('cabina-dj').hidden)return;
+    el('dj-rehearsal').open=true;
+    mountRehearsal();
+}
 function openAccountView(id,force){
     if(!force && location.hash && !['#auth-section',...privateViews].includes(location.hash))return;
     const panel=el(id);
@@ -168,7 +189,10 @@ function selectStaffPanel(wantCabina){
     if(!wantCabina){
         rehearsal?.destroy();clearRehearsalMount();
         el('dj-web-frame').replaceChildren();el('dj-web-open').disabled=false;el('dj-rehearsal').open=false;
-    }else window.dispatchEvent(new Event('cb-radio-refresh'));
+    }else{
+        revealRehearsal();
+        window.dispatchEvent(new Event('cb-radio-refresh'));
+    }
     openAccountView(wantCabina?'cabina-dj':'panel-admin',true);
 }
 el('account-dj-link').addEventListener('click',event=>{if(canAdmin()&&canDj()){event.preventDefault();selectStaffPanel(true);}});
@@ -206,8 +230,12 @@ function showAccountRole(role,move){
     weeklyTravelAdmin?.setAccess(admin);
     if(valid)window.dispatchEvent(new Event('cb-radio-refresh'));
     if(valid&&(changed||move)){
-        if(admin&&dj&&move)selectStaffPanel(false);
-        else openAccountView(accountView(),true);
+        if(admin&&dj&&(move||location.hash==='#cabina-dj')){
+            selectStaffPanel(location.hash==='#cabina-dj');
+        }else{
+            if(dj&&!admin)revealRehearsal();
+            openAccountView(accountView(),true);
+        }
     }
 }
 async function confirmRole(userId,marker,force=false){
@@ -277,11 +305,8 @@ el('dj-web-open').addEventListener('click',()=>{
     el('dj-web-frame').replaceChildren(frame);
     el('dj-web-open').disabled=true;
 });
-el('dj-rehearsal').addEventListener('toggle',()=>{
-    if(!el('dj-rehearsal').open||rehearsal||!canDj()||!currentAccount)return;
-    const root=el('dj-rehearsal-mount');root.append(el('dj-template').content.cloneNode(true));
-    try{rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});}catch{root.textContent='No se pudo cargar el mezclador de ensayo.';}
-});
+el('dj-rehearsal').addEventListener('toggle',mountRehearsal);
+el('cabina-dj').querySelector('a[href="#dj-rehearsal"]')?.addEventListener('click',revealRehearsal);
 window.addEventListener('cb-station-mode',event=>{
     const mode=event.detail;
     el('dj-station-status').textContent=mode==='live'?'Al aire · locución en directo':mode==='auto'?'Al aire · rotación automática 24/7':mode==='off'?'Emisora fuera del aire':'Estado de la emisora sin confirmar';
