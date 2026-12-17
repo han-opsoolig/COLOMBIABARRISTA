@@ -1,0 +1,32 @@
+/* Diseño original: líneas de cancha dibujadas en CSS. Sin recursos externos. */
+.trib-radio{--grass:#081b14;--ink:#f5f3e8;--lime:#dcff79;--muted:#b9cbbd;position:relative;isolation:isolate;overflow:hidden;width:min(100%,900px);margin:1.4rem auto 0;text-align:left;color:var(--ink);border:1px solid #385849;border-radius:1.25rem;background:linear-gradient(94deg,#081b14 11%,#102d20 68%,#193b25);box-shadow:0 16px 42px #0007;scroll-margin-top:1rem}
+.trib-radio [hidden]{display:none!important}
+.trib-radio::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#f9d447 0 50%,#4078df 50% 75%,#e95759 75%);z-index:2}
+.trib-radio__body{position:relative;padding:clamp(1.05rem,3vw,2.15rem);max-width:49rem}
+.trib-radio__top,.trib-radio__actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .9rem}
+.trib-radio__kicker,.trib-radio__badge{margin:0;letter-spacing:.13em;text-transform:uppercase;font-size:.72rem;font-weight:800;line-height:1.5}
+.trib-radio__kicker{color:var(--muted)}
+.trib-radio__kicker span{color:var(--lime);padding-inline:.25rem}
+.trib-radio__badge{color:var(--ink);border:1px solid #a2bca25c;border-radius:999px;padding:.28rem .6rem;background:#10261a}
+.trib-radio__badge[data-live="true"]{color:#101b0a;background:var(--lime);border-color:var(--lime)}
+#trib-title{margin:.45rem 0 0;font-family:system-ui,sans-serif;font-weight:900;line-height:1.03;letter-spacing:-.065em;text-transform:uppercase;text-wrap:balance;font-size:clamp(2rem,6.2vw,4.2rem);color:var(--ink)}
+#trib-title em{font-style:normal;color:var(--lime)}
+.trib-radio__intro{color:var(--muted);margin:.55rem 0 1rem;font-size:.95rem;line-height:1.4}
+.trib-radio__track{margin:.25rem 0 1rem;padding:.55rem .75rem;max-width:30rem;border-inline-start:3px solid var(--lime);background:#081b14a6;border-radius:0 .5rem .5rem 0;overflow-wrap:anywhere}
+.trib-radio__track small{color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.trib-radio__track p{margin:.12rem 0;font-weight:750;line-height:1.35}
+#trib-artist{color:var(--muted);font-size:.82rem;font-weight:500}
+.trib-play,.trib-link{min-height:44px;display:inline-flex;align-items:center;gap:.55rem;justify-content:center;font:700 .9rem system-ui,sans-serif;text-decoration:none;border-radius:.63rem;padding:.55rem .85rem;line-height:1.25}
+.trib-play{color:#111a08;background:var(--lime);border:1px solid var(--lime);cursor:pointer;text-align:center}
+.trib-play:hover{background:#efffa8;color:#111a08}
+.trib-link{color:var(--ink);background:#0d2119;border:1px solid #597765}
+.trib-link:hover{color:var(--lime);border-color:var(--lime)}
+.trib-radio :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.trib-radio__status{margin:.55rem 0 0;line-height:1.35;font-size:.78rem;color:var(--muted)}
+.trib-radio__status:empty{display:none}
+.trib-pitch{position:absolute;z-index:-1;top:-30%;right:-15%;height:155%;width:62%;pointer-events:none;transform:rotate(-17deg);opacity:.48;mask-image:linear-gradient(90deg,transparent 4%,#000 44%)}
+.trib-pitch span{position:absolute;display:block;border:1px solid #d4eac969}
+.trib-pitch span:nth-child(1){inset:12% 8%;border-radius:4px;background:repeating-linear-gradient(90deg,#7cbb602a 0 12%,transparent 12% 24%)}
+.trib-pitch span:nth-child(2){left:49%;height:76%;top:12%;border-width:0 0 0 1px}
+.trib-pitch span:nth-child(3){top:50%;left:49%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+@media(max-width:520px){.trib-pitch{width:86%;opacity:.29}.trib-radio__actions{gap:.45rem}.trib-play{width:100%}.trib-link{padding-inline:.52rem}.trib-radio__intro{margin-bottom:.7rem}}
