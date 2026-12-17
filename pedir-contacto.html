@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-CO"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://cubrswxcnhvmltlnbmtg.supabase.co; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Pedir contacto · Colombia Barrista</title><link rel="stylesheet" href="./contacto.css">
+<script defer src="./supabase-js-2.120.1.js"></script><script defer src="./contacto.js"></script>
+</head><body>
+<a class="skip" href="#contenido">Saltar al contenido</a><main id="contenido" tabindex="-1">
+<p class="eyebrow">Colombia Barrista · Orientación</p><h1>Pedir contacto</h1>
+<p>Solicita que el responsable te escriba al correo de tu cuenta. Este canal no atiende emergencias, no presenta denuncias, no reemplaza a un abogado y no garantiza un plazo de respuesta. Si estás en peligro en Colombia, busca ayuda y <a href="tel:123">llama al 123</a>.</p>
+<p><a href="./privacidad-contacto.html">Aviso de tratamiento de datos</a></p>
+<p id="contact-state" role="status">Verificando la sesión…</p>
+<p id="contact-login" hidden><a href="./#auth-section">Inicia sesión en Colombia Barrista</a></p>
+<section id="contact-user" aria-labelledby="contact-heading" hidden>
+<h2 id="contact-heading">Solicita que te contacten</h2>
+<p>No te pediremos relato, ubicación, documentos ni datos nuevos. La respuesta, si procede, se hará por el correo de tu cuenta.</p>
+<form id="contact-form" autocomplete="off">
+<label class="consent" for="contact-consent"><input type="checkbox" required id="contact-consent" autocomplete="off"><span>Autorizo el uso de mi correo de cuenta exclusivamente para que me contacten sobre esta solicitud, según el aviso de tratamiento de datos.</span></label>
+<button id="contact-send" type="submit">Pedir contacto</button>
+<button id="contact-cancel" type="button" hidden>Cancelar esta solicitud</button>
+</form>
+<p id="contact-out" role="status"></p>
+</section>
+<div id="contact-op-access" hidden><button id="contact-op-load" type="button">Acceso del revisor</button><p id="contact-op-status" role="status"></p></div>
+<section id="contact-bandeja" aria-labelledby="contact-op-title" hidden><h2 id="contact-op-title">Bandeja privada</h2><div id="contact-op-results"></div></section>
+<noscript>Se necesita JavaScript para usar la solicitud privada.</noscript>
+</main></body></html>
