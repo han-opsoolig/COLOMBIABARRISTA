@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="./club-light.css">
     <link rel="stylesheet" href="./history.css">
     <link rel="stylesheet" href="./weekly-travel.css">
+    <link rel="stylesheet" href="./pro-dj.css">
 </head>
 <body class="club club--light">
 
@@ -531,13 +532,25 @@
     </section>
 
     <section id="cabina-dj" class="container cb-dj" hidden aria-labelledby="dj-title">
-        <p class="cb-kicker">Colombia Barrista · Locutor</p>
-        <h2 id="dj-title" tabindex="-1">Tu cabina de radio</h2>
-        <p id="dj-station-status">Consultando el estado de la emisora…</p>
-        <div class="cb-dj-panels">
+        <header class="pro-dj-room-head">
+          <div>
+            <p class="cb-kicker">Colombia Barrista · Área de locución</p>
+            <h2 id="dj-title" tabindex="-1">Cabina DJ</h2>
+            <p id="dj-station-status">Consultando el estado de la emisora…</p>
+          </div>
+          <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
+            <a class="cb-action" href="#dj-rehearsal">Consola de ensayo</a>
+            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Emisión en AzuraCast</a>
+          </nav>
+        </header>
+        <details id="dj-rehearsal" open>
+          <summary><span>Consola de ensayo</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
+          <div id="dj-rehearsal-mount" aria-label="Consola de ensayo de dos decks"></div>
+        </details>
+        <div class="cb-dj-panels" id="dj-en-vivo">
           <section class="panel">
-            <h3>Locución en vivo</h3>
-            <p>Abre Web DJ para usar tus credenciales de locutor. Los oyentes solo te escucharán si inicias la emisión allí.</p>
+            <h3>Emisión en vivo · AzuraCast</h3>
+            <p>La consola de arriba sirve para ensayar. Para salir al aire, abre Web DJ e inicia la transmisión con tus credenciales de locutor.</p>
             <button class="cb-action" id="dj-web-open" type="button">Cargar consola Web DJ</button>
             <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
           </section>
@@ -548,12 +561,8 @@
             <a href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Biblioteca musical en AzuraCast</a>
           </section>
         </div>
-        <p><a href="#chat-en-vivo" class="cb-action">Moderar el chat de la tribuna</a></p>
         <div id="dj-web-frame"></div>
-        <details id="dj-rehearsal">
-          <summary>Mezclador de ensayo · No está al aire</summary>
-          <div id="dj-rehearsal-mount"></div>
-        </details>
+        <p><a href="#chat-en-vivo" class="cb-action pro-dj-link--secondary">Moderar el chat de la tribuna</a></p>
     </section>
     <div id="member-chat" class="container" hidden role="region" aria-labelledby="cb-chat-title">
         <div id="listener-chat-slot">
@@ -691,7 +700,63 @@
         </section>
     </section>
 
-    <template id="dj-template"><p id="message" role="status" aria-live="polite"></p><div class="mix"><section class="panel deck" id="deckA"></section><section class="panel mixer"><h2>MEZCLADOR</h2><label>Crossfader A ↔ B<input id="cross" type="range" min="0" max="100" value="50"></label><label>Master<input id="master" type="range" min="0" max="100" value="70"></label><meter id="meter" min="0" max="1" value="0"></meter><button id="enable">Activar audio</button><p>Usa audífonos para evitar realimentación.</p></section><section class="panel deck" id="deckB"></section></div><section class="panel"><h2>🎙 Micrófono</h2><button id="mic">Activar micrófono</button> <button id="mute" disabled>Hablar</button><label>Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label><label><input id="duck" type="checkbox" checked> Bajar música al hablar</label></section><section class="panel"><h2>Biblioteca privada de ensayo</h2><p>Las pistas del dispositivo solo se usan durante esta sesión y no se suben. Tus listas privadas guardan enlaces directos HTTPS; no programan la emisora. Usa contenido que tengas derecho a reproducir.</p><form id="trackform"><label>Nombre<input id="trackname" required maxlength="120"></label><label>URL directa HTTPS del audio<input id="trackurl" type="url" required maxlength="2000"></label><button>Añadir enlace</button></form><div class="bar"><button id="demo">Añadir canción de inicio</button><button id="queueplay">Reproducir lista en A</button><button id="queuestop">Detener lista</button></div><ol id="queue"></ol><label>Nombre de lista<input id="listname" maxlength="100"></label><div class="bar"><button id="save">Guardar lista privada</button><button id="refresh">Consultar listas</button><select id="saved" aria-label="Listas guardadas"></select><button id="load">Cargar lista</button><button id="delete">Eliminar lista guardada</button></div></section></template>
+    <template id="dj-template">
+      <div class="pro-dj">
+        <header class="pro-dj-console-head">
+          <div><p class="pro-dj-kicker">ESTUDIO LOCAL / 2 DECKS</p><h3>Consola de mezcla</h3></div>
+          <button class="cb-action" id="enable" type="button">Activar audio</button>
+        </header>
+        <p id="message" class="pro-dj-status" role="status"></p>
+        <div class="mix pro-dj-decks" aria-label="Dos decks y mezclador">
+          <section class="panel deck pro-dj-deck" id="deckA" aria-label="Deck A"></section>
+          <section class="panel mixer pro-dj-mixer" aria-labelledby="pro-dj-mixer-title">
+            <h3 id="pro-dj-mixer-title">Mixer</h3>
+            <label for="meter">Nivel de salida</label><meter id="meter" min="0" max="1" low="0.3" high="0.75" optimum="0.5" value="0">0</meter>
+            <label for="cross">Crossfader <span class="pro-dj-cross-labels" aria-hidden="true"><b>A</b><b>B</b></span><input id="cross" type="range" min="0" max="100" value="50"></label>
+            <label for="master">Volumen principal<input id="master" type="range" min="0" max="100" value="70"></label>
+            <fieldset class="pro-dj-monitor">
+              <legend>Salidas y CUE</legend>
+              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button></div>
+              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label>
+              <p id="output-status" role="status"></p>
+              <p class="pro-dj-note">Usa audífonos. Las salidas separadas dependen del dispositivo y del navegador.</p>
+            </fieldset>
+          </section>
+          <section class="panel deck pro-dj-deck" id="deckB" aria-label="Deck B"></section>
+        </div>
+        <section class="panel pro-dj-voice" aria-labelledby="pro-dj-voice-title">
+          <h3 id="pro-dj-voice-title">Micrófono de ensayo</h3>
+          <div class="pro-dj-actions"><button id="mic" type="button">Activar micrófono</button> <button id="mute" type="button" disabled>Hablar</button></div>
+          <label for="micgain">Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label>
+          <label class="pro-dj-check"><input id="duck" type="checkbox" checked> Bajar música al hablar</label>
+        </section>
+        <section class="panel pro-dj-library" aria-labelledby="pro-dj-library-title">
+          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">PISTAS / LISTAS PRIVADAS</p><h3 id="pro-dj-library-title">Biblioteca de ensayo</h3></div></div>
+          <p class="pro-dj-note">Los archivos del dispositivo no se suben. Las listas privadas guardan enlaces directos HTTPS y no programan la emisora. Usa pistas que tengas derecho a reproducir.</p>
+          <form id="trackform" class="pro-dj-trackform" method="post">
+             <label for="trackname">Nombre de la pista<input id="trackname" required maxlength="120"></label>
+             <label for="trackurl">Enlace directo HTTPS<input id="trackurl" type="url" required maxlength="2000"></label>
+             <button type="submit">Añadir enlace</button>
+          </form>
+          <div class="pro-dj-actions pro-dj-library-actions">
+             <button id="demo" type="button">Añadir canción de inicio</button>
+             <button id="queueplay" type="button">Reproducir lista en A</button>
+             <button id="queuestop" type="button">Detener lista</button>
+          </div>
+          <ol id="queue" class="pro-dj-queue" aria-label="Pistas preparadas"></ol>
+          <div class="pro-dj-saved-grid">
+            <fieldset><legend>Guardar lista privada</legend>
+              <label for="listname">Nombre de lista<input id="listname" maxlength="100"></label>
+              <button id="save" type="button">Guardar lista</button>
+            </fieldset>
+            <fieldset><legend>Listas guardadas</legend>
+              <label for="saved">Selecciona una lista<select id="saved"></select></label>
+              <div class="pro-dj-actions"><button id="refresh" type="button">Consultar listas</button><button id="load" type="button">Cargar lista</button><button id="delete" type="button">Eliminar lista</button></div>
+            </fieldset>
+          </div>
+        </section>
+      </div>
+    </template>
     <footer class="club-footer">
         <p><strong>Colombia Barrista</strong> · El Fútbol de la Vida</p>
         <p>© 2026 El Fútbol de la Vida. Todos los derechos reservados.</p>
