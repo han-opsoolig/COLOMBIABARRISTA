@@ -24,94 +24,6 @@ function switchTab(tab) {
     }
 }
 
-// 📌 LIBRERÍA DINÁMICA DE BARRAS (MINISTERIO DEL INTERIOR)
-const barrasPorEquipo = {
-    AtleticoBucaramanga: [
-        { id: "comandos_azules_bga", nombre: "1. La Barra El Indio / Comandos Azules (Bucaramanga)" },
-        { id: "frente_rojoblan_bga", nombre: "2. Frente Aliancista y Popular Bucaramanga" }
-    ],
-    AtleticoNacional: [
-        { id: "los_del_sur", nombre: "1. Los Del Sur (Nacional)" },
-        { id: "nacion_verdolaga", nombre: "2. Nación Verdolaga Convivencia" }
-    ],
-    AmericaDeCali: [
-        { id: "baron_rojo_sur", nombre: "1. Barón Rojo Sur (América)" },
-        { id: "distrito_rojo", nombre: "2. Distrito Rojo Popular" }
-    ],
-    Millonarios: [
-        { id: "comandos_azules", nombre: "1. Comandos Azules Distrito Capital" },
-        { id: "blue_rain", nombre: "2. Blue Rain (Millonarios)" }
-    ],
-    SantaFe: [
-        { id: "guardia_albiroja", nombre: "1. La Guardia Albi-Roja Sur" }
-    ],
-    Junior: [
-        { id: "frente_roji_blanco", nombre: "1. Frente Roji-Blanco Sur" },
-        { id: "los_kuervos", nombre: "2. Los Kuervos de Barranquilla" }
-    ],
-    DeportivoCali: [
-        { id: "frente_radical_verde", nombre: "1. Frente Radical Verdiblanco" },
-        { id: "grueso_cali", nombre: "2. La Gloriosa Banda de Cali" }
-    ],
-    Medellin: [
-        { id: "rex_ixtix", nombre: "1. RexixtenCia Norte (DIM)" }
-    ],
-    OnceCaldas: [
-        { id: "holocausto_norte", nombre: "1. Holocausto Norte (Once Caldas)" }
-    ],
-    DeportesTolima: [
-        { id: "revolucion_vinotinto", nombre: "1. Revolución Vinotinto Sur" }
-    ],
-    Pereira: [
-        { id: "lobo_sur", nombre: "1. Lobo Sur Pereira" }
-    ],
-    JuniorEquiposB: [
-        { id: "barras_a_b", nombre: "1. Red de Barras Acreditadas Categoría B y Cundinamarca" }
-    ]
-};
-
-function actualizarBarrasAsociadas() {
-    const equipoSelect = document.getElementById('regEquipo');
-    const barraSelect = document.getElementById('regBarraOficial');
-    const equipoSeleccionado = equipoSelect.value;
-    const grupoOtroEquipo = document.getElementById('grupoOtroEquipo');
-    const otroEquipo = document.getElementById('regOtroEquipo');
-    grupoOtroEquipo.hidden = equipoSeleccionado !== 'OtroEquipo';
-    otroEquipo.required = equipoSeleccionado === 'OtroEquipo';
-
-    barraSelect.innerHTML = '<option value="">-- Selecciona una barra (lista orientativa) --</option>';
-
-    if (barrasPorEquipo[equipoSeleccionado]) {
-        barrasPorEquipo[equipoSeleccionado].forEach(barra => {
-            const opt = document.createElement('option');
-            opt.value = barra.nombre;
-            opt.textContent = barra.nombre;
-            barraSelect.appendChild(opt);
-        });
-    }
-
-    const optCrear = document.createElement('option');
-    optCrear.value = "CREAR_NUEVA";
-    optCrear.textContent = "➕ ¡Mi barra no está / Registrar y crear mi propia barra!";
-    barraSelect.appendChild(optCrear);
-
-    document.getElementById('grupoCrearBarra').hidden = true;
-    document.getElementById('regNuevaBarra').required = false;
-}
-
-function verificarCreacionBarra() {
-    const barraSelect = document.getElementById('regBarraOficial');
-    const grupoCrear = document.getElementById('grupoCrearBarra');
-    
-    if (barraSelect.value === "CREAR_NUEVA") {
-        grupoCrear.hidden = false;
-        document.getElementById('regNuevaBarra').required = true;
-    } else {
-        grupoCrear.hidden = true;
-        document.getElementById('regNuevaBarra').required = false;
-    }
-}
-
 // CONEXIÓN SUPABASE Y GESTIÓN DE SESIÓN
 const SUPABASE_URL = 'https://cubrswxcnhvmltlnbmtg.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p';
@@ -135,7 +47,123 @@ const canAdmin=()=>currentRole==='admin'||currentRole==='admin-dj';
 const privateViews=['#cabina-dj','#account-listener','#member-tribuna','#member-chat','#radio-al-aire','#chat-en-vivo','#panel-admin','#staff-dm'];
 const accountView=()=>canAdmin()?'panel-admin':canDj()?'cabina-dj':'member-tribuna';
 let useForcedView=false;
+// Ficha visual del oyente; solo catálogo, no escribe datos de cuenta.
+const CB_MEMBER_CLUBS = [
+    ["AguilasDoradas","Águilas Doradas",[]],
+    ["AlianzaValledupar","Alianza Valledupar FC",[]],
+    ["AmericaDeCali","América de Cali",[["baron-rojo","Barón Rojo","Barón Rojo Sur (América)"],["disturbio","Disturbio"]]],
+    ["AtleticoBucaramanga","Atlético Bucaramanga",[["fortaleza-leoparda-sur","La Fortaleza Leoparda Sur 1998"],["gran-familia","La Gran Familia"]]],
+    ["AtleticoNacional","Atlético Nacional",[["los-del-sur","Los del Sur","Los Del Sur (Nacional)"],["nacion-verdolaga","La Nación Verdolaga"],["banda-pirata","La Banda Pirata"]]],
+    ["BoyacaChico","Boyacá Chicó",[]],
+    ["CucutaDeportivo","Cúcuta Deportivo",[["banda-del-indio","La Banda del Indio"]]],
+    ["DeportesTolima","Deportes Tolima",[]],
+    ["DeportivoCali","Deportivo Cali",[]],
+    ["DeportivoPasto","Deportivo Pasto",[["banda-tricolor","La Banda Tricolor"],["atake-masivo-pasto","Atake Masivo Pasto"]]],
+    ["Pereira","Deportivo Pereira",[]],
+    ["Fortaleza","Fortaleza CEIF",[]],
+    ["Medellin","Independiente Medellín",[]],
+    ["SantaFe","Independiente Santa Fe",[["guardia-albiroja-sur","La Guardia Albiroja Sur","La Guardia Albi-Roja Sur"]]],
+    ["InternacionalBogota","Internacional de Bogotá",[]],
+    ["Jaguares","Jaguares de Córdoba",[]],
+    ["Junior","Junior de Barranquilla",[]],
+    ["Llaneros","Llaneros FC",[]],
+    ["Millonarios","Millonarios",[["blurain","Blurain","Blue Rain (Millonarios)"],["comandos-azules-distrito-capital","Comandos Azules Distrito Capital"]]],
+    ["OnceCaldas","Once Caldas",[["holocausto-norte","Holocausto Norte","Holocausto Norte (Once Caldas)"]]],
+    ["AtleticoFC","Atlético FC",[]],
+    ["BarranquillaFC","Barranquilla FC",[]],
+    ["BocaJuniorsCali","Boca Juniors de Cali",[]],
+    ["BogotaFC","Bogotá FC",[]],
+    ["DeportesQuindio","Deportes Quindío",[]],
+    ["Envigado","Envigado FC",[]],
+    ["IndependienteValle","Independiente Valle del Cauca",[]],
+    ["InternacionalPalmira","Internacional FC de Palmira",[]],
+    ["Leones","Leones FC",[]],
+    ["Orsomarso","Orsomarso SC",[]],
+    ["Patriotas","Patriotas FC",[]],
+    ["RealCartagena","Real Cartagena",[]],
+    ["RealCundinamarca","Real Cundinamarca",[]],
+    ["RealSantander","Real Santander",[]],
+    ["Tigres","Tigres FC",[]],
+    ["UnionMagdalena","Unión Magdalena",[]]
+];
+function actualizarBarrasAsociadas() {
+    const team = CB_MEMBER_CLUBS.find(([key])=>key===el('regEquipo').value);
+    const select = el('regBarraOficial');
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Sin barra';
+    select.replaceChildren(placeholder);
+    select.value = '';
+    select.disabled = !team;
+    el('regBarraGrupo').hidden = !team;
+    el('regBarraAyuda').textContent = !team ? '' : team[2].length
+        ? 'Escoge una barra de tu equipo o continúa sin barra.'
+        : 'Aún no tenemos barras de este equipo en el catálogo. Puedes continuar sin barra.';
+    for (const [,name] of team?.[2] || []) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        select.append(option);
+    }
+}
+function selectedSignupClub() {
+    const team = CB_MEMBER_CLUBS.find(([key])=>key===el('regEquipo').value);
+    const raw = el('regBarraOficial').value;
+    if (!team || (raw && raw !== 'Sin barra' && !team[2].some(([,name])=>name===raw))) return null;
+    return {equipo_favorito:team[0],barra_oficial:raw||'Sin barra'};
+}
+
+const cbClubNormalize = value => typeof value==='string'&&value.length<=180
+    ? value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/^\s*\d+\.\s*/, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim() : '';
+let cbClubRevision=0, cbClubState='';
+function renderMemberClub(user,allowed) {
+    const panel=el('member-team-identity'), figure=el('member-team-figure'), image=el('member-team-art');
+    const title=el('member-team-name'), barra=el('member-team-group'), note=el('member-team-note');
+    if (![panel,figure,image,title,barra,note].every(Boolean)) return;
+    const show=allowed===true&&!!user?.id&&!user.is_anonymous;
+    const data=show?user.user_metadata||{}:{};
+    const favorite=cbClubNormalize(data.equipo_favorito);
+    const club=show&&favorite ? CB_MEMBER_CLUBS.find(([key,name])=>
+        cbClubNormalize(key)===favorite||cbClubNormalize(name)===favorite) : null;
+    const legacy=cbClubNormalize(data.barra_oficial);
+    const group=club?.[2].find(([key,name,...aliases])=>
+        data.barra_key ? data.barra_key===key
+            : !!legacy&&[name,...aliases].some(label=>cbClubNormalize(label)===legacy));
+    const hasUnconfirmed=!!data.barra_key||!!(legacy&&legacy!=='sin barra'&&legacy!=='sin barra registrada');
+    const available=Array.isArray(window.CBApprovedTeamCrests)?window.CBApprovedTeamCrests:[];
+    const path=club&&available.includes(club[0])?'./club-crest-'+club[0]+'.png':'';
+    const state=show?JSON.stringify([user.id,club?.[0],group?.[0],hasUnconfirmed,path]):'';
+    if(state===cbClubState&&((show&&!panel.hidden)||(!show&&panel.hidden)))return;
+    cbClubState=state;
+    const ticket=++cbClubRevision;
+    panel.hidden=true;figure.hidden=true;panel.removeAttribute('data-crest-ready');
+    image.onload=image.onerror=null;image.removeAttribute('src');image.alt='';
+    title.textContent=barra.textContent=note.textContent='';
+    if(!show)return;
+    title.textContent=club?.[1]||'Mi equipo';
+    barra.textContent=group?.[1]||(hasUnconfirmed?'Barra no confirmada en el catálogo':'Sin barra registrada');
+    note.textContent=club?'Ilustración del club no disponible por ahora.':'El equipo guardado no está en el catálogo actual.';
+    if(path){
+        note.textContent='Cargando la ilustración del club…';
+        image.alt='Ilustración de '+club[1]+' en relieve';
+        image.onload=()=>{
+            if(ticket!==cbClubRevision)return;
+            figure.hidden=false;panel.setAttribute('data-crest-ready','');
+            note.textContent='Ilustración en relieve hecha para Colombia Barrista.';
+        };
+        image.onerror=()=>{
+            if(ticket!==cbClubRevision)return;
+            figure.hidden=true;panel.removeAttribute('data-crest-ready');
+            note.textContent='Ilustración del club no disponible por ahora.';
+        };
+        image.src=path;
+    }
+    panel.hidden=false;
+}
+
 function clearRole(){
+    renderMemberClub(null,false);
     clearRehearsalMount();
     el('dj-web-frame').replaceChildren();
     el('dj-web-open').disabled=false;
@@ -246,6 +274,7 @@ function showAccountRole(role,move){
     el('account-title').textContent=role==='error'?'Mi cuenta':'Mi cuenta · '+(admin?'Administración':dj?'DJ':'Oyente');
     el('account-listener').hidden=!listener;
     el('member-tribuna').hidden=!listener;
+    renderMemberClub(currentAccountUser,listener);
     el('member-chat').hidden=!listener;
     el('account-chat-link').hidden=!listener;
     el('staff-moderation').hidden=!(dj||admin);
@@ -391,17 +420,10 @@ async function submitAuth(event, mode) {
                 showAuthMessage('Usa una contraseña de al menos 12 caracteres.');
                 return;
             }
-            const equipoSeleccionado = document.getElementById('regEquipo').value;
-            const equipo = equipoSeleccionado === 'OtroEquipo' ? document.getElementById('regOtroEquipo').value.trim() : equipoSeleccionado;
-            const barraSelect = document.getElementById('regBarraOficial').value;
-            const nuevaBarraInput = document.getElementById('regNuevaBarra').value.trim();
-            
-            const nombreBarraFinal = barraSelect === "CREAR_NUEVA" ? nuevaBarraInput : barraSelect;
-            
-            if (!equipo || !nombreBarraFinal || nombreBarraFinal === "CREAR_NUEVA") { 
-                showAuthMessage('Selecciona tu equipo y tu barra u organización.'); 
-                button.disabled = false;
-                return; 
+            const preferences = selectedSignupClub();
+            if (!preferences) {
+                showAuthMessage('Selecciona un equipo del catálogo y, si eliges una barra, que sea de ese equipo.');
+                return;
             }
 
             result = await authClient.auth.signUp({ 
@@ -409,8 +431,7 @@ async function submitAuth(event, mode) {
                 password, 
                 options: { 
                     data: { 
-                        equipo_favorito: equipo, 
-                        barra_oficial: nombreBarraFinal,
+                        ...preferences,
                         radio_interes: document.getElementById('regRadio').checked 
                     } 
                 } 
@@ -425,6 +446,7 @@ async function submitAuth(event, mode) {
             ? 'Solicitud de registro recibida. Si se requiere confirmación, revisa tu correo y spam. Si ya tenías cuenta, inicia sesión.'
             : 'Sesión iniciada correctamente.');
         form.reset();
+        if (registering) actualizarBarrasAsociadas();
     } catch (error) {
         showAuthMessage(authError(error));
     } finally {
@@ -486,4 +508,5 @@ for(const link of document.querySelectorAll('[data-auth-mode]')){
     });
 }
 window.addEventListener('focus',()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);});
+actualizarBarrasAsociadas();
 initializeAuth();

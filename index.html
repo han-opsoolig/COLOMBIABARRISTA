@@ -49,6 +49,20 @@
     <link rel="stylesheet" href="./history.css">
     <link rel="stylesheet" href="./weekly-travel.css">
     <link rel="stylesheet" href="./pro-dj.css">
+    <style>
+        #member-team-identity{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:clamp(.75rem,3vw,1.5rem);padding:clamp(.85rem,3vw,1.45rem);margin:0 0 1.25rem;min-width:0;border:1px solid #698f75;border-radius:1.4rem .7rem 1.4rem .7rem;text-align:left;color:#17392b;background:repeating-linear-gradient(112deg,#c3dfba33 0 1px,transparent 1px 11px),radial-gradient(ellipse at 4% 0,#dff3b1,transparent 62%),#f5faf0}
+        #member-team-identity[data-crest-ready]{grid-template-columns:clamp(6.3rem,21vw,11rem) minmax(0,1fr)}
+        #member-team-identity[hidden],#member-team-figure[hidden]{display:none!important}
+        #member-team-figure{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:.35rem;border:1px solid #829b83;border-radius:1rem;background:radial-gradient(ellipse at 40% 30%,#edf9df,#bfcfb5)}
+        #member-team-art{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+        #member-team-identity .cb-member-identity__copy{min-width:0;overflow-wrap:anywhere}
+        #member-team-identity .cb-member-identity__kicker{margin:0;color:#285543;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+        #member-team-name{margin:.26rem 0 .48rem;color:#132f23;font:700 clamp(1.65rem,5vw,2.55rem)/1.1 var(--club-display,Georgia,serif)}
+        #member-team-identity .cb-member-identity__label{margin:.35rem 0 .16rem;color:#35584b;font-size:.78rem;font-weight:750}
+        #member-team-group{display:inline-block;margin:0;padding:.18em .48em;color:#214007;border:1px solid #879f5c;border-radius:.35rem .7rem .35rem .35rem;background:repeating-linear-gradient(129deg,#52752a1f 0 1px,transparent 1px 6px),#e4f0bc;font:700 clamp(1.12rem,3.6vw,1.62rem)/1.22 var(--club-display,Georgia,serif)}
+        #member-team-note{margin:.44rem 0 0;color:#39574d;font-size:.84rem}
+        @media(max-width:34rem){#member-team-identity[data-crest-ready]{grid-template-columns:minmax(0,1fr)}#member-team-figure{width:min(44vw,9rem);justify-self:center}}
+    </style>
 </head>
 <body class="club club--light">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -384,122 +398,59 @@
 
                 </div>
 
-                <!-- SELECCIÓN DEL EQUIPO -->
+                <!-- SELECCIÓN DEL EQUIPO Y BARRA -->
                 <div class="input-group">
-
-                    <label for="regEquipo">
-                        1. Equipo de fútbol
-                    </label>
-
-                    <select id="regEquipo"
-                            required
-                            onchange="actualizarBarrasAsociadas()">
-
-                        <option value="">
-                            -- Selecciona tu equipo --
-                        </option>
-
-                        <option value="AtleticoBucaramanga">
-                            Atlético Bucaramanga
-                        </option>
-
-                        <option value="AtleticoNacional">
-                            Atlético Nacional
-                        </option>
-
-                        <option value="AmericaDeCali">
-                            América de Cali
-                        </option>
-
-                        <option value="Millonarios">
-                            Millonarios
-                        </option>
-
-                        <option value="SantaFe">
-                            Independiente Santa Fe
-                        </option>
-
-                        <option value="Junior">
-                            Junior
-                        </option>
-
-                        <option value="DeportivoCali">
-                            Deportivo Cali
-                        </option>
-
-                        <option value="Medellin">
-                            Independiente Medellín
-                        </option>
-
-                        <option value="OnceCaldas">
-                            Once Caldas
-                        </option>
-
-                        <option value="DeportesTolima">
-                            Deportes Tolima
-                        </option>
-
-                        <option value="Pereira">
-                            Deportivo Pereira
-                        </option>
-
-                        <option value="OtroEquipo">
-                            Otro equipo (A o B)
-                        </option>
-
+                    <label for="regEquipo">1. Equipo de fútbol</label>
+                    <select id="regEquipo" required onchange="actualizarBarrasAsociadas()">
+                        <option value="">Selecciona tu equipo</option>
+                        <optgroup label="Categoría A">
+                            <option value="AguilasDoradas">Águilas Doradas</option>
+                            <option value="AlianzaValledupar">Alianza Valledupar FC</option>
+                            <option value="AmericaDeCali">América de Cali</option>
+                            <option value="AtleticoBucaramanga">Atlético Bucaramanga</option>
+                            <option value="AtleticoNacional">Atlético Nacional</option>
+                            <option value="BoyacaChico">Boyacá Chicó</option>
+                            <option value="CucutaDeportivo">Cúcuta Deportivo</option>
+                            <option value="DeportesTolima">Deportes Tolima</option>
+                            <option value="DeportivoCali">Deportivo Cali</option>
+                            <option value="DeportivoPasto">Deportivo Pasto</option>
+                            <option value="Pereira">Deportivo Pereira</option>
+                            <option value="Fortaleza">Fortaleza CEIF</option>
+                            <option value="Medellin">Independiente Medellín</option>
+                            <option value="SantaFe">Independiente Santa Fe</option>
+                            <option value="InternacionalBogota">Internacional de Bogotá</option>
+                            <option value="Jaguares">Jaguares de Córdoba</option>
+                            <option value="Junior">Junior de Barranquilla</option>
+                            <option value="Llaneros">Llaneros FC</option>
+                            <option value="Millonarios">Millonarios</option>
+                            <option value="OnceCaldas">Once Caldas</option>
+                        </optgroup>
+                        <optgroup label="Categoría B">
+                            <option value="AtleticoFC">Atlético FC</option>
+                            <option value="BarranquillaFC">Barranquilla FC</option>
+                            <option value="BocaJuniorsCali">Boca Juniors de Cali</option>
+                            <option value="BogotaFC">Bogotá FC</option>
+                            <option value="DeportesQuindio">Deportes Quindío</option>
+                            <option value="Envigado">Envigado FC</option>
+                            <option value="IndependienteValle">Independiente Valle del Cauca</option>
+                            <option value="InternacionalPalmira">Internacional FC de Palmira</option>
+                            <option value="Leones">Leones FC</option>
+                            <option value="Orsomarso">Orsomarso SC</option>
+                            <option value="Patriotas">Patriotas FC</option>
+                            <option value="RealCartagena">Real Cartagena</option>
+                            <option value="RealCundinamarca">Real Cundinamarca</option>
+                            <option value="RealSantander">Real Santander</option>
+                            <option value="Tigres">Tigres FC</option>
+                            <option value="UnionMagdalena">Unión Magdalena</option>
+                        </optgroup>
                     </select>
-
                 </div>
-
-                <!-- REGISTRAR OTRO EQUIPO -->
-                <div class="input-group" id="grupoOtroEquipo" hidden>
-
-                    <label for="regOtroEquipo">
-                        Escribe el nombre de tu equipo
-                    </label>
-
-                    <input id="regOtroEquipo"
-                           type="text"
-                           maxlength="100"
-                           placeholder="Nombre del equipo">
-
-                </div>
-
-                <!-- SELECCIÓN DE BARRA -->
-                <div class="input-group">
-
-                    <label for="regBarraOficial">
-                        2. Barra u organización
-                    </label>
-
-                    <select id="regBarraOficial"
-                            required
-                            onchange="verificarCreacionBarra()">
-
-                        <option value="">
-                            -- Primero selecciona tu equipo --
-                        </option>
-
+                <div class="input-group" id="regBarraGrupo" hidden>
+                    <label for="regBarraOficial">2. Barra u organización (opcional)</label>
+                    <select id="regBarraOficial" disabled aria-describedby="regBarraAyuda">
+                        <option value="">Sin barra</option>
                     </select>
-
-                    <small>
-                        Listado inicial orientativo, no acreditado ni verificado con el Ministerio del Interior.
-                    </small>
-
-                </div>
-
-                <!-- CREACIÓN DE NUEVA BARRA -->
-                <div class="input-group" id="grupoCrearBarra" hidden>
-
-                    <label for="regNuevaBarra">
-                        Nombre de tu barra o parche
-                    </label>
-
-                    <input id="regNuevaBarra"
-                           type="text"
-                           maxlength="120"
-                           placeholder="Escribe el nombre de tu barra">
-
+                    <small id="regBarraAyuda" role="status"></small>
                 </div>
 
                 <label class="cb-preference"><input id="regRadio" type="checkbox"> Quiero activar la radio en mi cuenta</label>
@@ -519,6 +470,18 @@
 
     <section id="member-tribuna" class="container" aria-labelledby="member-tribuna-title" hidden>
         <h2 id="member-tribuna-title" tabindex="-1">Tu radio</h2>
+        <section id="member-team-identity" aria-labelledby="member-team-name" hidden>
+            <figure id="member-team-figure" hidden>
+                <img id="member-team-art" width="384" height="384" decoding="async" alt="">
+            </figure>
+            <div class="cb-member-identity__copy">
+                <p class="cb-member-identity__kicker">Mi tribuna</p>
+                <h3 id="member-team-name"></h3>
+                <p class="cb-member-identity__label">Barra registrada</p>
+                <p id="member-team-group"></p>
+                <p id="member-team-note"></p>
+            </div>
+        </section>
         <p id="radio-disabled-tip" hidden>Puedes activar la radio en <a href="#account-listener">tu cuenta de oyente</a>.</p>
         <section id="radio-al-aire" class="trib-radio" aria-labelledby="trib-title" translate="no">
             <div class="trib-pitch" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -795,6 +758,7 @@
     <script src="./weekly-travel.js"></script>
     <script src="./weekly-away-admin.js"></script>
     <script src="./cb-count.js"></script>
+    <script src="./cb-club-crests.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>
