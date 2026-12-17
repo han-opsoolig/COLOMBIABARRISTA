@@ -10,6 +10,9 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./tribuna.css">
+    <script defer src="./radio/config.js"></script>
+    <script defer src="./tribuna.js"></script>
 </head>
 <body>
 
@@ -40,6 +43,30 @@
         <p style="font-size: 1.2rem; color: #aaa; text-align: center; max-width: 600px; margin-top: 1rem;">
             La revolución del barrismo, la economía popular y Eco Alianza Digital. Únete a la lista de espera oficial de <strong>Colombia Barrista</strong>.
         </p>
+
+        <section id="radio-al-aire" class="trib-radio" aria-labelledby="trib-title" translate="no">
+            <div class="trib-pitch" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="trib-radio__body">
+                <div class="trib-radio__top">
+                    <p class="trib-radio__kicker">El Fútbol de la Vida <span aria-hidden="true">/</span> Radio</p>
+                    <p class="trib-radio__badge" id="trib-mode">Radio 24/7</p>
+                </div>
+                <h2 id="trib-title">La cancha <em>suena.</em></h2>
+                <p class="trib-radio__intro">Colombia Barrista Radio · Música de tribuna, sin iniciar sesión.</p>
+                <div class="trib-radio__track">
+                    <small>En la emisora</small>
+                    <p id="trib-track">Colombia Barrista Radio</p>
+                    <p id="trib-artist" hidden></p>
+                </div>
+                <audio id="trib-audio" preload="none" aria-hidden="true"></audio>
+                <div class="trib-radio__actions">
+                    <button class="trib-play" id="trib-play" type="button" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
+                    <a class="trib-link" href="./radio/">Abrir reproductor <span aria-hidden="true">↗</span></a>
+                    <a class="trib-link" href="./radio/dj/">Estudio DJ <span aria-hidden="true">↗</span></a>
+                </div>
+                <p class="trib-radio__status" id="trib-status" role="status"></p>
+            </div>
+        </section>
 
         <!-- VIDEO OFICIAL DE YOUTUBE -->
         <div style="width: 100%; max-width: 900px; margin: 2rem auto;">
@@ -102,7 +129,7 @@
         <a href="#auth-section" class="btn-console" onclick="reproducirAudioInicio()">
             Acceso VIP / Registro
         </a>
-        <a href="./radio/" class="btn-console">Escuchar la radio</a>
+        <a href="#radio-al-aire" class="btn-console">Escuchar la radio</a>
 
     </section>
 
