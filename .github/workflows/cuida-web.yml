@@ -1,0 +1,93 @@
+name: Cuida la web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  catalogo-y-perfil:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Comprobar catálogo, escudos y ficha con datos ficticios
+        shell: bash
+        run: |
+          node --check script.js
+          node --check cb-club-crests.js
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('script.js', 'utf8');
+          const nodes = new Map(), window = {};
+          const make = () => ({
+            hidden: true, value: '', textContent: '', attrs: {}, children: [],
+            setAttribute(k,v) { this.attrs[k] = v; },
+            removeAttribute(k) { delete this.attrs[k]; delete this[k]; },
+            replaceChildren(...items) { this.children = items; },
+            append(item) { this.children.push(item); }
+          });
+          const el = id => { if (!nodes.has(id)) nodes.set(id, make()); return nodes.get(id); };
+          const ctx = vm.createContext({window, el, document:{createElement:make}}, {
+            codeGeneration:{strings:false, wasm:false}
+          });
+          const start = js.indexOf('const CB_MEMBER_CLUBS');
+          const end = js.indexOf('function clearRole()', start);
+          assert.ok(start >= 0 && end > start, 'Falta el catálogo o la ficha del oyente');
+          vm.runInContext(fs.readFileSync('cb-club-crests.js', 'utf8'), ctx, {timeout:2000});
+          vm.runInContext(js.slice(start,end)+'\nthis.clubs=CB_MEMBER_CLUBS;', ctx, {timeout:2000});
+          const select = html.match(/<select\b[^>]*\bid="regEquipo"[^>]*>([\s\S]*?)<\/select>/)?.[1];
+          assert.ok(select, 'Falta el selector de equipo');
+          const groups = [...select.matchAll(/<optgroup label="Categoría ([AB])">([\s\S]*?)<\/optgroup>/g)];
+          const entries = groups.map(([,name,body]) => [name,[...body.matchAll(/<option value="([^"]+)">/g)].map(x=>x[1])]);
+          assert.deepEqual(entries.map(([name,keys])=>[name,keys.length]), [['A',20],['B',16]]);
+          const keys = Array.from(ctx.clubs, t=>t[0]);
+          assert.equal(new Set(keys).size, 36);
+          assert.deepEqual(entries.flatMap(([,items])=>items).sort(), [...keys].sort());
+          const approved = Array.from(window.CBApprovedTeamCrests);
+          assert.equal(new Set(approved).size, approved.length);
+          assert.ok(approved.every(k=>keys.includes(k) && /^[A-Za-z0-9_-]+$/.test(k)));
+          assert.deepEqual(fs.readdirSync('.').filter(p=>/^club-crest-.*\.png$/.test(p)).sort(),
+            approved.map(k=>'club-crest-'+k+'.png').sort());
+          const art = el('member-team-art'), panel = el('member-team-identity');
+          const picture = el('member-team-figure'), team = el('regEquipo'), bars = el('regBarraOficial');
+          for (const [key,name,groups] of ctx.clubs) {
+            team.value = key; bars.value = 'anterior'; ctx.actualizarBarrasAsociadas();
+            assert.equal(bars.value, '');
+            assert.deepEqual(bars.children.map(o=>o.value), ['',...groups.map(g=>g[1])]);
+            assert.equal(ctx.selectedSignupClub().barra_oficial, 'Sin barra');
+            for (const [,label] of groups) {
+              bars.value = label; assert.equal(ctx.selectedSignupClub().equipo_favorito, key);
+              assert.equal(ctx.selectedSignupClub().barra_oficial, label);
+            }
+            bars.value='Barra ajena al catálogo'; assert.equal(ctx.selectedSignupClub(), null);
+            const user={id:'fixture',user_metadata:{equipo_favorito:key,barra_key:groups[0]?.[0]}};
+            ctx.renderMemberClub(user,true);
+            assert.equal(el('member-team-name').textContent,name);
+            assert.equal(el('member-team-group').textContent,groups[0]?.[1] || 'Sin barra registrada');
+            if (approved.includes(key)) {
+              const rel='./club-crest-'+key+'.png';
+              assert.equal(art.src,rel);
+              const png=fs.readFileSync(rel);
+              assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+              assert.ok(png.readUInt32BE(16)>0 && png.readUInt32BE(20)>0 && png[25]===6);
+              art.onload(); assert.equal(picture.hidden,false);
+            } else assert.equal(art.src,undefined);
+            const delayed=art.onload;
+            ctx.renderMemberClub(user,false); delayed?.();
+            assert.equal(panel.hidden,true); assert.equal(picture.hidden,true);
+            assert.equal(art.src,undefined);
+          }
+          team.value='no-catalogado'; bars.value='';
+          assert.equal(ctx.selectedSignupClub(), null);
+          console.log('36 equipos, barras de cada club, PNG autorizados y ficha privada: OK');
+          NODE
