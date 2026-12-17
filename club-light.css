@@ -1,0 +1,75 @@
+/* Portada pública, capa independiente: perfiles y páginas editoriales mantienen su apariencia. */
+.club--light #public-intro{
+  --club-text:#15291f;--club-soft:#354f45;--club-line:#b8cdbd;--club-panel:#fffdfa;
+  --club-lime:#245741;--club-orange:#954126;--club-blue:#244c9a;--club-red:#a63237;
+  --cl-yellow:#ffda56;--cl-blue:#1d4aa8;--cl-green:#215b3d;
+  background:
+    radial-gradient(ellipse at 86% 4%,#ffe580a8 0,transparent 27%),
+    radial-gradient(ellipse at 7% 12%,#d5f1db 0,transparent 35%),
+    linear-gradient(178deg,#fff9e9 0%,#f7fff9 53%,#fff4d9 100%);
+  color:var(--club-text);color-scheme:light;
+}
+.club--light #public-intro :where(a,button):focus-visible{outline:3px solid #153f93;outline-offset:4px}
+.club--light #public-intro .club-header{min-height:5.15rem}
+.club--light #public-intro .club-header::after{height:4px;opacity:1}
+.club--light #public-intro .club-brand__crest{
+  background:var(--cl-yellow);color:#153526;
+}
+.club-national{display:flex;width:2.9rem;height:.42rem;flex:none;border-radius:999px;overflow:hidden}
+.club-national i:nth-child(1){flex:2;background:#efbe19}.club-national i:nth-child(2){flex:1;background:#326bd1}.club-national i:nth-child(3){flex:1;background:#e35951}
+.club--light #public-intro .club-nav a{color:#254736}
+.club--light #public-intro .club-nav a:hover{color:#14376f}
+.club--light #public-intro .club-hero{gap:clamp(1.4rem,4vw,4rem)}
+.club--light #public-intro h1{color:#103924}
+.club--light #public-intro h1 em{color:#255bb0}
+.club--light #public-intro .club-lead{color:#1a4730}
+.club--light #public-intro .club-btn--primary{
+ background:var(--cl-yellow);color:#221b05;border-color:#a67406;box-shadow:0 3px 0 #c58d12;
+}
+.club--light #public-intro .club-btn--primary:hover{background:#ffe578;color:#221b05}
+.club--light #public-intro .club-btn--ghost{
+ color:#173c79;background:#fffdf4;border-color:#799cbd;
+}
+.club--light #public-intro .club-btn--ghost:hover{
+ background:#e6efff;color:#163568;border-color:#3261aa;
+}
+.club--light #public-intro .club-score{
+  --club-soft:#234634;--club-orange:#833c1a;--club-blue:#224a92;
+  background:#fffdf0;border-color:#8aa79a;box-shadow:0 14px 38px #1a552d2b;
+  transform:none;
+}
+.club--light #public-intro .club-score__pitch{border-radius:.75rem}
+.club--light #public-intro .club-card{
+  border-color:#b3cebc;border-top:.33rem solid #377e5a;
+  background:linear-gradient(160deg,#fff,#ebf9ee);
+  box-shadow:0 8px 23px #184b2b0d;
+}
+.club--light #public-intro .club-card:nth-child(2){
+  border-color:#acbee0;border-top-color:#3461af;background:linear-gradient(160deg,#fff,#eaf2ff);
+}
+.club--light #public-intro .club-card:nth-child(3){
+  border-color:#e7bd84;border-top-color:#ab552d;background:linear-gradient(160deg,#fffdf7,#fff0cf);
+}
+.club--light #public-intro .club-card__tag{color:#235640}
+.club--light #public-intro .club-card:nth-child(2) .club-card__tag{color:#274f9a}
+.club--light #public-intro .club-card:nth-child(3) .club-card__tag{color:#913823}
+.club--light #public-intro .club-card a{color:#18458e}
+.club--light #public-intro .club-card a:hover{color:#10366f}
+.club--light #public-intro .club-content-block{background:#fffff9}
+.club--light #public-intro .club-content-block:nth-child(2){background:#edf5ff}
+.club--light #public-intro .club-awards{
+  /* Preserve original awards palette inside its existing card. */
+  --club-text:#f7f2df;--club-soft:#b6c5b8;--club-lime:#dcff70;--club-blue:#9eb8ff;--club-red:#ff8274;
+}
+.club--light #public-intro .club-pills li{background:#fffaf0;border-color:#95b1a3;color:#284e3d}
+.club--light #public-intro .club-sponsors{
+  border-top:1px solid var(--club-line);color:#475335;padding-bottom:.85rem;
+}
+@media (max-width:49rem){
+ .club--light .club-national{display:none}
+ .club--light #public-intro .club-score{transform:none}
+}
+@media (max-width:34rem){
+ .club--light #public-intro h1{font-size:clamp(3.1rem,14vw,6rem)}
+ .club--light #public-intro .club-header .club-btn{padding-inline:.72rem}
+}

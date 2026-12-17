@@ -42,11 +42,12 @@
     <link rel="stylesheet" href="./club.css">
     <link rel="stylesheet" href="./club-panels.css">
     <link rel="stylesheet" href="./club-content.css">
-    <link rel="stylesheet" href="./ruta.css">
     <link rel="stylesheet" href="./ruta-diaria.css">
     <link rel="stylesheet" href="./ruta-admin.css">
+    <link rel="stylesheet" href="./club-light.css">
+    <link rel="stylesheet" href="./immersive.css">
 </head>
-<body class="club">
+<body class="club club--light">
 
     <div id="public-intro" data-visitor class="club-public">
         <header class="club-header">
@@ -56,10 +57,10 @@
             </a>
             <nav class="club-nav" aria-label="Navegación principal">
                 <a href="#tribuna-publica">La tribuna</a>
-                <a href="#ruta-barrista">Ruta barrista</a>
                 <a href="/juego-de-barrismo">El juego</a>
                 <a href="#redes">Redes</a>
             </nav>
+            <span class="club-national" aria-hidden="true"><i></i><i></i><i></i></span>
             <a class="club-btn club-btn--ghost" href="#auth-section" data-auth-mode="login">Iniciar sesión</a>
         </header>
         <section class="club-hero club-wrap" id="inicio" aria-labelledby="club-title">
@@ -77,19 +78,19 @@
                 <div class="club-score__top"><span>CB / COLOMBIA</span><span>TRIBUNA 01</span></div>
                 <svg class="club-score__pitch" viewBox="0 0 560 350" fill="none">
                     <defs>
-                        <pattern id="pitch-stripe" width="112" height="350" patternUnits="userSpaceOnUse"><path fill="#17291e" d="M0 0h56v350H0z"/></pattern>
-                        <radialGradient id="pitch-halo"><stop stop-color="#dfff78" stop-opacity=".25"/><stop offset="1" stop-color="#dfff78" stop-opacity="0"/></radialGradient>
+                        <pattern id="pitch-stripe" width="112" height="350" patternUnits="userSpaceOnUse"><path fill="#4aa369" d="M0 0h56v350H0z"/></pattern>
+                        <radialGradient id="pitch-halo"><stop stop-color="#fff4b6" stop-opacity=".25"/><stop offset="1" stop-color="#fff4b6" stop-opacity="0"/></radialGradient>
                     </defs>
-                    <rect width="560" height="350" rx="24" fill="#122219"/>
+                    <rect width="560" height="350" rx="24" fill="#287748"/>
                     <rect x="24" y="24" width="512" height="302" rx="7" fill="url(#pitch-stripe)" />
-                    <g stroke="#a3bb9a" stroke-opacity=".46" stroke-width="2">
+                    <g stroke="#f0ffda" stroke-opacity=".86" stroke-width="2">
                         <rect x="24" y="24" width="512" height="302" rx="7"/>
                         <path d="M280 24v302M24 102h88v146H24M536 102h-88v146h88M24 137h34v76H24m512-76h-34v76h34"/>
-                        <circle cx="280" cy="175" r="54"/><circle cx="280" cy="175" r="4" fill="#a3bb9a"/>
+                        <circle cx="280" cy="175" r="54"/><circle cx="280" cy="175" r="4" fill="#f0ffda"/>
                     </g>
                     <ellipse cx="280" cy="175" rx="222" ry="152" fill="url(#pitch-halo)"/>
                     <g transform="translate(280 175) rotate(-11)">
-                        <circle r="62" fill="#e5ff7e" stroke="#0e1912" stroke-width="4"/>
+                        <circle r="62" fill="#fff4ca" stroke="#0e1912" stroke-width="4"/>
                         <path d="m0-22 21 15-8 25h-26l-8-25 21-15Zm0 0v-38M21-7l36-13M13 18l23 31m-49-31-23 31m15-56-36-13" fill="#132317" stroke="#132317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
                     </g>
                 </svg>
@@ -136,21 +137,7 @@
             </div>
         </section>
 
-<section class="club-section club-wrap cb-route" id="ruta-barrista" aria-labelledby="ruta-barrista-title">
-<p class="club-eyebrow"><span aria-hidden="true"></span> Colombia · 6 paradas simbólicas</p>
-<h2 id="ruta-barrista-title">La Ruta Barrista</h2>
-<p>Un recorrido por distintas formas de vivir el fútbol colombiano. Estas paradas representan una parte del país; la tribuna está abierta a todas las regiones.</p>
-<div class="cb-route-layout">
-<svg class="cb-route-map" viewBox="0 0 340 410" role="img" aria-label="Mapa de Colombia con seis paradas simbólicas" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="cb-route-fill" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#365940"/><stop offset="1" stop-color="#192a4d"/></linearGradient></defs>
-<path class="cb-route-outline" d="M 292.6,275.7 L 288.6,278.3 L 284.5,265.9 L 278.7,259.2 L 271.8,266.5 L 230.8,266.0 L 231.1,279.1 L 243.4,281.3 L 242.7,289.3 L 238.5,287.2 L 226.7,290.6 L 226.6,305.9 L 235.9,313.5 L 239.2,325.6 L 238.7,334.7 L 229.2,392.3 L 218.7,381.1 L 212.5,380.6 L 226.0,359.2 L 209.9,349.4 L 197.3,351.2 L 189.7,347.6 L 178.2,353.1 L 162.5,350.5 L 150.2,328.5 L 140.4,323.1 L 133.7,313.1 L 119.8,303.2 L 114.2,305.2 L 105.2,300.2 L 94.9,293.3 L 88.9,296.6 L 71.1,293.7 L 66.0,284.7 L 62.0,285.0 L 41.0,273.0 L 38.2,266.5 L 46.0,264.9 L 45.1,254.4 L 50.0,246.8 L 60.4,245.4 L 69.3,232.2 L 77.3,221.2 L 69.6,216.2 L 73.5,204.0 L 68.8,184.8 L 73.3,179.2 L 70.0,161.5 L 61.5,150.3 L 64.2,140.1 L 70.9,141.6 L 74.9,135.4 L 70.0,123.0 L 72.6,119.9 L 83.4,120.6 L 99.2,105.9 L 107.8,103.7 L 108.0,96.7 L 111.9,79.0 L 124.0,69.3 L 137.2,68.9 L 138.9,64.5 L 155.3,66.2 L 171.8,55.6 L 180.0,50.9 L 190.2,40.8 L 197.6,42.1 L 203.1,47.6 L 199.0,54.7 L 185.5,58.2 L 180.2,68.7 L 172.1,74.7 L 166.0,82.5 L 163.4,97.5 L 157.6,109.8 L 168.4,111.2 L 171.1,120.9 L 175.8,125.5 L 177.4,133.9 L 174.9,141.7 L 175.7,146.1 L 180.8,147.9 L 185.8,155.2 L 212.8,153.2 L 225.0,155.8 L 239.8,173.9 L 248.3,171.7 L 263.4,172.8 L 275.4,170.4 L 282.8,174.0 L 279.0,185.3 L 274.4,192.4 L 272.7,207.4 L 276.9,221.4 L 282.9,227.6 L 283.6,232.3 L 273.0,242.8 L 280.6,247.4 L 286.2,254.7 L 292.6,275.7 Z" fill="url(#cb-route-fill)"/>
-<polyline class="cb-route-line" points="126.6,71.8 161.5,152.5 110.0,170.8 141.3,204.3 89.9,229.6 228.3,390.6"/>
-<g data-ruta-pin="barranquilla" transform="translate(126.6,71.8)"><circle r="9"/><text y="3.6">01</text></g><g data-ruta-pin="bucaramanga" transform="translate(161.5,152.5)"><circle r="9"/><text y="3.6">02</text></g><g data-ruta-pin="medellin" transform="translate(110.0,170.8)"><circle r="9"/><text y="3.6">03</text></g><g data-ruta-pin="bogota" transform="translate(141.3,204.3)"><circle r="9"/><text y="3.6">04</text></g><g data-ruta-pin="cali" transform="translate(89.9,229.6)"><circle r="9"/><text y="3.6">05</text></g><g data-ruta-pin="leticia" transform="translate(228.3,390.6)"><circle r="9"/><text y="3.6">06</text></g>
-</svg>
-<div><nav class="cb-route-stops" aria-label="Paradas de la ruta"><a href="#ruta-barranquilla" data-ruta-city="barranquilla">01 · Barranquilla</a><a href="#ruta-bucaramanga" data-ruta-city="bucaramanga">02 · Bucaramanga</a><a href="#ruta-medellin" data-ruta-city="medellin">03 · Medellín</a><a href="#ruta-bogota" data-ruta-city="bogota">04 · Bogotá</a><a href="#ruta-cali" data-ruta-city="cali">05 · Cali</a><a href="#ruta-leticia" data-ruta-city="leticia">06 · Leticia</a></nav><div class="cb-route-cards" aria-live="polite"><article id="ruta-barranquilla" data-ruta-card="barranquilla"><p class="club-eyebrow">Caribe</p><h3>Barranquilla</h3><p>El fútbol también se cuenta con música, celebración y encuentro.</p></article><article id="ruta-bucaramanga" data-ruta-card="bucaramanga"><p class="club-eyebrow">Santander</p><h3>Bucaramanga</h3><p>El arraigo regional y el trabajo comunitario caben en la misma tribuna.</p></article><article id="ruta-medellin" data-ruta-card="medellin"><p class="club-eyebrow">Antioquia</p><h3>Medellín</h3><p>La memoria de los barrios inspira formas de participar y convivir.</p></article><article id="ruta-bogota" data-ruta-card="bogota"><p class="club-eyebrow">Centro</p><h3>Bogotá</h3><p>En la capital se encuentran miradas, equipos y acentos de todo el país.</p></article><article id="ruta-cali" data-ruta-card="cali"><p class="club-eyebrow">Suroccidente</p><h3>Cali</h3><p>Arte, ritmo y cultura popular acompañan las maneras de vivir el fútbol.</p></article><article id="ruta-leticia" data-ruta-card="leticia"><p class="club-eyebrow">Amazonía</p><h3>Leticia</h3><p>La ruta simbólica llega al sur: el fútbol no termina en las grandes capitales.</p></article></div></div>
-</div>
-<p class="cb-route-credit">Trazado simbólico, no es un itinerario ni anuncia eventos. Mapa base: <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
-</section>
+
 
         <section class="club-section club-wrap" id="proyecto" aria-labelledby="club-proyecto-title">
             <p class="club-eyebrow"><span aria-hidden="true"></span> Trayectoria</p>
@@ -165,6 +152,45 @@
                 </ul>
             </article>
         </section>
+        <section class="cbi-museum club-wrap" data-cbi aria-labelledby="cbi-title">
+  <header class="cbi-heading">
+    <p class="cbi-kicker">Colombia Barrista · Cultura de tribuna</p>
+    <h2 id="cbi-title">La vitrina de la tribuna</h2>
+    <p>Tres hitos del proyecto reinterpretados en trofeos, junto a una colección de balones que puedes girar.</p>
+  </header>
+  <div class="cbi-trophies" aria-label="Ilustraciones simbólicas de los hitos">
+    <figure><img src="./startup-weekend.svg" alt="" width="960" height="660" loading="lazy" decoding="async"><figcaption><span>01 · Innovación</span><strong>Startup Weekend BGA</strong></figcaption></figure>
+    <figure><img src="./santander-region.svg" alt="" width="960" height="660" loading="lazy" decoding="async"><figcaption><span>02 · Comunidad</span><strong>Santander Región Digital</strong></figcaption></figure>
+    <figure><img src="./eco-alianza.svg" alt="" width="960" height="660" loading="lazy" decoding="async"><figcaption><span>03 · Circularidad</span><strong>Eco Alianza Digital</strong></figcaption></figure>
+  </div>
+  <p class="cbi-note">Ilustraciones simbólicas originales; no representan trofeos oficiales.</p>
+  <div class="cbi-ball">
+    <div class="cbi-instruments" data-cbi-tools hidden>
+      <div class="cbi-selection" role="group" aria-label="Elige un balón">
+        <button type="button" data-cbi-pick aria-pressed="true">Cuero cosido</button>
+        <button type="button" data-cbi-pick aria-pressed="false">Bicolor clásico</button>
+        <button type="button" data-cbi-pick aria-pressed="false">Curvas de la cancha</button>
+      </div>
+      <div class="cbi-turns" role="group" aria-label="Gira el balón">
+        <button type="button" data-cbi-turn="left" aria-label="Girar hacia la izquierda">←</button>
+        <button type="button" data-cbi-turn="up" aria-label="Girar hacia arriba">↑</button>
+        <button type="button" data-cbi-turn="down" aria-label="Girar hacia abajo">↓</button>
+        <button type="button" data-cbi-turn="right" aria-label="Girar hacia la derecha">→</button>
+        <button type="button" data-cbi-turn="reset">Centrar</button>
+      </div>
+    </div>
+    <div class="cbi-visual" data-cbi-figure role="group" aria-describedby="cbi-instructions">
+      <img class="cbi-poster" src="./ball-poster.svg" width="320" height="320" alt="Ilustración de un balón de fútbol de cuero cálido, con cordón y gajos cosidos">
+      <canvas width="224" height="224" aria-hidden="true" hidden></canvas>
+    </div>
+    <div class="cbi-talking">
+      <strong data-cbi-caption aria-live="polite">Taller · cuero y cordón / Cuero cosido</strong>
+      <p data-cbi-description>Gajos de cuero, puntadas y cordón. Una interpretación artesanal, no una réplica histórica.</p>
+      <p data-cbi-hint id="cbi-instructions" hidden>Usa los botones para girar, o enfoca el balón y usa las flechas. Con el ratón, puedes arrastrarlo.</p>
+    </div>
+  </div>
+</section>
+
         <section class="club-section club-wrap club-feature" id="ecosistema" aria-labelledby="club-ecosistema-title">
             <div>
                 <p class="club-eyebrow"><span aria-hidden="true"></span> En desarrollo</p>
@@ -254,6 +280,13 @@
       <p id="team-route-note" hidden></p>
       <a id="team-route-source" target="_blank" rel="noopener noreferrer" hidden>Ver fuente oficial (abre otra pestaña)</a>
     </article>
+  </div>
+</details>
+<details id="listener-route-map" class="cb-team-route cb-listener-map">
+  <summary class="cb-team-route__trigger"><span>Mapa cultural de Colombia</span></summary>
+  <div class="cb-team-route__body">
+    <p id="listener-map-status" role="status"></p>
+    <div id="listener-map-slot"></div>
   </div>
 </details>
                 </section>
@@ -714,11 +747,11 @@
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
-    <script src="./ruta.js"></script>
     <script src="./ruta-diaria.js"></script>
     <script src="./ruta-admin.js"></script>
-    <script src="./ruta-mapa-tap.js"></script>
+    <script src="./ruta-perfil-loader.js"></script>
     <script src="./script.js"></script>
+    <script src="./immersive.js" defer></script>
 </body>
 </html>
 
