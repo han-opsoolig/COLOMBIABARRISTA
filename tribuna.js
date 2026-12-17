@@ -1,10 +1,12 @@
-/* Reproductor público integrado. No pide cuenta ni inicia audio automáticamente. */
+/* Reproductor de la tribuna para miembros; no inicia audio automáticamente. */
 (() => {
   'use strict';
   const cfg=window.RADIO_CONFIG, $=id=>document.getElementById(id);
   const audio=$('trib-audio'), button=$('trib-play'), mode=$('trib-mode'), title=$('trib-track'), artist=$('trib-artist'), status=$('trib-status');
   if (!audio || !button || !cfg?.liveUrl?.startsWith('https://') || !cfg?.statusUrl?.startsWith('https://')) return;
   const accountButton=$('trib-account-play'), accountStatus=$('trib-account-status');
+  const canPlay=()=>document.getElementById('member-tribuna')?.hidden===false && document.getElementById('radio-al-aire')?.hidden===false;
+  const canReadStation=()=>canPlay()||document.getElementById('cabina-dj')?.hidden===false;
   let wantsAudio=false, pending=false;
   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
   const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
@@ -19,13 +21,14 @@
   }
   button.hidden=false;
   const toggle=async()=>{
+    if(!canPlay())return;
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
     setButton('Pausar radio','Ⅱ');
     say('Conectando con la emisora…');
     audio.src=cfg.liveUrl;
     try{await audio.play();}catch(error){
-      if(wantsAudio && error?.name!=='AbortError') stop('No se pudo abrir la señal. Intenta de nuevo o abre el reproductor.');
+      if(wantsAudio && error?.name!=='AbortError') stop('No se pudo abrir la señal. Intenta de nuevo desde tu tribuna.');
     }
   };
   button.addEventListener('click',toggle);
@@ -33,9 +36,9 @@
   window.addEventListener('cb-radio-stop',()=>{if(wantsAudio)stop('Reproducción detenida.');});
   audio.addEventListener('playing',()=>{if(wantsAudio)say('Reproduciendo en vivo.');});
   audio.addEventListener('waiting',()=>{if(wantsAudio)say('Cargando la señal…');});
-  audio.addEventListener('error',()=>{if(wantsAudio)stop('No se pudo abrir la señal. Intenta de nuevo o abre el reproductor.');});
+  audio.addEventListener('error',()=>{if(wantsAudio)stop('No se pudo abrir la señal. Intenta de nuevo desde tu tribuna.');});
   async function refresh(){
-    if (pending || document.hidden) return;
+    if (!canReadStation() || pending || document.hidden) return;
     pending=true;
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),6000);
@@ -43,6 +46,7 @@
       const r=await fetch(cfg.statusUrl,{cache:'no-store',credentials:'omit',signal:controller.signal});
       if(!r.ok)throw Error('estado no disponible');
       const data=await r.json();
+      if(!canReadStation())return;
       if(typeof data?.is_online!=='boolean')throw Error('estado inesperado');
       window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:data.is_online?(data.live?.is_live===true?'live':'auto'):'off'}));
       mode.dataset.live=String(data.is_online);
@@ -52,12 +56,14 @@
       artist.textContent=safeText(track?.artist);
       artist.hidden=!artist.textContent;
     }catch{
+      if(!canReadStation())return;
       window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:'unknown'}));
       mode.dataset.live='false';
       mode.textContent='Estado sin confirmar';
     }finally{clearTimeout(timer);pending=false;}
   }
   refresh();
-  setInterval(refresh,20000);
+  setInterval(refresh,30000);
+  window.addEventListener('cb-radio-refresh',refresh);
   document.addEventListener('visibilitychange',refresh);
 })();

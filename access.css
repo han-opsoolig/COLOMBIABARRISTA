@@ -1,0 +1,12 @@
+/* Role-specific panels. Initial hidden state is non-negotiable. */
+#public-intro[hidden],#public-more[hidden],#member-tribuna[hidden],#member-chat[hidden],#cabina-dj[hidden],.cb-staff[hidden],.cb-staff [hidden]{display:none!important}
+.cb-staff{max-width:60rem;margin:2rem auto;padding:clamp(1rem,3vw,2rem);background:#142820;border:1px solid #456654;border-radius:1rem;text-align:left;overflow-wrap:anywhere;color:#f5f3e8}
+.cb-staff h2,.cb-staff h3{color:#f5f3e8}.cb-staff label{display:block;margin-top:.7rem;font-weight:750}
+.cb-staff textarea,.cb-staff input,.cb-staff select{display:block;width:100%;min-height:44px;border:1px solid #759081;border-radius:.45rem;background:#081b14;color:#f5f3e8;font:inherit;padding:.45rem;box-sizing:border-box}
+.cb-staff textarea{resize:vertical}.cb-staff button{margin-top:.65rem}.cb-staff :focus-visible{outline:3px solid #dcff79;outline-offset:3px}
+.cb-staff .cb-chat-window{margin-top:.75rem}.cb-staff table{border-collapse:collapse;width:100%;font-size:.9rem}
+.cb-staff caption{text-align:left;color:#bfd3c6;padding-bottom:.4rem}.cb-staff th,.cb-staff td{border-bottom:1px solid #456654;padding:.35rem;text-align:left}.cb-staff meter{width:clamp(2.4rem,12vw,8rem);height:1rem;vertical-align:middle}
+.cb-staff ul{padding-inline-start:1.4rem}.cb-role-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:.65rem 0}
+#member-tribuna,#member-chat,#cabina-dj,#staff-dm,#panel-admin{scroll-margin-top:1rem}
+
+[hidden]{display:none!important}
