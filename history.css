@@ -1,0 +1,15 @@
+/* Historical details in the existing layout; no script, overlap or autoplay. */
+.club-home .cbi-history-inline,.cbi-history-inline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.18rem .9rem;min-width:0;margin-bottom:.22rem}
+.cbi-history-inline .club-eyebrow{margin:0}
+.cbi-history-chip{display:inline-flex;align-items:center;gap:.34rem;color:inherit;max-width:100%;min-width:0;font-size:.71rem;line-height:1.25;text-align:left}
+.cbi-history-chip img{display:block;width:clamp(2.35rem,6vw,4.15rem);height:auto;max-width:none;flex:0 0 auto;aspect-ratio:1;object-fit:contain;border:0;background:transparent;box-shadow:none}
+.cbi-history-chip > span{display:grid;gap:.09rem;min-width:0}
+.cbi-history-chip time{font-weight:750;font-variant-numeric:tabular-nums}
+.cbi-history-hero{font-size:.76rem;line-height:1.3;margin:.24rem 0 .12rem}
+.club-awards .cbi-history-award{display:grid;grid-template-columns:minmax(3.65rem, min(17vw, 7rem)) 1fr;align-items:center;gap:.75rem;list-style:none;min-width:0;padding-block:.32rem}
+.cbi-history-award img{width:100%;height:auto;aspect-ratio:16/11;object-fit:contain;display:block;border-radius:.4rem}
+.club-awards .cbi-history-note{font-size:.76rem;line-height:1.4;margin-bottom:.2rem}
+@media(max-width:29rem){.cbi-history-inline{justify-content:flex-start}.cbi-history-inline>.club-eyebrow{width:100%}.cbi-history-chip img{width:2.5rem}.club-awards .cbi-history-award{gap:.52rem}}
+@media(prefers-reduced-motion:reduce){.cbi-history-chip,.cbi-history-award{animation:none;transition:none}}
+.cbi-stirling{display:flex;align-items:center;gap:.45rem;margin:.35rem 0 0}
+.cbi-stirling a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
