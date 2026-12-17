@@ -1,2 +1,5 @@
-// Dejar vacíos hasta disponer de un servidor HTTPS real.
-window.RADIO_CONFIG = Object.freeze({liveUrl:"", statusUrl:"", mount:"/live.mp3", demoUrl:"intro.mp3"});
+window.RADIO_CONFIG = Object.freeze({
+  liveUrl: 'https://radio.colombiabarrista.com.co/listen/colombiabarrista/radio.mp3',
+  statusUrl: 'https://radio.colombiabarrista.com.co/api/nowplaying/colombiabarrista',
+  demoUrl: 'intro.mp3'
+});

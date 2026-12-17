@@ -1,14 +1,66 @@
 'use strict';
 const cfg=window.RADIO_CONFIG, $=id=>document.getElementById(id), audio=$('audio'), source=$('source');
-let device='pc', timer=null, request=null;
-const hints={android:'Escucha en Chrome. Para audífonos o parlantes Bluetooth, enlázalos desde Android.',iphone:'Escucha en Safari. Ajusta el volumen y salida Bluetooth o AirPlay desde iOS.',pc:'Escucha en tu navegador y selecciona la salida de audio en el sistema operativo.',esp32:'El ESP32 recibirá el MP3 directamente por Wi-Fi y lo enviará al BTS06 mediante A2DP Source.'};
-function secureUrl(value){try{return new URL(value).protocol==='https:'}catch{return false}}
-const liveEnabled=secureUrl(cfg.liveUrl);source.options[1].disabled=!liveEnabled;
-if(liveEnabled)source.options[1].textContent='HTTPS MP3 · Radio en directo';
-function activeUrl(){return source.value==='live'&&liveEnabled?cfg.liveUrl:new URL(cfg.demoUrl,location.href).href}
-function selectDevice(next){device=next;document.querySelectorAll('[data-device]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===next)));$('hint').textContent=hints[next];$('esp').hidden=next!=='esp32';audio.hidden=next==='esp32';if(next==='esp32'){audio.pause();$('status').textContent='ESP32 seleccionado; conexión física pendiente.'}$('url').value=activeUrl()}
-async function metadata(){if(!secureUrl(cfg.statusUrl))return;request?.abort();const controller=new AbortController();request=controller;const timeout=setTimeout(()=>controller.abort(),5000);try{const response=await fetch(cfg.statusUrl,{signal:controller.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw Error('HTTP');const data=await response.json();const raw=data.icestats?.source;const list=Array.isArray(raw)?raw:[raw];const station=list.find(s=>{try{return new URL(s.listenurl).pathname===cfg.mount}catch{return false}});if(request!==controller||source.value!=='live')return;$('metadata').textContent=station?'Al aire: '+(station.title||'Título no disponible'):'No se encontró la emisión configurada.';if(station){$('title').textContent=station.title||'Colombia Barrista Radio';$('artist').textContent=station.artist||'Artista no disponible';updateSession()}}catch{if(request===controller&&source.value==='live')$('metadata').textContent='Metadatos no disponibles.'}finally{clearTimeout(timeout)}}
-function updateSession(){if('mediaSession' in navigator&&'MediaMetadata' in window){try{navigator.mediaSession.metadata=new MediaMetadata({title:$('title').textContent,artist:$('artist').textContent,artwork:[{src:new URL('portada.webp',location.href).href,type:'image/webp'}]})}catch{}}}
-function loadSource(){clearInterval(timer);request?.abort();request=null;audio.pause();audio.src=activeUrl();const live=source.value==='live'&&liveEnabled;audio.loop=!live;$('mode').textContent=live?'RADIO EN DIRECTO · MP3':'MODO PRUEBA · ARCHIVO MP3';$('title').textContent=live?'Colombia Barrista Radio':'Canción de inicio';$('artist').textContent='Colombia Barrista';$('metadata').textContent='';$('status').textContent='Listo para reproducir.';selectDevice(device);updateSession();if(live){metadata();timer=setInterval(metadata,15000)}}
-document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>selectDevice(b.dataset.device)));source.addEventListener('change',loadSource);
-audio.addEventListener('playing',()=>{$('status').textContent='Reproduciendo';updateSession()});audio.addEventListener('pause',()=>{if(device!=='esp32')$('status').textContent='En pausa'});audio.addEventListener('waiting',()=>{$('status').textContent='Cargando audio…'});audio.addEventListener('error',()=>{$('status').textContent='No se pudo cargar el audio. Verifica la dirección y la conexión.'});$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('url').value);$('status').textContent='Dirección copiada.'}catch{$('url').select();$('status').textContent='Copia manualmente la dirección seleccionada.'}});loadSource();
+const stationName='Colombia Barrista Radio';
+const hints={android:'Escucha en Chrome. Para usar Bluetooth, enlaza tu salida de audio desde Android.',iphone:'Escucha en Safari. Ajusta el volumen y la salida Bluetooth o AirPlay desde iOS.',pc:'Escucha en tu navegador y elige la salida de audio en el sistema operativo.',esp32:'Copia la dirección HTTPS del MP3. El firmware y la conexión física aún no están implementados.'};
+let device='pc', timer=null, pending=null;
+const live=()=>source.value==='live';
+const activeUrl=()=>live()?cfg.liveUrl:new URL(cfg.demoUrl,location.href).href;
+const status=message=>{$('status').textContent=message;};
+const text=(value,fallback)=>typeof value==='string'&&value.trim()?value.trim():fallback;
+function selectDevice(next){
+  device=next;
+  document.querySelectorAll('[data-device]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.device===next)));
+  $('hint').textContent=hints[next]; $('esp').hidden=next!=='esp32'; audio.hidden=next==='esp32';
+  if(next==='esp32'){audio.pause();status('ESP32 seleccionado; conexión física pendiente.');}
+  else if(audio.paused){status('Pulsa reproducir para escuchar.');}
+  $('url').value=activeUrl();
+}
+function updateSession(){
+  if('mediaSession' in navigator && 'MediaMetadata' in window){
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:$('title').textContent,artist:$('artist').textContent,artwork:[{src:new URL('portada.webp',location.href).href,type:'image/webp'}]});}catch{}
+  }
+}
+function setTrack(mode,title,artist,details){
+  $('mode').textContent=mode; $('title').textContent=title; $('artist').textContent=artist; $('metadata').textContent=details; updateSession();
+}
+async function refreshStation(){
+  if(!live()||pending)return;
+  const controller=new AbortController(); pending=controller;
+  const deadline=setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch(cfg.statusUrl,{signal:controller.signal,cache:'no-store',credentials:'omit'});
+    if(!response.ok)throw new Error('Estado no disponible');
+    const data=await response.json();
+    if(pending!==controller||!live())return;
+    if(typeof data?.is_online!=='boolean')throw new Error('Formato inesperado');
+    if(!data.is_online){
+      setTrack('EMISIÓN NO DISPONIBLE',stationName,'Colombia Barrista','La emisora reporta que está fuera del aire. Puedes intentar de nuevo o elegir el archivo de prueba.'); return;
+    }
+    const dj=data.live?.is_live===true, track=data.now_playing?.song;
+    const name=text(data.live?.streamer_name,'');
+    setTrack(dj?'DJ EN DIRECTO · MP3':'AL AIRE · PROGRAMACIÓN AUTOMÁTICA',text(track?.title,text(track?.text,stationName)),text(track?.artist,'Colombia Barrista'),dj?'Locutor en directo'+(name?': '+name:'.'):'Programación automática de la emisora.');
+  }catch{
+    if(pending===controller&&live())setTrack('RADIO · ESTADO SIN CONFIRMAR',stationName,'Colombia Barrista','No se pudo consultar la programación. Puedes intentar reproducir la señal igualmente.');
+  }finally{clearTimeout(deadline);if(pending===controller)pending=null;}
+}
+function loadSource(){
+  clearInterval(timer); timer=null; pending?.abort(); pending=null; audio.pause(); audio.src=activeUrl(); audio.loop=!live();
+  if(live()){
+    setTrack('RADIO · CONSULTANDO ESTADO',stationName,'Colombia Barrista',''); refreshStation(); timer=setInterval(refreshStation,15000);
+  }else{setTrack('MODO PRUEBA · ARCHIVO MP3','Canción de inicio','Colombia Barrista','Archivo local de prueba. No es una transmisión de la emisora.');}
+  selectDevice(device);
+}
+document.querySelectorAll('[data-device]').forEach(button=>button.addEventListener('click',()=>selectDevice(button.dataset.device)));
+source.addEventListener('change',loadSource);
+audio.addEventListener('playing',()=>{status('Reproduciendo.');updateSession();});
+audio.addEventListener('pause',()=>{if(device!=='esp32'&&!audio.error)status('En pausa.');});
+audio.addEventListener('waiting',()=>{if(!audio.paused)status('Cargando audio…');});
+audio.addEventListener('error',()=>{
+  if(!audio.error||device==='esp32')return;
+  status(live()?'No se pudo reproducir la señal. Intenta de nuevo o elige el archivo de prueba.':'No se pudo cargar el archivo de prueba.');
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('url').value);status('Dirección copiada.');}
+  catch{$('url').select();status('Copia manualmente la dirección seleccionada.');}
+});
+loadSource();
