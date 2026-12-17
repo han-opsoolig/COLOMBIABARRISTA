@@ -2,9 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Escucha Colombia Barrista Radio: la voz de la tribuna y la cultura del fútbol colombiano.">
-<meta name="theme-color" content="#081b14"><title>Colombia Barrista Radio | La voz de la tribuna</title>
+<meta name="description" content="Escucha Colombia Barrista Radio en vivo y sin registro. Consulta la canción que suena y escucha desde tu celular o computador.">
+<meta name="theme-color" content="#081b14"><title>Colombia Barrista Radio en vivo | Radio de fútbol</title>
 <link rel="stylesheet" href="radio.css"><script defer src="config.js"></script><script defer src="radio.js"></script>
+<link rel="canonical" href="https://colombiabarrista.com.co/radio/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Colombia Barrista">
+<meta property="og:title" content="Colombia Barrista Radio en vivo | Radio de fútbol">
+<meta property="og:description" content="Escucha Colombia Barrista Radio en vivo y sin registro. Consulta la canción que suena y escucha desde tu celular o computador.">
+<meta property="og:url" content="https://colombiabarrista.com.co/radio/">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
 <a class="skip" href="#player">Ir al reproductor</a>
@@ -21,6 +29,20 @@
 <section class="devices-card card" aria-labelledby="device-title">
 <div><p class="section-label"><span class="number">02</span> Tu dispositivo</p><h2 id="device-title">¿Dónde vas a escuchar?</h2><p id="hint">Escucha en tu navegador y elige la salida de audio en el sistema operativo.</p></div>
 <div><div class="devices" role="group" aria-label="Dispositivo de reproducción"><button type="button" data-device="android" aria-pressed="false">Android</button><button type="button" data-device="iphone" aria-pressed="false">iPhone</button><button type="button" data-device="pc" aria-pressed="true">Computador</button><button type="button" data-device="esp32" aria-pressed="false">ESP32 + BTS06</button></div><div id="esp" hidden><label for="url">Dirección directa del audio</label><input id="url" readonly><button type="button" id="copy">Copiar dirección</button><p class="note">Esta página no se conecta físicamente al ESP32. El firmware sigue pendiente.</p></div></div>
-</section></main>
+</section>
+  <section class="card radio-guide" aria-labelledby="radio-guide-title">
+    <div>
+      <p class="section-label"><span class="number">03</span> Guía de escucha</p>
+      <h2 id="radio-guide-title">Radio barrista colombiana en línea</h2>
+      <p>Colombia Barrista Radio es una emisora digital de cultura de tribuna. Su programación musical se inspira en la cumbia villera, la tecnocumbia y los sonidos que acompañan al fútbol colombiano.</p>
+    </div>
+    <div>
+      <h3>¿Cómo escuchar la emisora?</h3>
+      <p>Selecciona Colombia Barrista Radio y pulsa reproducir. No necesitas cuenta ni aplicación. Cuando el indicador dice «programación automática», estás oyendo la señal de la emisora, aunque no haya un locutor conectado.</p>
+      <h3>¿En qué se diferencia la pista de prueba?</h3>
+      <p>La pista de prueba es un archivo local; no corresponde a lo que oyen las personas sintonizadas. También puedes escuchar en la <a href="../#radio-al-aire">portada de Colombia Barrista</a>.</p>
+    </div>
+  </section>
+</main>
 <footer class="footer wrap"><span>Colombia Barrista Radio · Eco Alianza Digital</span><a href="./dj/">Acceso privado para DJ →</a></footer>
 </body></html>
