@@ -28,7 +28,7 @@
 }
 .club--light #public-intro .club-btn--primary:hover{background:#ffe578;color:#221b05}
 .club--light :is(#public-intro,#public-header) .club-btn--ghost{
- color:#173c79;background:#fffdf4;border-color:#799cbd;
+ color:#173c79;background:#fffdf4;border-color:#5f80a6;
 }
 .club--light :is(#public-intro,#public-header) .club-btn--ghost:hover{
  background:#e6efff;color:#163568;border-color:#3261aa;
@@ -89,3 +89,19 @@
   clip-path:none;white-space:normal;background:#fff9e9;color:#103924;
   border-radius:.35rem;outline:3px solid #153f93;outline-offset:2px;
 }
+
+/* Static, self-contained preview; its dimensions match the player. */
+.club--light .club-video-shell > .club-video-launch {
+ display:flex; flex-direction:column; gap:.7rem; align-items:center;
+ justify-content:center; width:100%; aspect-ratio:16 / 9; padding:1rem;
+ text-align:center; font-weight:800; line-height:1.25;
+ color:#fff; text-decoration:none;
+ background:repeating-linear-gradient(90deg,#123b30 0 10%,#10352a 10% 20%);
+}
+.club-video-launch:hover .club-video-icon { background:#fff; }
+.club--light .club-video-launch:focus-visible { outline:3px solid #fff; outline-offset:-6px; }
+.club-video-launch > .club-video-icon {
+ display:grid; place-items:center; width:3rem; height:3rem; border-radius:50%;
+ background:#f7d649; color:#102d24;
+}
+.club--light .cbi-stirling a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
