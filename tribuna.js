@@ -4,10 +4,11 @@
   const cfg=window.RADIO_CONFIG, $=id=>document.getElementById(id);
   const audio=$('trib-audio'), button=$('trib-play'), mode=$('trib-mode'), title=$('trib-track'), artist=$('trib-artist'), status=$('trib-status');
   if (!audio || !button || !cfg?.liveUrl?.startsWith('https://') || !cfg?.statusUrl?.startsWith('https://')) return;
+  const accountButton=$('trib-account-play'), accountStatus=$('trib-account-status');
   let wantsAudio=false, pending=false;
   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
-  const say=message=>{status.textContent=message;};
-  const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;};
+  const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
+  const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;if(accountButton)accountButton.textContent=label;};
   function stop(message){
     wantsAudio=false;
     audio.pause();
@@ -17,7 +18,7 @@
     say(message);
   }
   button.hidden=false;
-  button.addEventListener('click',async()=>{
+  const toggle=async()=>{
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
     setButton('Pausar radio','Ⅱ');
@@ -26,7 +27,10 @@
     try{await audio.play();}catch(error){
       if(wantsAudio && error?.name!=='AbortError') stop('No se pudo abrir la señal. Intenta de nuevo o abre el reproductor.');
     }
-  });
+  };
+  button.addEventListener('click',toggle);
+  if(accountButton){accountButton.hidden=false;accountButton.addEventListener('click',toggle);}
+  window.addEventListener('cb-radio-stop',()=>{if(wantsAudio)stop('Reproducción detenida.');});
   audio.addEventListener('playing',()=>{if(wantsAudio)say('Reproduciendo en vivo.');});
   audio.addEventListener('waiting',()=>{if(wantsAudio)say('Cargando la señal…');});
   audio.addEventListener('error',()=>{if(wantsAudio)stop('No se pudo abrir la señal. Intenta de nuevo o abre el reproductor.');});
@@ -40,6 +44,7 @@
       if(!r.ok)throw Error('estado no disponible');
       const data=await r.json();
       if(typeof data?.is_online!=='boolean')throw Error('estado inesperado');
+      window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:data.is_online?(data.live?.is_live===true?'live':'auto'):'off'}));
       mode.dataset.live=String(data.is_online);
       mode.textContent=data.is_online?(data.live?.is_live===true?'DJ en directo':'Al aire · AutoDJ'):'Fuera del aire';
       const track=data.is_online?data.now_playing?.song:null;
@@ -47,6 +52,7 @@
       artist.textContent=safeText(track?.artist);
       artist.hidden=!artist.textContent;
     }catch{
+      window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:'unknown'}));
       mode.dataset.live='false';
       mode.textContent='Estado sin confirmar';
     }finally{clearTimeout(timer);pending=false;}

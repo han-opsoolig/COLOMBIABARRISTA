@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="./tribuna.css">
+    <link rel="stylesheet" href="./cuenta.css">
     <style>img[src$="-web.webp"] { max-width: 100%; height: auto; }</style>
     <script defer src="./radio/config.js"></script>
     <script defer src="./tribuna.js"></script>
@@ -84,12 +85,39 @@
                 </div>
                 <audio id="trib-audio" preload="none" aria-hidden="true"></audio>
                 <div class="trib-radio__actions">
-                    <button class="trib-play" id="trib-play" type="button" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
-                    <a class="trib-link" href="./radio/">Escuchar Colombia Barrista Radio <span aria-hidden="true">↗</span></a>
-                    <a class="trib-link" href="./radio/dj/">Estudio DJ <span aria-hidden="true">↗</span></a>
+                    <button class="trib-play" id="trib-play" type="button" aria-controls="trib-audio" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
+                    <a class="trib-link" href="#guia-radio">Guía de escucha <span aria-hidden="true">↓</span></a>
+                    <a class="trib-link" href="#auth-section" id="trib-account-link">Mi cuenta <span aria-hidden="true">↓</span></a>
                 </div>
                 <p class="trib-radio__status" id="trib-status" role="status"></p>
             </div>
+        </section>
+
+        <section class="cb-chat" id="chat-en-vivo" aria-labelledby="cb-chat-title">
+            <p class="cb-chat-kicker">La tribuna · Conversación</p>
+            <h2 id="cb-chat-title">Chat en vivo</h2>
+            <p>Comenta lo que suena con respeto. Los mensajes se ven públicamente con un alias. No compartas datos personales.</p>
+            <div class="cb-chat-window" id="cb-chat-window" tabindex="0" role="region" aria-label="Mensajes de la tribuna"><ol id="cb-chat-feed" class="cb-chat-feed"></ol></div>
+            <p id="cb-chat-state" class="cb-chat-state" role="status">Cargando mensajes…</p>
+            <p id="cb-chat-guest">Puedes leer sin cuenta. <a href="#auth-section">Inicia sesión para comentar.</a></p>
+            <p id="cb-chat-moderator" hidden><strong>Modo DJ:</strong> puedes ocultar o volver a mostrar mensajes públicos.</p>
+            <form id="cb-chat-form" method="post" hidden>
+                <label for="cb-chat-message">Tu mensaje</label>
+                <textarea id="cb-chat-message" maxlength="560" rows="2" aria-describedby="cb-chat-count" required></textarea>
+                <div class="cb-chat-actions">
+                    <div class="cb-chat-emoji" role="group" aria-label="Añadir emoji">
+                        <button type="button" data-chat-emoji="⚽" aria-label="Añadir balón">⚽</button>
+                        <button type="button" data-chat-emoji="🙌" aria-label="Añadir celebración">🙌</button>
+                        <button type="button" data-chat-emoji="🔥" aria-label="Añadir fuego">🔥</button>
+                        <button type="button" data-chat-emoji="💛" aria-label="Añadir corazón amarillo">💛</button>
+                        <button type="button" data-chat-emoji="🎵" aria-label="Añadir nota musical">🎵</button>
+                    </div>
+                    <span id="cb-chat-count">0 de 280 caracteres</span>
+                    <button id="cb-chat-submit" type="submit" disabled>Enviar</button>
+                </div>
+            </form>
+            <p id="cb-chat-feedback" class="cb-chat-state" role="status"></p>
+            <noscript><p>Activa JavaScript para leer y participar en el chat.</p></noscript>
         </section>
 
         <!-- VIDEO OFICIAL DE YOUTUBE -->
@@ -151,7 +179,7 @@
 
         </div>
 
-        <a href="#auth-section" class="btn-console" onclick="reproducirAudioInicio()">
+        <a href="#auth-section" class="btn-console">
             Acceso VIP / Registro
         </a>
         <a href="#radio-al-aire" class="btn-console">Escuchar la radio</a>
@@ -379,7 +407,21 @@
             <!-- SESIÓN ACTIVA -->
             <div id="sessionPanel" hidden>
 
+                <h2 id="account-title" tabindex="-1">Mi cuenta</h2>
                 <p id="sessionEmail"></p>
+                <p id="account-role-status" role="status"></p>
+                <button id="account-role-retry" type="button" class="cb-action" hidden>Volver a comprobar el acceso</button>
+                <section id="account-listener" class="cb-view" hidden aria-labelledby="listener-title">
+                    <p class="cb-kicker">Colombia Barrista · Oyente</p>
+                    <h3 id="listener-title" tabindex="-1">Tu tribuna</h3>
+                    <label class="cb-preference"><input id="account-radio-enabled" type="checkbox"> Activar la radio en mi cuenta</label>
+                    <p id="account-radio-status" role="status"></p>
+                    <div id="account-radio-player" hidden>
+                        <button id="trib-account-play" type="button" class="cb-action" aria-controls="trib-audio" hidden>Escuchar en vivo</button>
+                        <p id="trib-account-status" role="status"></p>
+                    </div>
+                </section>
+                <a class="cb-action" id="account-dj-link" href="#cabina-dj" hidden>Ir a mi cabina DJ</a>
 
                 <p>
                     Tu cuenta está conectada. El contenido del juego aún está en desarrollo.
@@ -617,6 +659,8 @@
 
                 </div>
 
+                <label class="cb-preference"><input id="regRadio" type="checkbox"> Quiero activar la radio en mi cuenta</label>
+                <p class="cb-choice-note">Puedes cambiarlo después. La radio no empieza sola.</p>
                 <button type="submit"
                         disabled
                         class="btn-console"
@@ -628,6 +672,39 @@
 
         </div>
 
+    </section>
+
+    <section id="cabina-dj" class="container cb-dj" hidden aria-labelledby="dj-title">
+        <p class="cb-kicker">Colombia Barrista · Locutor</p>
+        <h2 id="dj-title" tabindex="-1">Tu cabina de radio</h2>
+        <p id="dj-station-status">Consultando el estado de la emisora…</p>
+        <div class="cb-dj-panels">
+          <section class="panel">
+            <h3>Locución en vivo</h3>
+            <p>Abre Web DJ para usar tus credenciales de locutor. El público solo te escuchará si inicias la emisión allí.</p>
+            <button class="cb-action" id="dj-web-open" type="button">Cargar consola Web DJ</button>
+            <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
+          </section>
+          <section class="panel">
+            <h3>Programación musical 24/7</h3>
+            <p>Sube pistas autorizadas a la biblioteca y asígnalas a la lista de rotación. AutoDJ reproduce la programación cuando no hay un locutor conectado.</p>
+            <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Listas y horarios en AzuraCast</a>
+            <a href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Biblioteca musical en AzuraCast</a>
+          </section>
+        </div>
+        <p><a href="#chat-en-vivo" class="cb-action">Moderar el chat de la tribuna</a></p>
+        <div id="dj-web-frame"></div>
+        <details id="dj-rehearsal">
+          <summary>Mezclador de ensayo · No está al aire</summary>
+          <div id="dj-rehearsal-mount"></div>
+        </details>
+    </section>
+    <template id="dj-template"><p id="message" role="status" aria-live="polite"></p><div class="mix"><section class="panel deck" id="deckA"></section><section class="panel mixer"><h2>MEZCLADOR</h2><label>Crossfader A ↔ B<input id="cross" type="range" min="0" max="100" value="50"></label><label>Master<input id="master" type="range" min="0" max="100" value="70"></label><meter id="meter" min="0" max="1" value="0"></meter><button id="enable">Activar audio</button><p>Usa audífonos para evitar realimentación.</p></section><section class="panel deck" id="deckB"></section></div><section class="panel"><h2>🎙 Micrófono</h2><button id="mic">Activar micrófono</button> <button id="mute" disabled>Hablar</button><label>Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label><label><input id="duck" type="checkbox" checked> Bajar música al hablar</label></section><section class="panel"><h2>Biblioteca privada de ensayo</h2><p>Las pistas del dispositivo solo se usan durante esta sesión y no se suben. Tus listas privadas guardan enlaces directos HTTPS; no programan la emisora. Usa contenido que tengas derecho a reproducir.</p><form id="trackform"><label>Nombre<input id="trackname" required maxlength="120"></label><label>URL directa HTTPS del audio<input id="trackurl" type="url" required maxlength="2000"></label><button>Añadir enlace</button></form><div class="bar"><button id="demo">Añadir canción de inicio</button><button id="queueplay">Reproducir lista en A</button><button id="queuestop">Detener lista</button></div><ol id="queue"></ol><label>Nombre de lista<input id="listname" maxlength="100"></label><div class="bar"><button id="save">Guardar lista privada</button><button id="refresh">Consultar listas</button><select id="saved" aria-label="Listas guardadas"></select><button id="load">Cargar lista</button><button id="delete">Eliminar lista guardada</button></div></section></template>
+    <section id="guia-radio" class="container cb-guide" aria-labelledby="guide-title">
+        <p class="cb-kicker">La voz de la tribuna</p>
+        <h2 id="guide-title">Radio barrista colombiana en línea</h2>
+        <p>Colombia Barrista Radio es una emisora digital de cultura de tribuna. Su programación se inspira en la cumbia villera, la tecnocumbia y los sonidos que acompañan al fútbol colombiano.</p>
+        <p>Escucha desde el celular o computador: abre <a href="#radio-al-aire">el reproductor en esta misma página</a> y pulsa <strong>Escuchar en vivo</strong>. Cuando no está conectado un locutor, suena la rotación automática.</p>
     </section>
 
     <!-- IMAGEN ORIGINAL DEL METAVERSO -->
@@ -657,6 +734,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- FUNCIONALIDAD DE LA PORTADA -->
+    <script src="./cabina.js"></script>
+    <script src="./live-chat.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>

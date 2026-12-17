@@ -1,0 +1,6 @@
+/radio /#radio-al-aire 301
+/radio/ /#radio-al-aire 301
+/radio/index.html /#radio-al-aire 301
+/radio/dj /#auth-section 302
+/radio/dj/ /#auth-section 302
+/radio/dj/index.html /#auth-section 302
