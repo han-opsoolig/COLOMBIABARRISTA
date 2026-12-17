@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="./ruta-admin.css">
     <link rel="stylesheet" href="./club-light.css">
     <link rel="stylesheet" href="./immersive.css">
+    <link rel="stylesheet" href="./weekly-travel.css">
 </head>
 <body class="club club--light">
 
@@ -254,12 +255,12 @@
                         <button id="trib-account-play" type="button" class="cb-action" aria-controls="trib-audio" hidden>Escuchar en vivo</button>
                         <p id="trib-account-status" role="status"></p>
                     </div>
+<section id="weekly-travel" class="cb-team-route cb-weekly" hidden></section>
 <details id="team-route" class="cb-team-route" hidden>
   <summary class="cb-team-route__trigger">
-    <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5ZM8.5 4v13.5M15.5 6.5V20"/>
-    </svg>
-    <span>Ruta diaria de mi equipo</span>
+    <!-- Contorno base: Natural Earth (dominio público); no señala recorridos. -->
+    <svg aria-hidden="true" focusable="false" width="25" height="30" viewBox="28 36 275 364"><path fill="currentColor" d="M 292.6,275.7 L 288.6,278.3 L 284.5,265.9 L 278.7,259.2 L 271.8,266.5 L 230.8,266.0 L 231.1,279.1 L 243.4,281.3 L 242.7,289.3 L 238.5,287.2 L 226.7,290.6 L 226.6,305.9 L 235.9,313.5 L 239.2,325.6 L 238.7,334.7 L 229.2,392.3 L 218.7,381.1 L 212.5,380.6 L 226.0,359.2 L 209.9,349.4 L 197.3,351.2 L 189.7,347.6 L 178.2,353.1 L 162.5,350.5 L 150.2,328.5 L 140.4,323.1 L 133.7,313.1 L 119.8,303.2 L 114.2,305.2 L 105.2,300.2 L 94.9,293.3 L 88.9,296.6 L 71.1,293.7 L 66.0,284.7 L 62.0,285.0 L 41.0,273.0 L 38.2,266.5 L 46.0,264.9 L 45.1,254.4 L 50.0,246.8 L 60.4,245.4 L 69.3,232.2 L 77.3,221.2 L 69.6,216.2 L 73.5,204.0 L 68.8,184.8 L 73.3,179.2 L 70.0,161.5 L 61.5,150.3 L 64.2,140.1 L 70.9,141.6 L 74.9,135.4 L 70.0,123.0 L 72.6,119.9 L 83.4,120.6 L 99.2,105.9 L 107.8,103.7 L 108.0,96.7 L 111.9,79.0 L 124.0,69.3 L 137.2,68.9 L 138.9,64.5 L 155.3,66.2 L 171.8,55.6 L 180.0,50.9 L 190.2,40.8 L 197.6,42.1 L 203.1,47.6 L 199.0,54.7 L 185.5,58.2 L 180.2,68.7 L 172.1,74.7 L 166.0,82.5 L 163.4,97.5 L 157.6,109.8 L 168.4,111.2 L 171.1,120.9 L 175.8,125.5 L 177.4,133.9 L 174.9,141.7 L 175.7,146.1 L 180.8,147.9 L 185.8,155.2 L 212.8,153.2 L 225.0,155.8 L 239.8,173.9 L 248.3,171.7 L 263.4,172.8 L 275.4,170.4 L 282.8,174.0 L 279.0,185.3 L 274.4,192.4 L 272.7,207.4 L 276.9,221.4 L 282.9,227.6 L 283.6,232.3 L 273.0,242.8 L 280.6,247.4 L 286.2,254.7 L 292.6,275.7 Z"/></svg>
+    <span>Mapa y ruta de mi equipo</span>
   </summary>
   <div class="cb-team-route__body">
     <h3>Ruta del día</h3>
@@ -282,13 +283,7 @@
     </article>
   </div>
 </details>
-<details id="listener-route-map" class="cb-team-route cb-listener-map">
-  <summary class="cb-team-route__trigger"><span>Mapa cultural de Colombia</span></summary>
-  <div class="cb-team-route__body">
-    <p id="listener-map-status" role="status"></p>
-    <div id="listener-map-slot"></div>
-  </div>
-</details>
+
                 </section>
                 <nav class="cb-role-links" aria-label="Accesos de tu cuenta">
                     <a class="cb-action" id="account-tribuna-link" href="#member-tribuna" hidden>Radio</a>
@@ -660,6 +655,7 @@
   <p>Conteo agregado informado por AzuraCast. No equivale a personas únicas ni a cuentas registradas.</p>
   <p id="admin-station-checked" hidden>Última consulta: <time id="admin-station-time"></time> (hora de Bogotá).</p>
 </section>
+<section id="weekly-away-admin" class="cb-team-route cb-weekly" hidden></section>
 <details id="route-admin" class="cb-team-route" hidden>
   <summary class="cb-team-route__trigger">
     <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5ZM8.5 4v13.5M15.5 6.5V20"/></svg>
@@ -749,7 +745,8 @@
     <script src="./admin-station.js"></script>
     <script src="./ruta-diaria.js"></script>
     <script src="./ruta-admin.js"></script>
-    <script src="./ruta-perfil-loader.js"></script>
+    <script src="./weekly-travel.js"></script>
+    <script src="./weekly-away-admin.js"></script>
     <script src="./script.js"></script>
     <script src="./immersive.js" defer></script>
 </body>

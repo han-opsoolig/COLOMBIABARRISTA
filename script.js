@@ -116,6 +116,7 @@ function verificarCreacionBarra() {
 const SUPABASE_URL = 'https://cubrswxcnhvmltlnbmtg.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p';
 let authClient = null;
+let weeklyTravel = null, weeklyTravelAdmin = null;
 
 function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
@@ -147,6 +148,8 @@ function clearRole(){
     window.CBAdminStation?.setAccess(false);
     window.CBTeamRoute?.setAccount(null,false);
     window.CBRouteAdmin?.setAccount(null,false);
+    weeklyTravel?.setAccess(false);
+    weeklyTravelAdmin?.setAccess(false);
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
@@ -199,6 +202,8 @@ function showAccountRole(role,move){
     window.CBAdminStation?.setAccess(admin);
     window.CBTeamRoute?.setAccount(currentAccountUser,listener);
     window.CBRouteAdmin?.setAccount(currentAccountUser,admin);
+    weeklyTravel?.setAccess(listener);
+    weeklyTravelAdmin?.setAccess(admin);
     if(valid)window.dispatchEvent(new Event('cb-radio-refresh'));
     if(valid&&(changed||move)){
         if(admin&&dj&&move)selectStaffPanel(false);
@@ -392,6 +397,8 @@ async function initializeAuth() {
         window.CBAccessPanels?.mount(authClient);
         window.CBTeamRoute?.mount(authClient);
         window.CBRouteAdmin?.mount(authClient);
+        weeklyTravel=window.CBWeeklyTravel?.mount(el("weekly-travel"),authClient);
+        weeklyTravelAdmin=window.CBWeeklyAwayAdmin?.mount(el("weekly-away-admin"),authClient);
         authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
         const { data, error } = await authClient.auth.getSession();
         if (error) throw error;
