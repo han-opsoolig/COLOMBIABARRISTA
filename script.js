@@ -5,23 +5,6 @@ document.addEventListener('mouseup', () => document.body.classList.remove('kicki
 // FECHA DE LANZAMIENTO (Diciembre 15, 2026)
 const fechaLanzamiento = new Date("2026-12-15T12:00:00-05:00").getTime();
 
-const actualizarReloj = setInterval(() => {
-    const ahora = new Date().getTime();
-    const distancia = fechaLanzamiento - ahora;
-
-    if (distancia < 0) {
-        clearInterval(actualizarReloj);
-        document.getElementById("reloj").textContent = "Fecha objetivo alcanzada. Consulta el estado oficial del lanzamiento.";
-        return;
-    }
-
-    document.getElementById("dias").innerText = String(Math.floor(distancia / (1000 * 60 * 60 * 24))).padStart(2, '0');
-    document.getElementById("horas").innerText = String(Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-    document.getElementById("minutos").innerText = String(Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-    document.getElementById("segundos").innerText = String(Math.floor((distancia % (1000 * 60)) / 1000)).padStart(2, '0');
-}, 1000);
-
-// Sistema de Pestañas Auth (Login / Registro)
 function switchTab(tab) {
     const btnLogin = document.getElementById('btnTabLogin');
     const btnRegister = document.getElementById('btnTabRegister');
@@ -161,6 +144,7 @@ function clearRole(){
     for(const id of ['account-listener','account-dj-link','account-admin-link','account-tribuna-link','account-staff-link','account-chat-link','member-chat','staff-moderation','cabina-dj','member-tribuna','panel-admin','staff-dm','account-role-retry']){if(el(id))el(id).hidden=true;}
     window.CBLiveChat?.setAccount(null,null);
     window.CBAccessPanels?.setAccount(null,null);
+    window.CBAdminStation?.setAccess(false);
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
@@ -210,6 +194,7 @@ function showAccountRole(role,move){
     changeAccountRadio(currentAccountUser?.user_metadata?.radio_interes===true);
     window.CBLiveChat?.setAccount(valid?currentAccountUser:null,dj||admin?'dj':'listener');
     window.CBAccessPanels?.setAccount(dj||admin?currentAccountUser:null,role);
+    window.CBAdminStation?.setAccess(admin);
     if(valid)window.dispatchEvent(new Event('cb-radio-refresh'));
     if(valid&&(changed||move)){
         if(admin&&dj&&move)selectStaffPanel(false);
@@ -415,11 +400,12 @@ async function initializeAuth() {
     }
 }
 
-window.addEventListener('focus',()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);});
-initializeAuth();
-function reproducirAudioInicio() {
-    const audio = document.getElementById('audio-inicio');
-    if (audio) audio.play().catch(() => {
-        showAuthMessage('El navegador bloqueó el audio. Toca el botón nuevamente para reproducirlo.');
+for(const link of document.querySelectorAll('[data-auth-mode]')){
+    link.addEventListener('click',()=>{
+        if(currentAccount)return;
+        switchTab(link.dataset.authMode==='register'?'register':'login');
+        requestAnimationFrame(()=>el(link.dataset.authMode==='register'?'formRegister':'formLogin')?.querySelector('input')?.focus({preventScroll:true}));
     });
 }
+window.addEventListener('focus',()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);});
+initializeAuth();

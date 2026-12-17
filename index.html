@@ -8,7 +8,6 @@
 
     <!-- Definir CSP restrictiva mediante cabeceras del alojamiento después de validar proveedores externos. -->
 
-    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="./tribuna.css">
     <link rel="stylesheet" href="./cuenta.css">
@@ -39,297 +38,81 @@
 }
 </script>
     <link rel="stylesheet" href="./access.css">
+    <link rel="stylesheet" href="./admin-station.css">
+    <link rel="stylesheet" href="./club.css">
+    <link rel="stylesheet" href="./club-panels.css">
 </head>
-<body>
+<body class="club">
 
-    <div id="public-intro" data-visitor>
-    <!-- PORTADA PRINCIPAL -->
-    <section class="hero-launch">
-
-        <h1 class="font-display text-primary" style="font-size: 3.5rem; text-transform: uppercase; margin: 0; line-height: 1.1; text-align: center;">
-            Colombia Barrista
-        </h1>
-
-        <p style="font-size: 1.2rem; color: #aaa; text-align: center; max-width: 600px; margin-top: 1rem;">
-            Radio en vivo y cultura del fútbol colombiano. Conoce nuestra propuesta de barrismo social, economía popular y comunidad, y únete a la lista de espera del videojuego.
-        </p>
-
-        <!-- VIDEO OFICIAL DE YOUTUBE -->
-        <div style="width: 100%; max-width: 900px; margin: 2rem auto;">
-
-            <h2 class="font-display text-primary" style="text-align: center;">
-                Video Oficial de Lanzamiento
-            </h2>
-
-            <div style="position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; background: #000;">
-                <iframe
-                    loading="lazy"
-                    src="https://www.youtube.com/embed/TzEn9iASc3U"
-                    title="Colombia Barrista - El Fútbol de la Vida"
-                    style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen>
-                </iframe>
+    <div id="public-intro" data-visitor class="club-public">
+        <header class="club-header">
+            <a class="club-brand" href="#inicio" aria-label="Colombia Barrista, inicio">
+                <span class="club-brand__crest" aria-hidden="true">CB</span>
+                <span>Colombia<br><b>Barrista</b></span>
+            </a>
+            <nav class="club-nav" aria-label="Navegación principal">
+                <a href="#tribuna-publica">La tribuna</a>
+                <a href="#proyecto">El proyecto</a>
+                <a href="#redes">Redes</a>
+            </nav>
+            <a class="club-btn club-btn--ghost" href="#auth-section" data-auth-mode="login">Iniciar sesión</a>
+        </header>
+        <section class="club-hero club-wrap" id="inicio" aria-labelledby="club-title">
+            <div class="club-hero__copy">
+                <p class="club-eyebrow"><span aria-hidden="true"></span> Colombia · Cultura de tribuna</p>
+                <h1 id="club-title">Colombia<br><em>Barrista</em></h1>
+                <p class="club-lead">Distintos colores. Una misma cancha.</p>
+                <p>Una comunidad para vivir el fútbol, escuchar la emisora y compartir la cultura de nuestras hinchadas.</p>
+                <div class="club-actions">
+                    <a class="club-btn club-btn--primary" href="#auth-section" data-auth-mode="register">Crear mi cuenta <span aria-hidden="true">↗</span></a>
+                    <a class="club-btn club-btn--ghost" href="#tribuna-publica">Conocer la tribuna</a>
+                </div>
             </div>
-
-            <p style="text-align: center; color: #aaa; margin-top: 1rem;">
-                Descubre nuestro videojuego y metaverso. Disfruta del video sin necesidad de iniciar sesión.
-            </p>
-
-            <div style="text-align: center; margin-top: 1rem;">
-                <a href="https://www.youtube.com/watch?v=TzEn9iASc3U"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   style="display: inline-block; background: #ff0000; color: white; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-                    ▶ Ver en YouTube
-                </a>
+            <div class="club-score" aria-hidden="true">
+                <div class="club-score__top"><span>CB / COLOMBIA</span><span>TRIBUNA 01</span></div>
+                <svg class="club-score__pitch" viewBox="0 0 560 350" fill="none">
+                    <defs>
+                        <pattern id="pitch-stripe" width="112" height="350" patternUnits="userSpaceOnUse"><path fill="#17291e" d="M0 0h56v350H0z"/></pattern>
+                        <radialGradient id="pitch-halo"><stop stop-color="#dfff78" stop-opacity=".25"/><stop offset="1" stop-color="#dfff78" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <rect width="560" height="350" rx="24" fill="#122219"/>
+                    <rect x="24" y="24" width="512" height="302" rx="7" fill="url(#pitch-stripe)" />
+                    <g stroke="#a3bb9a" stroke-opacity=".46" stroke-width="2">
+                        <rect x="24" y="24" width="512" height="302" rx="7"/>
+                        <path d="M280 24v302M24 102h88v146H24M536 102h-88v146h88M24 137h34v76H24m512-76h-34v76h34"/>
+                        <circle cx="280" cy="175" r="54"/><circle cx="280" cy="175" r="4" fill="#a3bb9a"/>
+                    </g>
+                    <ellipse cx="280" cy="175" rx="222" ry="152" fill="url(#pitch-halo)"/>
+                    <g transform="translate(280 175) rotate(-11)">
+                        <circle r="62" fill="#e5ff7e" stroke="#0e1912" stroke-width="4"/>
+                        <path d="m0-22 21 15-8 25h-26l-8-25 21-15Zm0 0v-38M21-7l36-13M13 18l23 31m-49-31-23 31m15-56-36-13" fill="#132317" stroke="#132317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                </svg>
+                <div class="club-score__bottom"><span>FÚTBOL · CULTURA · CONVIVENCIA</span><b>CO</b></div>
             </div>
-
-        </div>
-
-        <!-- CONTADOR REGRESIVO -->
-        <div class="countdown" id="reloj">
-
-            <div class="time-box">
-                <span id="dias">00</span>
-                <label>Días</label>
+        </section>
+        <section class="club-section club-wrap" id="tribuna-publica" aria-labelledby="club-tribuna-title">
+            <p class="club-eyebrow"><span aria-hidden="true"></span> La comunidad</p>
+            <h2 id="club-tribuna-title">La tribuna es de todos</h2>
+            <div class="club-grid">
+                <article class="club-card"><p class="club-card__tag">01 / Emisora</p><h3>La cancha suena</h3><p>Inicia sesión para escuchar la radio de Colombia Barrista. Actívala al registrarte o después desde tu cuenta.</p><a href="#auth-section" data-auth-mode="login">Entrar a la radio <span aria-hidden="true">↗</span></a></article>
+                <article class="club-card"><p class="club-card__tag">02 / Encuentro</p><h3>Habla desde la tribuna</h3><p>Conversa con otros miembros, celebra con emojis y comparte la pasión sin perder el respeto.</p><a href="#auth-section" data-auth-mode="register">Unirme a la tribuna <span aria-hidden="true">↗</span></a></article>
+                <article class="club-card"><p class="club-card__tag">03 / Futuro</p><h3>Un mundo en construcción</h3><p>Un proyecto 3D de fútbol, cultura y convivencia para encontrarnos más allá del estadio.</p><a href="#proyecto">Conocer el proyecto <span aria-hidden="true">↗</span></a></article>
             </div>
-
-            <div class="time-box">
-                <span id="horas">00</span>
-                <label>Horas</label>
+        </section>
+        <section class="club-section club-wrap club-feature" id="proyecto" aria-labelledby="club-proyecto-title">
+            <div>
+                <p class="club-eyebrow"><span aria-hidden="true"></span> En desarrollo</p>
+                <h2 id="club-proyecto-title">Más allá del estadio</h2>
+                <p>Estamos construyendo una experiencia social y educativa inspirada en barrios, estadios y expresiones de las hinchadas colombianas. La web y la radio son el punto de encuentro mientras el juego toma forma.</p>
+                <a class="club-btn club-btn--ghost" href="https://www.youtube.com/watch?v=TzEn9iASc3U" target="_blank" rel="noopener noreferrer">Ver el video de lanzamiento <span aria-hidden="true">↗</span></a>
             </div>
-
-            <div class="time-box">
-                <span id="minutos">00</span>
-                <label>Minutos</label>
-            </div>
-
-            <div class="time-box">
-                <span id="segundos">00</span>
-                <label>Segundos</label>
-            </div>
-
-        </div>
-
-        <a href="#auth-section" class="btn-console">
-            Acceso VIP / Registro
-        </a>
-        <a href="#auth-section" class="btn-console">Inicia sesión para escuchar</a>
-
-    </section>
-
-    <!-- CULTURA DE TRIBUNA -->
-    <section class="container">
-
-        <h2 class="text-center font-display text-primary" style="font-size: 2.5rem; text-transform: uppercase; margin-bottom: 2rem;">
-            Cultura de Tribuna
-        </h2>
-
-        <div class="grid-2">
-
-            <div class="card text-center">
-
-                <img loading="lazy" decoding="async" src="hincha_mujer-web.webp" width="1254" height="1254"
-                     alt="Hincha Mujer Colombia Barrista"
-                     style="width: 100%; max-width: 220px; border-radius: 12px; margin-bottom: 1rem; border: 2px solid var(--secondary);">
-
-                <h3 class="font-display text-primary">
-                    Pasión y Género
-                </h3>
-
-                <p>
-                    La mujer en el centro de la construcción de convivencia pacífica en los estadios de Colombia.
-                </p>
-
-            </div>
-
-            <div class="card text-center">
-
-                <img loading="lazy" decoding="async" src="hincha_hombre-web.webp" width="1254" height="1254"
-                     alt="Hincha Hombre Colombia Barrista"
-                     style="width: 100%; max-width: 220px; border-radius: 12px; margin-bottom: 1rem; border: 2px solid var(--primary);">
-
-                <h3 class="font-display text-primary">
-                    Identidad Popular
-                </h3>
-
-                <p>
-                    El sentir de los parches y las barras organizadas transformado en tejido social y respeto.
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- ESPACIO PUBLICITARIO -->
-    <section class="container">
-
-        <div class="ad-container">
-
-            <span class="ad-badge">
-                Espacio reservado para futuros patrocinadores
-            </span>
-
-            <div id="monetization-ads-slot" style="margin-top: 1rem;">
-
-                <!-- ESPACIO PARA FUTURAS PLATAFORMAS PUBLICITARIAS -->
-
-                <p style="color: #888; font-size: 0.95rem; font-style: italic;">
-                    [Publicidad aún no habilitada]
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- REDES SOCIALES OFICIALES -->
-    <section class="container">
-
-        <div class="card" style="text-align: center; border: 2px dashed var(--primary);">
-
-            <h2 class="font-display text-primary" style="font-size: 2rem; margin-bottom: 1rem;">
-                Conéctate a Nuestras Redes Oficiales
-            </h2>
-
-            <p style="color: #aaa; margin-bottom: 2rem;">
-                Sigue las transmisiones, contenido viral y actualizaciones en nuestras plataformas de masificación:
-            </p>
-
-            <div class="social-grid">
-
-                <!-- YOUTUBE -->
-                <a href="https://www.youtube.com/watch?v=TzEn9iASc3U"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-btn youtube">
-                    📺 Colombia Barrista en YouTube
-                </a>
-
-                <!-- TIKTOK -->
-                <a href="https://www.tiktok.com/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-btn tiktok">
-                    🎵 TikTok (enlace pendiente)
-                </a>
-
-                <!-- INSTAGRAM -->
-                <a href="https://www.instagram.com/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-btn instagram">
-                    📸 Instagram (enlace pendiente)
-                </a>
-
-                <!-- TWITCH -->
-                <a href="https://www.twitch.tv/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="social-btn twitch">
-                    🎮 Twitch (enlace pendiente)
-                </a>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- DESCUBRE EL PROYECTO -->
-    <section class="container">
-
-        <h2 class="text-center font-display text-primary" style="font-size: 2.5rem; text-transform: uppercase;">
-            Descubre el Proyecto
-        </h2>
-
-        <div style="width: 100%;">
-
-            <div class="card">
-
-                <h3 class="font-display text-primary" style="font-size: 1.8rem; margin-top: 0;">
-                    Liderazgo e Institucionalidad
-                </h3>
-
-                <p>
-                    Impulsado por <strong>Darynson Alexis Duarte</strong>, líder social con más de 23 años de servicio. Proyecto con trayectoria comunitaria y reconocimientos reportados por su creador:
-                </p>
-
-                <ul style="line-height: 1.8; color: #ccc;">
-
-                    <li>
-                        🏆 <strong>Startup Weekend BGA:</strong>
-                        Innovación tecnológica social.
-                    </li>
-
-                    <li>
-                        🏆 <strong>Santander Región Digital:</strong>
-                        Integración comunitaria.
-                    </li>
-
-                    <li>
-                        🏆 <strong>Eco Alianza Digital:</strong>
-                        Monetización O2O respaldada por el Decreto 596 de 2016.
-                    </li>
-
-                </ul>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- CONSOLA ÉLITE Y ECOSISTEMA -->
-    <section class="container grid-2" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 4rem;">
-
-        <div>
-
-            <h2 class="font-display text-primary">
-                La Consola Élite &amp; Ecosistema
-            </h2>
-
-            <p>
-                Preparando la línea de ensamblaje. Diseño conceptual de hardware modular; batería y audio pendientes de validación técnica. El estatus máximo dentro del juego, exento de comerciales obligatorios.
-            </p>
-
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;">
-
-                <span style="background: white; color: black; padding: 0.5rem 1rem; border-radius: 5px; font-weight: 800; border-bottom: 4px solid #00c853;">
-                    SisteCrédito (por confirmar)
-                </span>
-
-                <span style="background: white; color: black; padding: 0.5rem 1rem; border-radius: 5px; font-weight: 800; border-bottom: 4px solid #2962ff;">
-                    ADDI (por confirmar)
-                </span>
-
-                <span style="background: #009ee3; color: white; padding: 0.5rem 1rem; border-radius: 5px; font-weight: 800;">
-                    Mercado Pago (por confirmar)
-                </span>
-
-            </div>
-
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-
-            <img loading="lazy" decoding="async" src="image_0-web.webp" width="1280" height="714"
-                 alt="Hardware de la consola"
-                 style="width: 100%; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);">
-
-            <img loading="lazy" decoding="async" src="image_9-web.webp" width="1254" height="1254"
-                 alt="Detalle del ecosistema Colombia Barrista"
-                 style="width: 100%; border-radius: 12px; border: 2px solid var(--primary);">
-
-        </div>
-
-    </section>
-
+            <img src="image_game-web.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Ilustración conceptual del mundo de Colombia Barrista">
+        </section>
+        <section class="club-section club-wrap club-social" id="redes" aria-labelledby="club-redes-title">
+            <div><p class="club-eyebrow"><span aria-hidden="true"></span> Canal oficial</p><h2 id="club-redes-title">Fuera de la cancha</h2><p>Sigue el proyecto y conoce sus próximas novedades.</p></div>
+            <a class="club-btn club-btn--primary" href="https://www.youtube.com/channel/UCEwlhy94PYO4uilfGAqUYpQ" target="_blank" rel="noopener noreferrer">Ir a YouTube <span aria-hidden="true">↗</span></a>
+        </section>
     </div>
 
     <!-- AUTENTICACIÓN Y REGISTRO -->
@@ -718,6 +501,15 @@
     <section class="container cb-staff" id="panel-admin" hidden aria-labelledby="admin-title">
         <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2>
         <p>Los oyentes escuchan y participan en la tribuna. Los DJs operan la cabina. Los administradores gestionan permisos y consultan totales; el permiso de DJ se otorga por separado.</p>
+<section class="cb-admin-station" aria-labelledby="admin-station-title">
+  <h3 id="admin-station-title">Emisora ahora</h3>
+  <dl class="cb-admin-station__grid">
+    <div><dt>Estado de la emisión</dt><dd id="admin-station-mode" role="status">Sin consultar</dd></div>
+    <div><dt>Conexiones de escucha simultáneas</dt><dd id="admin-station-listeners" class="cb-admin-station__count">No disponible</dd></div>
+  </dl>
+  <p>Conteo agregado informado por AzuraCast. No equivale a personas únicas ni a cuentas registradas.</p>
+  <p id="admin-station-checked" hidden>Última consulta: <time id="admin-station-time"></time> (hora de Bogotá).</p>
+</section>
         <section aria-labelledby="admin-chart-title">
             <h3 id="admin-chart-title">Actividad y registros · 14 días</h3>
             <p>Totales diarios en horario de Colombia, sin contenidos ni datos de participantes. No representan cifras de audiencia.</p>
@@ -747,37 +539,9 @@
     </section>
 
     <template id="dj-template"><p id="message" role="status" aria-live="polite"></p><div class="mix"><section class="panel deck" id="deckA"></section><section class="panel mixer"><h2>MEZCLADOR</h2><label>Crossfader A ↔ B<input id="cross" type="range" min="0" max="100" value="50"></label><label>Master<input id="master" type="range" min="0" max="100" value="70"></label><meter id="meter" min="0" max="1" value="0"></meter><button id="enable">Activar audio</button><p>Usa audífonos para evitar realimentación.</p></section><section class="panel deck" id="deckB"></section></div><section class="panel"><h2>🎙 Micrófono</h2><button id="mic">Activar micrófono</button> <button id="mute" disabled>Hablar</button><label>Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label><label><input id="duck" type="checkbox" checked> Bajar música al hablar</label></section><section class="panel"><h2>Biblioteca privada de ensayo</h2><p>Las pistas del dispositivo solo se usan durante esta sesión y no se suben. Tus listas privadas guardan enlaces directos HTTPS; no programan la emisora. Usa contenido que tengas derecho a reproducir.</p><form id="trackform"><label>Nombre<input id="trackname" required maxlength="120"></label><label>URL directa HTTPS del audio<input id="trackurl" type="url" required maxlength="2000"></label><button>Añadir enlace</button></form><div class="bar"><button id="demo">Añadir canción de inicio</button><button id="queueplay">Reproducir lista en A</button><button id="queuestop">Detener lista</button></div><ol id="queue"></ol><label>Nombre de lista<input id="listname" maxlength="100"></label><div class="bar"><button id="save">Guardar lista privada</button><button id="refresh">Consultar listas</button><select id="saved" aria-label="Listas guardadas"></select><button id="load">Cargar lista</button><button id="delete">Eliminar lista guardada</button></div></section></template>
-    <div id="public-more" data-visitor>
-    <section id="guia-radio" class="container cb-guide" aria-labelledby="guide-title">
-        <p class="cb-kicker">La voz de la tribuna</p>
-        <h2 id="guide-title">Radio barrista colombiana en línea</h2>
-        <p>Colombia Barrista Radio es una emisora digital de cultura de tribuna. Su programación se inspira en la cumbia villera, la tecnocumbia y los sonidos que acompañan al fútbol colombiano.</p>
-        <p>Escucha desde el celular o computador: <a href="#auth-section">inicia sesión en esta misma página</a> y pulsa <strong>Escuchar en vivo</strong>. Cuando no está conectado un locutor, suena la rotación automática.</p>
-    </section>
-
-    <!-- IMAGEN ORIGINAL DEL METAVERSO -->
-    <section class="container" style="text-align: center;">
-
-        <img loading="lazy" decoding="async" src="image_game-web.webp" width="1280" height="720"
-             alt="Metaverso Colombia Barrista"
-             class="hero-img"
-             style="width: 100%; max-width: 900px;">
-
-    </section>
-
-    </div>
-
-    <!-- PIE DE PÁGINA -->
-    <footer style="text-align: center; padding: 3rem 1rem; margin-top: 4rem; border-top: 1px solid rgba(255,255,255,0.05);">
-
-        <p class="font-display text-primary" style="font-size: 1.5rem; margin-bottom: 0.5rem;">
-            COLOMBIA BARRISTA
-        </p>
-
-        <p style="font-size: 0.9rem; color: #666;">
-            © 2026 El Fútbol de la Vida. Todos los derechos reservados.
-        </p>
-
+    <footer class="club-footer">
+        <p><strong>Colombia Barrista</strong> · El Fútbol de la Vida</p>
+        <p>© 2026 · Cultura, fútbol y convivencia.</p>
     </footer>
 
     <!-- CONEXIÓN CON SUPABASE -->
@@ -787,6 +551,7 @@
     <script src="./cabina.js"></script>
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
+    <script src="./admin-station.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>
