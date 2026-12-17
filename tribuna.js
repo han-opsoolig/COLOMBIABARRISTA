@@ -7,12 +7,13 @@
   const accountButton=$('trib-account-play'), accountStatus=$('trib-account-status');
   const canPlay=()=>document.getElementById('member-tribuna')?.hidden===false && document.getElementById('radio-al-aire')?.hidden===false;
   const canReadStation=()=>canPlay()||document.getElementById('cabina-dj')?.hidden===false;
-  let wantsAudio=false, pending=false;
+  let wantsAudio=false, pending=false, countPending=false;
   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
   const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
   const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;if(accountButton)accountButton.textContent=label;};
   function stop(message){
     wantsAudio=false;
+    countPending=false;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -20,10 +21,11 @@
     say(message);
   }
   button.hidden=false;
-  const toggle=async()=>{
+  const toggle=async event=>{
     if(!canPlay())return;
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
+    countPending=event?.isTrusted===true;
     setButton('Pausar radio','Ⅱ');
     say('Conectando con la emisora…');
     audio.src=cfg.liveUrl;
@@ -34,7 +36,12 @@
   button.addEventListener('click',toggle);
   if(accountButton){accountButton.hidden=false;accountButton.addEventListener('click',toggle);}
   window.addEventListener('cb-radio-stop',()=>{if(wantsAudio)stop('Reproducción detenida.');});
-  audio.addEventListener('playing',()=>{if(wantsAudio)say('Reproduciendo en vivo.');});
+  audio.addEventListener('playing',event=>{
+    if(wantsAudio)say('Reproduciendo en vivo.');
+    if(event.isTrusted===true&&wantsAudio&&countPending&&canPlay()){
+      countPending=false;window.CBCounts?.radioStart();
+    }
+  });
   audio.addEventListener('waiting',()=>{if(wantsAudio)say('Cargando la señal…');});
   audio.addEventListener('error',()=>{if(wantsAudio)stop('No se pudo abrir la señal. Intenta de nuevo desde tu tribuna.');});
   async function refresh(){

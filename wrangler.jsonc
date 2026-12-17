@@ -1,6 +1,11 @@
 {
   "name": "colombiabarrista",
   "compatibility_date": "2026-12-09",
-  "assets": { "directory": "." },
-  "previews": {}
+  "main": "aggregate-worker.mjs",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/_cb/count"] },
+  "previews": {},
+  "vars": { "CB_POSTHOG_ENABLED": "1", "CB_POSTHOG_REGION": "us" },
+  "durable_objects": { "bindings": [{ "name": "CB_COUNTER", "class_name": "ColombiaBarristaHourlyCounter" }] },
+  "migrations": [{ "tag": "cb-aggregates-v1", "new_sqlite_classes": ["ColombiaBarristaHourlyCounter"] }]
 }
+

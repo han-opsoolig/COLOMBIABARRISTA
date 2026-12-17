@@ -427,6 +427,7 @@ async function initializeAuth() {
         authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
         const { data, error } = await authClient.auth.getSession();
         if (error) throw error;
+        window.CBCounts?.settleHomeVisit(!data.session?.user||data.session.user.is_anonymous===true);
         renderSession(data.session);
         for (const button of document.querySelectorAll('#auth-section form button[type="submit"]')) {
             button.disabled = false;
