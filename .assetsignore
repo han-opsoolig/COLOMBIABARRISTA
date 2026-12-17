@@ -10,3 +10,7 @@ staff-access-v2.sql
 test-staff-access-v2.sql
 team-routes.sql
 test-team-routes.sql
+
+aggregate-worker.mjs
+aggregate-worker.test.mjs
+cb-count.test.cjs
