@@ -1,0 +1,31 @@
+.cbi-museum{--cbi-text:#edf1ea;--cbi-muted:#b9c9ce;--cbi-ink:#0b1320;--cbi-focus:#ffda91;isolation:isolate;font-family:system-ui,sans-serif;color:var(--cbi-text);text-align:left;padding:clamp(1rem,4vw,3.6rem);background:radial-gradient(ellipse at 90% 12%,#243044,#0b1320 53%);border:1px solid #424c58;border-radius:1.6rem}
+.cbi-museum *,.cbi-museum *::before,.cbi-museum *::after{box-sizing:border-box}
+.cbi-museum [hidden]{display:none!important}
+.cbi-heading{max-width:45rem;margin-bottom:1.25rem}
+.cbi-heading .cbi-kicker,.cbi-trophies figcaption span{color:#f4d192;text-transform:uppercase;letter-spacing:.13em;font-size:.73rem;font-weight:650}
+.cbi-heading h2{color:var(--cbi-text);margin:.4em 0 .24em;font:650 clamp(2rem,6vw,4rem)/1.02 Georgia,serif;letter-spacing:-.035em}
+.cbi-heading p,.cbi-museum .cbi-note,.cbi-talking p{color:var(--cbi-muted);line-height:1.55;margin:.35em 0 .75em}
+.cbi-trophies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.cbi-trophies figure{position:relative;display:grid;grid-template-rows:auto 1fr;gap:0;margin:0;overflow:hidden;border:1px solid #535e6c;border-radius:.85rem;background:#141f2c}
+.cbi-trophies img{display:block;width:100%;height:auto;margin:0;aspect-ratio:16/11;object-fit:contain}
+.cbi-trophies figcaption{display:grid;gap:.35rem;padding:.75rem .9rem 1rem}
+.cbi-trophies figcaption strong,.cbi-talking strong{color:var(--cbi-text);font-size:1rem;line-height:1.28}
+.cbi-museum .cbi-note{font-size:.82rem;margin:.7rem 0 1.25rem}
+.cbi-museum .cbi-ball{max-width:55rem;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:center;min-width:0;border:1px solid #475c64;border-radius:1rem;padding:clamp(.7rem,2vw,1.3rem);background:linear-gradient(135deg,#102625,#101b2a);background-color:#142631}
+.cbi-instruments{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.cbi-selection,.cbi-turns{display:flex;flex-wrap:wrap;gap:.35rem}
+.cbi-museum button{appearance:none;border:1px solid #85949b;color:#eef3eb;background:#192c3b;font:600 .85rem/1.25 system-ui,sans-serif;padding:.55em .72em;border-radius:.5rem;min-height:44px;min-width:44px;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal}
+.cbi-museum button:hover{background:#2d4150}
+.cbi-museum button[aria-pressed=true]{background:#eacc8b;color:#15202b;border-color:#eacc8b}
+.cbi-museum :focus-visible{outline:3px solid var(--cbi-focus);outline-offset:3px}
+.cbi-visual{width:100%;max-width:30rem;aspect-ratio:1.22;display:grid;place-items:center;border-radius:.75rem;overflow:hidden;margin:0;touch-action:auto;background:radial-gradient(circle at center,#2c5455 0%,#162c39 45%,#0b1928 77%)}
+.cbi-visual.cbi-live{cursor:grab}
+.cbi-visual.cbi-live:active{cursor:grabbing}
+.cbi-visual::before{content:"";grid-area:1/1;width:60%;height:17%;border-radius:50%;align-self:end;margin-bottom:9%;background:radial-gradient(ellipse,#070f17 1%,transparent 70%);pointer-events:none}
+.cbi-visual .cbi-poster,.cbi-visual canvas{grid-area:1/1;display:block;z-index:1;width:82%;height:auto;aspect-ratio:1;user-select:none;pointer-events:none}
+.cbi-visual.cbi-live .cbi-poster{display:none}
+.cbi-talking{padding:.20rem .35rem;min-width:0}
+.cbi-talking p:last-child{font-size:.82rem}
+@media(max-width:42rem){.cbi-trophies{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.cbi-museum .cbi-ball{grid-template-columns:1fr}.cbi-visual{justify-self:center}.cbi-talking{padding:.15rem}}
+@media(max-width:29rem){.cbi-trophies{grid-template-columns:1fr}.cbi-museum{padding:.85rem}.cbi-trophies img{max-height:14rem}.cbi-trophies figcaption{padding:.65rem}.cbi-instruments{display:grid}}
+@media(prefers-reduced-motion:reduce){.cbi-museum *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,23 @@
+.cb-route-layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);align-items:center;gap:clamp(.85rem,4vw,2.4rem);margin-top:1.25rem}
+.cb-route-map{display:block;width:min(100%,28rem);height:auto;margin:auto;background:radial-gradient(ellipse at center,#1a2b2990,transparent),#111b22;border:1px solid #4b638e;border-radius:.95rem}
+.cb-route-outline{stroke:#abc0ef;stroke-width:1.1;stroke-linejoin:round}
+.cb-route-line{stroke:#ffc363;stroke-width:2.1;stroke-dasharray:4.8 4;stroke-linecap:round;fill:none}
+.cb-route-map [data-ruta-pin] circle{fill:#1b2b44;stroke:#bfd0ff;stroke-width:1.4}
+.cb-route-map [data-ruta-pin] text{fill:#f7f2df;stroke:none;font:700 7.5px ui-monospace,monospace;text-anchor:middle}
+.cb-route-map [data-ruta-pin].is-active circle{fill:#dcff70;stroke:#101714;stroke-width:1.8}
+.cb-route-map [data-ruta-pin].is-active text{fill:#182019}
+.cb-route-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;margin-bottom:.75rem}
+.cb-route-stops a{display:flex;align-items:center;min-height:44px;text-decoration:none;padding:.48rem .6rem;background:#172539;color:#e4edff;border:1px solid #5672ae;border-radius:.55rem;font-size:clamp(.82rem,2vw,.98rem);font-weight:730}
+.cb-route-stops a[aria-current]{color:#1a2111;background:#dcff70;border-color:#dcff70}
+.cb-route-cards article{min-height:10rem;padding:1rem 1.1rem;background:#18231a;border:1px solid #61704c;border-radius:.75rem}
+.cb-route-cards article + article{margin-top:.5rem}
+.cb-route-cards article h3{margin:.25rem 0;font-family:var(--club-display);font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.12;font-weight:400;color:#f7f2df}
+.cb-route .cb-route-credit{font-size:.81rem}
+@media(max-width:43rem){.cb-route-layout{grid-template-columns:1fr}.cb-route-map{width:min(100%,21rem);max-height:24rem}}
+@media(max-width:22rem){.cb-route-stops a{padding:.42rem .35rem;min-height:46px;overflow-wrap:anywhere}}
+
+.cb-listener-map .cb-route-stops a:focus-visible{outline:3px solid #dcff70;outline-offset:3px}
+.cb-listener-map .cb-route-map [data-ruta-pin]{cursor:pointer}
+.cb-listener-map .cb-route-cards [hidden]{display:none!important}
+.cb-listener-map .cb-route h4{font-family:var(--club-display,Georgia,serif);font-size:clamp(1.4rem,5vw,2.25rem)}
+.cb-listener-map .cb-route-credit a{color:#dcff70}
