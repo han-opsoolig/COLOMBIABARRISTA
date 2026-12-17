@@ -3,16 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plataforma Oficial | Colombia Barrista</title>
-    <meta name="description" content="El primer metaverso físico y digital que transforma la pasión futbolera en liderazgo comunitario y economía popular.">
+    <title>Colombia Barrista | Radio en vivo y cultura del fútbol</title>
+    <meta name="description" content="Escucha Colombia Barrista Radio en vivo y sin iniciar sesión. Descubre el proyecto de cultura barrista, fútbol y participación comunitaria en Colombia.">
 
     <!-- Definir CSP restrictiva mediante cabeceras del alojamiento después de validar proveedores externos. -->
 
     <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="./tribuna.css">
+    <style>img[src$="-web.webp"] { max-width: 100%; height: auto; }</style>
     <script defer src="./radio/config.js"></script>
     <script defer src="./tribuna.js"></script>
+<link rel="canonical" href="https://colombiabarrista.com.co/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Colombia Barrista">
+<meta property="og:title" content="Colombia Barrista | Radio en vivo y cultura del fútbol">
+<meta property="og:description" content="Escucha Colombia Barrista Radio en vivo y sin iniciar sesión. Descubre el proyecto de cultura barrista, fútbol y participación comunitaria en Colombia.">
+<meta property="og:url" content="https://colombiabarrista.com.co/">
+<meta property="og:image" content="https://colombiabarrista.com.co/image_game-web.webp">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Ilustración del proyecto Colombia Barrista">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://colombiabarrista.com.co/#website",
+  "name": "Colombia Barrista",
+  "url": "https://colombiabarrista.com.co/",
+  "inLanguage": "es-CO",
+  "description": "Escucha Colombia Barrista Radio en vivo y sin iniciar sesión. Descubre el proyecto de cultura barrista, fútbol y participación comunitaria en Colombia."
+}
+</script>
 </head>
 <body>
 
@@ -37,11 +61,11 @@
     <section class="hero-launch">
 
         <h1 class="font-display text-primary" style="font-size: 3.5rem; text-transform: uppercase; margin: 0; line-height: 1.1; text-align: center;">
-            El Metaverso Está Cargando
+            Colombia Barrista
         </h1>
 
         <p style="font-size: 1.2rem; color: #aaa; text-align: center; max-width: 600px; margin-top: 1rem;">
-            La revolución del barrismo, la economía popular y Eco Alianza Digital. Únete a la lista de espera oficial de <strong>Colombia Barrista</strong>.
+            Radio en vivo y cultura del fútbol colombiano. Conoce nuestra propuesta de barrismo social, economía popular y comunidad, y únete a la lista de espera del videojuego.
         </p>
 
         <section id="radio-al-aire" class="trib-radio" aria-labelledby="trib-title" translate="no">
@@ -51,7 +75,7 @@
                     <p class="trib-radio__kicker">El Fútbol de la Vida <span aria-hidden="true">/</span> Radio</p>
                     <p class="trib-radio__badge" id="trib-mode">Radio 24/7</p>
                 </div>
-                <h2 id="trib-title">La cancha <em>suena.</em></h2>
+                <h2 id="trib-title">Radio en vivo: <em>la cancha suena.</em></h2>
                 <p class="trib-radio__intro">Colombia Barrista Radio · Música de tribuna, sin iniciar sesión.</p>
                 <div class="trib-radio__track">
                     <small>En la emisora</small>
@@ -61,7 +85,7 @@
                 <audio id="trib-audio" preload="none" aria-hidden="true"></audio>
                 <div class="trib-radio__actions">
                     <button class="trib-play" id="trib-play" type="button" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
-                    <a class="trib-link" href="./radio/">Abrir reproductor <span aria-hidden="true">↗</span></a>
+                    <a class="trib-link" href="./radio/">Escuchar Colombia Barrista Radio <span aria-hidden="true">↗</span></a>
                     <a class="trib-link" href="./radio/dj/">Estudio DJ <span aria-hidden="true">↗</span></a>
                 </div>
                 <p class="trib-radio__status" id="trib-status" role="status"></p>
@@ -77,6 +101,7 @@
 
             <div style="position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; background: #000;">
                 <iframe
+                    loading="lazy"
                     src="https://www.youtube.com/embed/TzEn9iASc3U"
                     title="Colombia Barrista - El Fútbol de la Vida"
                     style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
@@ -144,7 +169,7 @@
 
             <div class="card text-center">
 
-                <img src="hincha_mujer.png"
+                <img loading="lazy" decoding="async" src="hincha_mujer-web.webp" width="1254" height="1254"
                      alt="Hincha Mujer Colombia Barrista"
                      style="width: 100%; max-width: 220px; border-radius: 12px; margin-bottom: 1rem; border: 2px solid var(--secondary);">
 
@@ -160,7 +185,7 @@
 
             <div class="card text-center">
 
-                <img src="hincha_hombre.png"
+                <img loading="lazy" decoding="async" src="hincha_hombre-web.webp" width="1254" height="1254"
                      alt="Hincha Hombre Colombia Barrista"
                      style="width: 100%; max-width: 220px; border-radius: 12px; margin-bottom: 1rem; border: 2px solid var(--primary);">
 
@@ -331,11 +356,11 @@
 
         <div style="display: flex; flex-direction: column; gap: 1rem;">
 
-            <img src="image_0.png"
+            <img loading="lazy" decoding="async" src="image_0-web.webp" width="1280" height="714"
                  alt="Hardware de la consola"
                  style="width: 100%; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);">
 
-            <img src="image_9.png"
+            <img loading="lazy" decoding="async" src="image_9-web.webp" width="1254" height="1254"
                  alt="Detalle del ecosistema Colombia Barrista"
                  style="width: 100%; border-radius: 12px; border: 2px solid var(--primary);">
 
@@ -608,7 +633,7 @@
     <!-- IMAGEN ORIGINAL DEL METAVERSO -->
     <section class="container" style="text-align: center;">
 
-        <img src="image_game.png"
+        <img loading="lazy" decoding="async" src="image_game-web.webp" width="1280" height="720"
              alt="Metaverso Colombia Barrista"
              class="hero-img"
              style="width: 100%; max-width: 900px;">
@@ -635,3 +660,4 @@
     <script src="./script.js"></script>
 </body>
 </html>
+
