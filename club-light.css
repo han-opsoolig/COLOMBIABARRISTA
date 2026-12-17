@@ -1,5 +1,5 @@
 /* Portada pública, capa independiente: perfiles y páginas editoriales mantienen su apariencia. */
-.club--light #public-intro{
+.club--light :is(#public-intro,#public-header){
   --club-text:#15291f;--club-soft:#354f45;--club-line:#b8cdbd;--club-panel:#fffdfa;
   --club-lime:#245741;--club-orange:#954126;--club-blue:#244c9a;--club-red:#a63237;
   --cl-yellow:#ffda56;--cl-blue:#1d4aa8;--cl-green:#215b3d;
@@ -9,16 +9,16 @@
     linear-gradient(178deg,#fff9e9 0%,#f7fff9 53%,#fff4d9 100%);
   color:var(--club-text);color-scheme:light;
 }
-.club--light #public-intro :where(a,button):focus-visible{outline:3px solid #153f93;outline-offset:4px}
-.club--light #public-intro .club-header{min-height:5.15rem}
-.club--light #public-intro .club-header::after{height:4px;opacity:1}
-.club--light #public-intro .club-brand__crest{
+.club--light :is(#public-intro,#public-header) :where(a,button):focus-visible{outline:3px solid #153f93;outline-offset:4px}
+.club--light :is(#public-intro,#public-header) .club-header{min-height:5.15rem}
+.club--light :is(#public-intro,#public-header) .club-header::after{height:4px;opacity:1}
+.club--light :is(#public-intro,#public-header) .club-brand__crest{
   background:var(--cl-yellow);color:#153526;
 }
 .club-national{display:flex;width:2.9rem;height:.42rem;flex:none;border-radius:999px;overflow:hidden}
 .club-national i:nth-child(1){flex:2;background:#efbe19}.club-national i:nth-child(2){flex:1;background:#326bd1}.club-national i:nth-child(3){flex:1;background:#e35951}
-.club--light #public-intro .club-nav a{color:#254736}
-.club--light #public-intro .club-nav a:hover{color:#14376f}
+.club--light :is(#public-intro,#public-header) .club-nav a{color:#254736}
+.club--light :is(#public-intro,#public-header) .club-nav a:hover{color:#14376f}
 .club--light #public-intro .club-hero{gap:clamp(1.4rem,4vw,4rem)}
 .club--light #public-intro h1{color:#103924}
 .club--light #public-intro h1 em{color:#255bb0}
@@ -27,10 +27,10 @@
  background:var(--cl-yellow);color:#221b05;border-color:#a67406;box-shadow:0 3px 0 #c58d12;
 }
 .club--light #public-intro .club-btn--primary:hover{background:#ffe578;color:#221b05}
-.club--light #public-intro .club-btn--ghost{
+.club--light :is(#public-intro,#public-header) .club-btn--ghost{
  color:#173c79;background:#fffdf4;border-color:#799cbd;
 }
-.club--light #public-intro .club-btn--ghost:hover{
+.club--light :is(#public-intro,#public-header) .club-btn--ghost:hover{
  background:#e6efff;color:#163568;border-color:#3261aa;
 }
 .club--light #public-intro .club-score{
@@ -71,5 +71,21 @@
 }
 @media (max-width:34rem){
  .club--light #public-intro h1{font-size:clamp(3.1rem,14vw,6rem)}
- .club--light #public-intro .club-header .club-btn{padding-inline:.72rem}
+ .club--light :is(#public-intro,#public-header) .club-header .club-btn{padding-inline:.72rem}
+}
+
+
+/* Misma apariencia de portada; la navegación queda fuera del landmark principal. */
+.club--light #public-header{
+  background:linear-gradient(105deg,#e7f5e4,#fff9e9 55%,#fff0bb);
+}
+.club .club-skip-link{
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+}
+.club .club-skip-link:focus{
+  z-index:1000;top:.75rem;left:.75rem;width:auto;height:auto;
+  max-width:calc(100% - 1.5rem);padding:.65rem 1rem;
+  clip-path:none;white-space:normal;background:#fff9e9;color:#103924;
+  border-radius:.35rem;outline:3px solid #153f93;outline-offset:2px;
 }
