@@ -1,0 +1,6 @@
+.cb-admin-station{margin:1.25rem 0 1.75rem;padding:clamp(.85rem,3vw,1.35rem);border:1px solid #456654;border-radius:.85rem;background:#0d2118;color:#f5f3e8}
+.cb-admin-station h3{margin:0 0 .55rem}.cb-admin-station__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;margin:0}
+.cb-admin-station__grid>div{padding:.65rem .75rem;background:#182e24;border-radius:.55rem}.cb-admin-station dt{font-size:.9rem;font-weight:600;color:#bfd3c6}
+.cb-admin-station dd{margin:.15rem 0 0;font-weight:750;overflow-wrap:anywhere}.cb-admin-station__count{color:#dcff79;font-size:1.2rem}
+.cb-admin-station p{margin:.55rem 0 0;font-size:.88rem;color:#bfd3c6}.cb-admin-station [hidden]{display:none!important}
+@media(max-width:31rem){.cb-admin-station__grid{grid-template-columns:1fr}}
