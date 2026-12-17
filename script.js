@@ -153,7 +153,9 @@ function clearRole(){
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){
-    djCloud?.destroy(); djCloud=null;
+    const optional=djCloud;
+    djCloud=null;
+    try{optional?.destroy();}catch{}
     const library=el('dj-cloud-library');
     library.hidden=true; library.open=false;
     rehearsal?.destroy(); rehearsal=null;
@@ -161,8 +163,15 @@ function clearRehearsalMount(){
 }
 function syncDjLibrary(){
     const library=el('dj-cloud-library');
-    djCloud?.setAccess(!!(library.open&&!library.hidden&&el('dj-rehearsal').open&&
-        !el('cabina-dj').hidden&&canDj()&&currentAccount&&rehearsal));
+    try{
+        djCloud?.setAccess(!!(library.open&&!library.hidden&&el('dj-rehearsal').open&&
+            !el('cabina-dj').hidden&&canDj()&&currentAccount&&rehearsal));
+    }catch{
+        const optional=djCloud;
+        djCloud=null;
+        library.hidden=true;
+        try{optional?.destroy();}catch{}
+    }
 }
 function mountRehearsal(){
     const studio=el('dj-rehearsal'), cabin=el('cabina-dj');
@@ -171,11 +180,6 @@ function mountRehearsal(){
     root.replaceChildren(el('dj-template').content.cloneNode(true));
     try{
         rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});
-        if(window.CBDjCloud){
-            djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount});
-            el('dj-cloud-library').hidden=false;
-            syncDjLibrary();
-        }
     }catch{
         clearRehearsalMount();
         const message=document.createElement('p'), retry=document.createElement('button');
@@ -184,7 +188,24 @@ function mountRehearsal(){
         retry.type='button';retry.className='cb-action';retry.textContent='Volver a abrir la consola';
         retry.addEventListener('click',mountRehearsal,{once:true});
         root.replaceChildren(message,retry);
+        return;
     }
+    const library=el('dj-cloud-library');
+    if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
+    try{
+        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount});
+        el('dj-cloud-library').hidden=false;
+        syncDjLibrary();
+    }catch{
+        const optional=djCloud;
+        djCloud=null;
+        library.hidden=true;
+        try{optional?.destroy();}catch{}
+    }
+}
+function toggleRehearsal(){
+    if(el('dj-rehearsal').open&&!rehearsal)mountRehearsal();
+    else syncDjLibrary();
 }
 function revealRehearsal(){
     if(!canDj()||el('cabina-dj').hidden)return;
@@ -322,10 +343,7 @@ el('dj-web-open').addEventListener('click',()=>{
     el('dj-web-frame').replaceChildren(frame);
     el('dj-web-open').disabled=true;
 });
-el('dj-rehearsal').addEventListener('toggle',()=>{
-    if(el('dj-rehearsal').open)mountRehearsal();
-    else clearRehearsalMount();
-});
+el('dj-rehearsal').addEventListener('toggle',toggleRehearsal);
 el('dj-cloud-library').addEventListener('toggle',syncDjLibrary);
 el('cabina-dj').querySelector('a[href="#dj-rehearsal"]')?.addEventListener('click',revealRehearsal);
 window.addEventListener('cb-station-mode',event=>{
