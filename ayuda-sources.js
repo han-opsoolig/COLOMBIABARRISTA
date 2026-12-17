@@ -1,0 +1,27 @@
+/* Textos y canales oficiales. Abrir un enlace no envía el relato ni los archivos. */
+window.CBAyudaFuentes=Object.freeze([
+  ['Fiscalía: posible delito, portal de denuncia o línea 122','https://sicecon.fiscalia.gov.co/denuncia/ingresoPrincipal'],
+  ['Policía Nacional: radicación de PQRS de servicio','https://spqrs.policia.gov.co/pqrs/'],
+  ['Procuraduría: atención ciudadana y orientación sobre vía disciplinaria','https://www.procuraduria.gov.co/procuraduria/Pages/atencion-ciudadana.aspx'],
+  ['Defensoría: orientación al ciudadano; también puedes acudir a tu Personería','https://www.defensoria.gov.co/es/web/guest/orientacion-al-ciudadano'],
+  ['Ley 1755, artículos 14 y 32: términos y peticiones ante organizaciones privadas','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65334'],
+  ['Ley 1801, artículo 21: publicidad de procedimientos policiales y restricciones expresas','https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=80538#page=6'],
+  ['Ley 30 de 1986, artículo 2 literal j: dosis para uso personal','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=2774'],
+  ['Corte Constitucional C-221 de 1994: alcance constitucional de la dosis personal','https://www.corteconstitucional.gov.co/Relatoria/1994/C-221-94.htm'],
+  ['Corte Constitucional C-491 de 2012: porte para consumo propio y artículo 376','https://www.corteconstitucional.gov.co/relatoria/2012/C-491-12.htm'],
+  ['Corte Constitucional C-127 de 2023: porte y consumo en los espacios previstos en el artículo 140','https://www.corteconstitucional.gov.co/relatoria/2023/C-127-23.htm'],
+  ['Ministerio de Justicia: protocolo sobre los numerales 13 y 14 del artículo 140','https://www.minjusticia.gov.co/Sala-de-prensa/Documents/Protocolo%20SPA.pdf'],
+  ['Policía Nacional: información sobre la línea de emergencias 123','https://www.policia.gov.co/noticia/policia-nacional-sensibiliza-comunidad-sobre-uso-las-lineas-emergencia-123-155'],
+  ['Ley 906, artículos 254, 255, 273, 276 y 277: cadena de custodia y valoración','https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=14787'],
+  ['Ley 527, artículos 8 a 11: mensajes de datos y criterios','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276'],
+  ['Decreto 1066 de 2015: derechos y deberes en el fútbol','https://normograma.crcom.gov.co/crc/compilacion/docs/decreto_1066_2015.htm#2.2.3.1.1'],
+  ['Ley 1270 de 2009: comisiones de seguridad, comodidad y convivencia','https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34491'],
+  ['Decreto 1007 de 2012: texto original del Estatuto del Aficionado','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=47468'],
+  ['Decreto 1267 de 2009: comisiones locales, compilado en el Decreto 1066','https://normograma.crcom.gov.co/crc/compilacion/docs/decreto_1066_2015.htm#2.2.3.2.1'],
+  ['Decreto 1717 de 2010: protocolo nacional, compilado en el Decreto 1066','https://normograma.crcom.gov.co/crc/compilacion/docs/decreto_1066_2015.htm#2.2.3.3.1'],
+  ['Ley 1445 de 2011: deporte profesional y disposiciones de sanción','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=42807'],
+  ['Ley 1453 de 2011, arts. 97–98: modificaciones al régimen sancionatorio','https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=43202'],
+  ['Decreto 79 de 2012: procedimiento de sanciones compilado en el Decreto 1085','https://www1.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=77714#page=31'],
+  ['Decreto 1622 de 2022: regulación del ingreso a los partidos','https://www1.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=192812'],
+  ['Corte Constitucional T-324 de 2026: libertad de expresión en el caso de El Campín','https://www.corteconstitucional.gov.co/relatoria/2026/T-324-26.htm']
+]);

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>Ayuda jurídica · Colombia Barrista</title>
+<link rel="stylesheet" href="./ayuda.css">
+<script src="./ayuda-sources.js" defer></script>
+<script src="./ayuda.js" defer></script>
+<script src="./ayuda-ubicacion.js" defer></script>
+<script src="./ayuda-orientador.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="hero-legal"><div class="wrap"><p class="eyebrow">Colombia Barrista · Orientación para la tribuna</p><h1>Ayuda jurídica</h1><p>Encuentra a quién acudir, consulta tus derechos y, si lo necesitas, prepara un relato privado. La guía no sustituye a un profesional ni atiende emergencias.</p></div></header>
+<main class="wrap" id="contenido" tabindex="-1">
+<nav class="legal-menu" aria-label="Acciones de ayuda jurídica">
+<a href="#urgente"><span>01</span><strong>Pedir ayuda</strong><small>Emergencias o una alerta a tu contacto.</small></a>
+<a href="./guia-juridica.html"><span>02</span><strong>Consultar derechos</strong><small>Guía y fuentes oficiales.</small></a>
+<a href="#rutas"><span>03</span><strong>Preparar relato</strong><small>Elige una ruta y crea un borrador local.</small></a>
+</nav>
+<section class="urgent" aria-labelledby="urgente">
+<h2 id="urgente">¿Hay peligro inmediato?</h2>
+<p>Prioriza ponerte a salvo. No te expongas para conseguir pruebas, ni esperes a terminar un formulario.</p>
+<a id="sos-llamar" class="emergency-action" href="tel:123">SOS · Llamar al 123</a>
+<p><a class="handoff-jump" href="#grupo-juridico">Si el reporte involucra a la Policía, ve a la ruta de apoyo independiente</a>.</p>
+<p class="emergency-note">En un dispositivo compatible, se abre el marcador. La llamada la haces tú. Este sitio no despacha ayuda. Puedes añadir tu ubicación al aviso si quieres.</p>
+<fieldset class="sos-location">
+<legend>Autoriza la ubicación del dispositivo (opcional)</legend>
+<p>Si autorizas, se toma un solo punto para completar el aviso. Puedes revisarlo, quitarlo o escribir un lugar manualmente. No se guarda en un servidor.</p>
+<label for="sos-lugar">Estadio, puerta, sector o punto de referencia</label>
+<input id="sos-lugar" type="text" maxlength="140" autocomplete="off" spellcheck="false" placeholder="Por ejemplo: puerta sur, junto a la taquilla">
+<div class="actions"><button type="button" id="sos-ubicacion" aria-describedby="sos-ubicacion-estado">Autorizar ubicación</button><button type="button" id="sos-borrar-ubicacion">Quitar ubicación</button></div>
+<p id="sos-ubicacion-estado" role="status">La llamada al 123 no necesita permiso de ubicación.</p>
+</fieldset>
+<details class="alert-share" id="sos-contacto">
+<summary>Avisar a un contacto de confianza (opcional)</summary>
+<p>Si es seguro, revisa el mensaje y elige tú el contacto en tu aplicación. No se adjuntan archivos ni datos del relato. La ubicación es opcional: el sitio no la guarda en un servidor.</p>
+<label for="sos-texto">Texto de la alerta</label>
+<textarea id="sos-texto" rows="4" readonly>Necesito ayuda. Por favor llámame ahora.</textarea>
+<div class="actions"><button type="button" id="sos-compartir">Confirmar y abrir menú de compartir</button><button type="button" id="sos-copiar">Seleccionar texto para copiar</button></div>
+<p id="sos-status" role="status"></p>
+</details>
+</section>
+<section id="grupo-juridico" class="card legal-handoff" aria-labelledby="grupo-juridico-titulo">
+<p class="handoff-kicker">Ruta independiente · Apoyo humano</p>
+<h2 id="grupo-juridico-titulo">¿La intervención involucra a la Policía?</h2>
+<p>Puedes buscar acompañamiento jurídico sin pedirle al funcionario sobre el que quieres reportar que tramite tu caso. Si no es seguro hablar o grabar, no te expongas. Busca un lugar seguro o atención médica si la necesitas.</p>
+<p><strong>El canal de Colombia Barrista todavía no está habilitado.</strong> No se enviarán alertas desde esta vista. Puedes preparar un relato privado o buscar orientación externa.</p>
+<div class="actions"><a class="legal-external" href="https://www.defensoria.gov.co/es/web/guest/orientacion-al-ciudadano" target="_blank" rel="noopener noreferrer">Orientación de la Defensoría del Pueblo (otra pestaña)</a><a href="#rutas">Preparar mi relato</a></div>
+<details><summary>¿Cómo funcionará el aviso al equipo jurídico?</summary>
+<ol><li>Decides si pides apoyo, qué datos compartir y cómo es seguro que te contacten.</li><li>El equipo recibe un SMS sin nombre, ubicación ni archivos. Deberá iniciar sesión para ver un caso que le hayas autorizado.</li><li>Un mensaje enviado no significa que alguien esté atendiendo el caso. El servicio no sustituye la atención inmediata ni presenta denuncias en tu nombre.</li></ol>
+</details>
+</section>
+<section aria-labelledby="rutas" class="orientation-section">
+<h2 id="rutas">Elige la situación que se parece a la tuya</h2>
+<div class="card" aria-labelledby="orientador-titulo">
+<h3 id="orientador-titulo">Orientador paso a paso</h3>
+<label for="orientacion">¿Qué necesitas hacer?</label>
+<select id="orientacion">
+<option value="">Selecciona una situación</option>
+<option value="riesgo">Estoy en riesgo o hay alguien herido</option>
+<option value="autoridad">Quiero reportar un trato abusivo de una autoridad</option>
+<option value="logistica">Tuve un problema de logística o de entrada</option>
+<option value="sancion">Me negaron la entrada o recibí un comparendo</option>
+<option value="respuesta">Ya radiqué y no me respondieron de fondo</option>
+</select>
+<div id="orientacion-detalle" hidden><label for="orientacion-pregunta">Aclara un dato para afinar la ruta</label><select id="orientacion-pregunta"></select></div>
+<div id="orientacion-resultado" aria-live="polite" hidden>
+<h4 id="orientacion-respuesta"></h4><p id="orientacion-paso"></p>
+<p><a id="orientacion-enlace" href="./guia-juridica.html">Consultar la fuente</a></p>
+<div class="doc-offer" id="orientacion-documento" role="group" aria-labelledby="oferta-documento">
+<p id="oferta-documento">¿Quieres generar un documento para revisar?</p>
+<p id="oferta-seguridad" hidden>Solo cuando ya estés a salvo. No demores la atención por hacer un documento.</p>
+<div class="actions"><button type="button" id="documento-si">Sí, preparar borrador</button><button type="button" id="documento-no">No</button></div>
+<p id="documento-status" role="status"></p>
+</div>
+</div>
+<p><small>El asistente utiliza respuestas predefinidas con fuentes oficiales. No interpreta expedientes ni sustituye asesoría jurídica.</small></p>
+</div>
+<div class="routes">
+<article><h3>Peligro inmediato</h3><p>Hay riesgo en este momento o alguien requiere atención.</p><p><strong>Primero:</strong> busca ayuda de emergencia desde un lugar seguro. No necesitas redactar nada ahora.</p></article>
+<article><h3>Posible abuso de autoridad</h3><p>Ocurrió una intervención que quieres consultar o reportar.</p><p><strong>Primero:</strong> describe acciones observadas, fecha y lugar. Separa lo que viste de lo que te contaron. Una posible conducta penal, una queja de servicio y una consulta disciplinaria pueden tener rutas distintas.</p></article>
+<article><h3>Logística o acceso</h3><p>Hay un problema de ingreso, egreso, organización o información de un evento.</p><p><strong>Primero:</strong> consulta avisos y canales oficiales del evento. Guarda el comunicado, la condición anunciada y cualquier respuesta. Si haces una PQR escrita al organizador, conserva el radicado.</p></article>
+<article><h3>Ya pediste ayuda y no respondieron</h3><p>Presentaste una solicitud o un reporte y necesitas seguimiento.</p><p><strong>Primero:</strong> reúne el número de radicado, la fecha, el canal y el alcance de lo que pediste. No asumas plazos ni competencias sin verificarlos. El silencio no garantiza un resultado jurídico.</p></article>
+</div>
+</section>
+<section aria-labelledby="fuentes" class="card" id="fuentes-region" hidden>
+<h2 id="fuentes">Fuentes para consultar</h2>
+<p><a href="./guia-juridica.html">Leer la guía jurídica de Colombia Barrista</a></p>
+<p>Este orientador no envía tus archivos, huellas ni relato. Las normas y los canales oficiales se abren en otra pestaña.</p>
+<ul id="fuentes-lista"></ul>
+</section>
+<div id="zona-documento" hidden>
+<section aria-labelledby="inventario" class="card">
+<h2 id="inventario">Inventario local de archivos (opcional)</h2>
+<p>Si quieres, calcula una huella SHA‑256 para registrar qué archivo tenías. No se sube ni se muestra el contenido. Esto <strong>no</strong> acredita autoría, integridad previa, fecha cierta ni cadena de custodia.</p>
+<label for="archivos">Elige una o varias fotos o videos originales de la galería</label>
+<input id="archivos" type="file" accept="image/*,video/*" multiple aria-describedby="limite">
+<details class="camera"><summary>Cámara (opcional)</summary>
+<p>Úsala solo si estás a salvo y puedes hacerlo sin exponerte. El dispositivo decide si abre cámara o selector. También puedes usar la galería, o continuar sin archivos.</p>
+<label for="archivo-foto">Tomar una foto</label><input id="archivo-foto" type="file" accept="image/*" capture="environment">
+<label for="archivo-video">Grabar un video</label><input id="archivo-video" type="file" accept="video/*" capture="environment">
+</details>
+<p id="limite">Hasta 15 fotos o videos, 32 MB cada uno. Puedes añadirlos por tandas. Se numeran sin mostrar sus nombres. Conserva los originales en tu dispositivo: no van dentro del documento.</p>
+<p id="archivos-status" role="status">Sin archivos seleccionados.</p>
+<ol id="archivo-lista"></ol>
+<button type="button" id="limpiar-inventario">Borrar inventario</button>
+</section>
+<section aria-labelledby="borrador" class="card">
+<h2 id="borrador" tabindex="-1">Prepara un relato para revisar</h2>
+<p>El orientador no guarda ni publica tus datos. Todo queda en memoria de esta pestaña hasta que lo borres, la cierres o decidas imprimir o descargar. Evita cédulas, datos de menores, domicilios y otra información sensible. No se presenta ninguna denuncia ni solicitud desde aquí.</p>
+<form id="resumen-form" autocomplete="off">
+<label for="caso">Tipo de situación</label>
+<select id="caso"><option value="">Sin seleccionar</option><option value="riesgo">Peligro inmediato (cuando ya estés a salvo)</option><option value="autoridad">Posible abuso de autoridad</option><option value="logistica">Logística o acceso</option><option value="sancion">Restricción de acceso o comparendo</option><option value="respuesta">Seguimiento sin respuesta</option></select>
+<label for="fecha-hora">Fecha y hora aproximadas (opcional)</label>
+<input id="fecha-hora" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Si la recuerdas, indícala sin adivinar.">
+<label for="lugar">Lugar del hecho y ciudad (opcional)</label>
+<input id="lugar" type="text" maxlength="280" autocomplete="off" spellcheck="false" placeholder="Por ejemplo, estadio y ciudad. Evita direcciones privadas.">
+<button type="button" id="relato-copiar-ubicacion">Copiar aquí la ubicación del aviso</button>
+<p id="relato-ubicacion-estado" role="status">Solo se incluirá la ubicación que quede escrita en «Lugar del hecho y ciudad».</p>
+<label for="hechos">¿Qué pasó? (opcional)</label>
+<textarea id="hechos" rows="4" maxlength="1800" autocomplete="off" spellcheck="false" placeholder="Anota solamente lo que quieras incluir: cuándo, dónde y qué observaste."></textarea>
+<label for="peticion">¿Qué necesitas que alguien revise? (opcional)</label>
+<textarea id="peticion" rows="3" maxlength="900" autocomplete="off" spellcheck="false"></textarea>
+<label class="choice" for="con-huellas"><input id="con-huellas" type="checkbox" autocomplete="off"> Incluir las huellas del inventario, sin nombres.</label>
+<div class="actions">
+<button type="submit">Preparar resumen</button>
+<button type="button" id="borrar-todo">Borrar mis datos de esta página</button>
+</div>
+</form>
+<p id="resumen-status" role="status"></p>
+</section>
+<section id="resultado" class="card print-only-content" aria-labelledby="titulo-resumen" hidden>
+<h2 id="titulo-resumen" tabindex="-1">Borrador personal</h2>
+<pre id="texto-resumen"></pre>
+<div class="actions no-print"><button type="button" id="imprimir">Imprimir o guardar como PDF</button><button type="button" id="descargar">Descargar como texto</button></div>
+</section>
+</div>
+<noscript><p>La orientación se puede leer sin JavaScript. El inventario y el resumen local requieren JavaScript.</p></noscript>
+</main>
+<footer><div class="wrap">Colombia Barrista · Orientación general. No es un canal de atención oficial y no recibe reportes.</div></footer>
+</body>
+</html>
