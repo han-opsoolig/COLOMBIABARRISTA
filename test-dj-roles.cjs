@@ -1,0 +1,30 @@
+'use strict';
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const script=fs.readFileSync(require('node:path').join(__dirname,'script.js'),'utf8');
+const from=script.indexOf('function el(id)'),to=script.indexOf('async function confirmRole');
+const code=script.slice(from,to)+'\nthis.app={showAccountRole,selectStaffPanel,mountRehearsal,clearRole,syncDjLibrary};';
+function boot(hash, role) {
+ const elements=new Map();
+ class E {
+   constructor(){this.hidden=true;this.open=false;this.content={cloneNode:()=>({isTemplate:true})};this.childNodes=[];this.events={};}
+   replaceChildren(...child){this.childNodes=child;}
+   append(...child){this.childNodes.push(...child);}
+   querySelector(){return {focus(){}};}
+   scrollIntoView(){}
+   addEventListener(key,fn){this.events[key]=fn;}
+   setAttribute(){}
+ }
+ const get=id=>{if(!elements.has(id))elements.set(id,new E());return elements.get(id);};
+ let mounts=0,clears=0;
+ const access=[];const loc={hash}, ctx={authClient:{},currentAccount:'acct',currentAccountUser:{},currentRole:null,rehearsal:null,djCloud:null,weeklyTravel:null,weeklyTravelAdmin:null,location:loc,history:{replaceState(_,__,target){loc.hash=target;}},document:{getElementById:get,querySelectorAll:()=>[],createElement:()=>new E()},window:{CBDjCloud:{mount(root,opts){assert.equal(opts.userId,'acct');return {setAccess:v=>access.push(v),destroy:()=>access.push('destroy')}}},CBStudioDJ:{mount(root,opts){assert.equal(opts.userId,'acct');assert.equal(root.childNodes[0].isTemplate,true);++mounts;return {destroy(){++clears}}}},dispatchEvent(){}},Event:class {}};
+ vm.runInNewContext(code,ctx);
+ ctx.app.showAccountRole(role,true);
+ return {app:ctx.app,ctx,get,access,mounts:()=>mounts,clears:()=>clears};
+}
+let a=boot('#auth-section','listener');assert.equal(a.mounts(),0);
+a.get('dj-rehearsal').open=true;a.app.mountRehearsal();assert.equal(a.mounts(),0);
+a=boot('#cabina-dj','admin');assert.equal(a.mounts(),0);assert.equal(a.get('panel-admin').hidden,false);
+a=boot('#auth-section','dj');assert.equal(a.mounts(),1);assert.equal(a.get('cabina-dj').hidden,false);a.app.mountRehearsal();assert.equal(a.mounts(),1);assert.deepEqual(a.access,[false]);a.get('dj-cloud-library').open=true;a.app.syncDjLibrary();assert.deepEqual(a.access,[false,true]);a.app.clearRole();assert.equal(a.access.at(-1),'destroy');assert.equal(a.clears(),1);
+a=boot('#auth-section','admin-dj');assert.equal(a.mounts(),0);a.app.selectStaffPanel(true);assert.equal(a.mounts(),1);assert.equal(a.get('panel-admin').hidden,true);a.app.selectStaffPanel(false);assert.equal(a.clears(),1);assert.equal(a.get('dj-rehearsal').open,false);a.app.selectStaffPanel(true);assert.equal(a.mounts(),2);
+a=boot('#cabina-dj','admin-dj');assert.equal(a.mounts(),1);assert.equal(a.get('cabina-dj').hidden,false);assert.equal(a.ctx.location.hash,'#cabina-dj');
+console.log('PASS: no deck for listener/admin-only; direct verified DJ; admin+DJ switch, reload/deep link, single mount, destroy/reopen.');
