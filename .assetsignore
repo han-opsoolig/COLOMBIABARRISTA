@@ -5,3 +5,6 @@ node_modules
 README.md
 wrangler.jsonc
 chat-schema.sql
+
+staff-access-v2.sql
+test-staff-access-v2.sql

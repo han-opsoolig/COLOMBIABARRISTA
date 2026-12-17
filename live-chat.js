@@ -26,7 +26,7 @@
   ui.feed.replaceChildren(out);if(restoreFocus)restoreFocus.focus({preventScroll:true});if(stick)ui.window.scrollTop=ui.window.scrollHeight;
  }
  function refresh(){
-  if(!db||!ui||document.hidden)return Promise.resolve();if(reading)return reading;const stamp=version;
+  if(!db||!ui||!userId||document.hidden)return Promise.resolve();if(reading)return reading;const stamp=version;
   reading=Promise.resolve().then(async()=>{
    try{const {data,error}=await db.rpc(dj?'cb_chat_read_moderation':'cb_chat_read');if(stamp!==version)return;
     if(error||!Array.isArray(data))throw new Error('chat');draw(data);ui.state.textContent=data.length?'':'Todavía no hay mensajes.';
