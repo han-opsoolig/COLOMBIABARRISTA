@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {handleDjCloud} from './dj-cloud-worker.mjs';
+import worker from './aggregate-worker.mjs';
+const token='Bearer eyJ'+'a'.repeat(20)+'.'+'b'.repeat(20)+'.'+'d'.repeat(20);
+const address='https://colombiabarrista.com.co/api/dj/cloud';
+const req=(path='',header={Authorization:token},method='GET')=>new Request(address+path,{headers:header,method});
+const metadata={size:3,etag:'confirmed-tag'};
+let heads=0,gets=0;
+const bucket={async head(key){heads++;assert.equal(key,'licensed/media-01.mp3');return metadata;},
+ async get(key,opt){gets++;assert.equal(opt.onlyIf.etagMatches,metadata.etag);return {...metadata,body:new Uint8Array([1,2,3])};}};
+const env={SUPABASE_PUBLISHABLE_KEY:'sb_publishable_'+'x'.repeat(24),CB_DJ_CLOUD_ENABLED:'1',
+ CB_DJ_R2_PREFIX:'licensed/',CB_DJ_TRACK_CATALOG:JSON.stringify([{id:'fixture01',key:'licensed/media-01.mp3',title:'Synthetic',allow_local_playback:true}]),
+ CB_DJ_PRIVATE_MEDIA:bucket};
+const role=(r,http=200)=>async(url,init)=>{assert.equal(url,'https://cubrswxcnhvmltlnbmtg.supabase.co/rest/v1/rpc/cb_staff_me');assert.equal(init.headers.Authorization,token);return Response.json([r],{status:http});};
+const invoke=(r,c,fetchFn=role({is_dj:true,is_admin:false}))=>handleDjCloud(r,c,{fetchFn});
+assert.equal((await invoke(req('',{}),env)).status,401);
+assert.equal((await invoke(req('',{Authorization:token,Origin:'https://example.invalid'}),env)).status,403);
+assert.equal((await invoke(req(''),env,role({is_dj:false,is_admin:false}))).status,403);
+assert.equal((await invoke(req('?media=untrusted'),env)).status,400);
+assert.equal((await invoke(req('',undefined,'POST'),env)).status,405);
+assert.equal((await invoke(req('/fixture01/audio'),env,role({},403))).status,403);
+assert.equal((await (await invoke(req(),{...env,CB_DJ_CLOUD_ENABLED:'0'})).json()).status,'unavailable');
+let disabledCalls=0;
+const off=await invoke(req(),{...env,CB_DJ_CLOUD_ENABLED:'0'},async()=>{disabledCalls++;return role({is_dj:true,is_admin:false})();});
+assert.equal((await off.json()).status,'unavailable');
+assert.equal(disabledCalls,0);
+const listed=await invoke(req(),env);
+assert.equal(listed.headers.get('cache-control'),'private, no-store');
+assert.deepEqual(await listed.json(),{status:'ok',tracks:[{id:'fixture01',title:'Synthetic',artist:''}]});
+assert.equal(heads+gets,0);
+assert.equal((await invoke(req('/unlisted1/audio'),env)).status,404);
+assert.equal((await invoke(req('/fixture01/audio',{Authorization:token,Range:'bytes=1-2'}),env)).status,400);
+assert.equal(heads+gets,0);
+assert.equal((await invoke(req('/fixture01/audio'),env,role({is_dj:false,is_admin:true}))).status,403);
+assert.equal(heads+gets,0);
+const file=await invoke(req('/fixture01/audio'),env,role({is_dj:true,is_admin:true}));
+assert.equal(file.headers.get('content-type'),'audio/mpeg');
+assert.equal(file.headers.get('content-length'),'3');
+assert.deepEqual([...new Uint8Array(await file.arrayBuffer())],[1,2,3]);
+assert.equal(gets,1);
+assert.equal((await invoke(req('/fixture01/audio'),{...env,CB_DJ_PRIVATE_MEDIA:{...bucket,head:async()=>({size:36*1024*1024,etag:'big'})}})).status,404);
+assert.equal(gets,1);
+assert.equal((await (await invoke(req(),{...env,CB_DJ_TRACK_CATALOG:env.CB_DJ_TRACK_CATALOG.replace('licensed/','other/')})).json()).status,'unavailable');
+let assetCalls=0;
+const disabled={ASSETS:{fetch(){assetCalls++;return new Response('unchanged site');}}};
+assert.equal((await worker.fetch(new Request('https://colombiabarrista.com.co/'),disabled)).status,200);
+assert.equal((await worker.fetch(req('',{}),disabled)).status,401);
+assert.equal((await worker.fetch(new Request('https://colombiabarrista.com.co/_cb/count'),disabled)).status,405);
+assert.equal(assetCalls,1);
+console.log('PASS: Cloud DJ auth, role, allowlist, closed fallback, headers, content bounds.');
+

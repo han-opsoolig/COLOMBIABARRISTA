@@ -14,3 +14,9 @@ test-team-routes.sql
 aggregate-worker.mjs
 aggregate-worker.test.mjs
 cb-count.test.cjs
+
+dj-cloud-worker.mjs
+dj-cloud-worker.test.mjs
+dj-cloud-panel.test.cjs
+test-dj-roles.cjs
+DJ-CLOUD.md

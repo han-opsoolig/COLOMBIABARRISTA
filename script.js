@@ -122,7 +122,7 @@ function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
 }
 
-let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null;
+let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null,djCloud=null;
 function el(id){return document.getElementById(id);}
 function changeAccountRadio(active){
     el('account-radio-enabled').checked=active;
@@ -136,7 +136,7 @@ const privateViews=['#cabina-dj','#account-listener','#member-tribuna','#member-
 const accountView=()=>canAdmin()?'panel-admin':canDj()?'cabina-dj':'member-tribuna';
 let useForcedView=false;
 function clearRole(){
-    rehearsal?.destroy(); clearRehearsalMount();
+    clearRehearsalMount();
     el('dj-web-frame').replaceChildren();
     el('dj-web-open').disabled=false;
     el('dj-rehearsal').open=false;
@@ -152,7 +152,27 @@ function clearRole(){
     weeklyTravelAdmin?.setAccess(false);
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
-function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
+function clearRehearsalMount(){
+    const optional=djCloud;
+    djCloud=null;
+    try{optional?.destroy();}catch{}
+    const library=el('dj-cloud-library');
+    library.hidden=true; library.open=false;
+    rehearsal?.destroy(); rehearsal=null;
+    el('dj-rehearsal-mount').replaceChildren();
+}
+function syncDjLibrary(){
+    const library=el('dj-cloud-library');
+    try{
+        djCloud?.setAccess(!!(library.open&&!library.hidden&&el('dj-rehearsal').open&&
+            !el('cabina-dj').hidden&&canDj()&&currentAccount&&rehearsal));
+    }catch{
+        const optional=djCloud;
+        djCloud=null;
+        library.hidden=true;
+        try{optional?.destroy();}catch{}
+    }
+}
 function mountRehearsal(){
     const studio=el('dj-rehearsal'), cabin=el('cabina-dj');
     if(!studio?.open||cabin.hidden||rehearsal||!canDj()||!currentAccount||!authClient)return;
@@ -161,13 +181,31 @@ function mountRehearsal(){
     try{
         rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});
     }catch{
+        clearRehearsalMount();
         const message=document.createElement('p'), retry=document.createElement('button');
         message.setAttribute('role','status');
         message.textContent='No se pudo iniciar la consola de mezcla.';
         retry.type='button';retry.className='cb-action';retry.textContent='Volver a abrir la consola';
         retry.addEventListener('click',mountRehearsal,{once:true});
         root.replaceChildren(message,retry);
+        return;
     }
+    const library=el('dj-cloud-library');
+    if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
+    try{
+        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount});
+        el('dj-cloud-library').hidden=false;
+        syncDjLibrary();
+    }catch{
+        const optional=djCloud;
+        djCloud=null;
+        library.hidden=true;
+        try{optional?.destroy();}catch{}
+    }
+}
+function toggleRehearsal(){
+    if(el('dj-rehearsal').open&&!rehearsal)mountRehearsal();
+    else syncDjLibrary();
 }
 function revealRehearsal(){
     if(!canDj()||el('cabina-dj').hidden)return;
@@ -187,7 +225,7 @@ function selectStaffPanel(wantCabina){
     el('cabina-dj').hidden=!wantCabina;
     el('panel-admin').hidden=wantCabina;
     if(!wantCabina){
-        rehearsal?.destroy();clearRehearsalMount();
+        clearRehearsalMount();
         el('dj-web-frame').replaceChildren();el('dj-web-open').disabled=false;el('dj-rehearsal').open=false;
     }else{
         revealRehearsal();
@@ -305,7 +343,8 @@ el('dj-web-open').addEventListener('click',()=>{
     el('dj-web-frame').replaceChildren(frame);
     el('dj-web-open').disabled=true;
 });
-el('dj-rehearsal').addEventListener('toggle',mountRehearsal);
+el('dj-rehearsal').addEventListener('toggle',toggleRehearsal);
+el('dj-cloud-library').addEventListener('toggle',syncDjLibrary);
 el('cabina-dj').querySelector('a[href="#dj-rehearsal"]')?.addEventListener('click',revealRehearsal);
 window.addEventListener('cb-station-mode',event=>{
     const mode=event.detail;

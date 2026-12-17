@@ -264,7 +264,15 @@ $('refresh').onclick=()=>run(refresh);$('save').onclick=()=>run(async()=>{const 
 function pausePage(){stopMic();clearCue();for(const d of Object.values(decks))d.a.pause();}
 window.addEventListener('pagehide',pausePage);
 void refresh().catch(()=>say('No se pudieron cargar tus listas. Usa Consultar listas para volver a intentar.'));
-return Object.freeze({loadTrack(key,t){
+return Object.freeze({loadCloudBlob(key,{name,blob}){
+ if(!authorized||!Object.hasOwn(decks,key)||!(blob instanceof Blob)||blob.size<1||blob.size>32*1024*1024||
+    !/^audio\/(?:mpeg|mp4|ogg|wav|flac|aac)$/.test(blob.type)||typeof name!=='string'||!name.trim())
+  throw Error('No se pudo cargar la pista privada.');
+ if(key==='A')cursor=-1;
+ const url=URL.createObjectURL(blob);
+ try{setTrack(key,{name:name.trim().slice(0,120),url,local:true});}
+ catch(error){URL.revokeObjectURL(url);throw error;}
+},loadTrack(key,t){
  if(!authorized||!Object.hasOwn(decks,key)||!valid(t))throw Error('No se pudo cargar la pista solicitada.');
  if(key==='A')cursor=-1;
  setTrack(key,{name:t.name,url:t.url});

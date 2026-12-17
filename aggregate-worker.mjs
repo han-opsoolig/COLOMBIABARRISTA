@@ -1,3 +1,5 @@
+import {handleDjCloud} from './dj-cloud-worker.mjs';
+
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
 const PAIRS={page_view:['home','game','culture'],game_click:['home','culture'],radio_start:['home']};
 const LIMIT=250000, MAX_ATTEMPTS=8, MAX_HOURS=48;
@@ -138,6 +140,7 @@ export class ColombiaBarristaHourlyCounter{
 export default {async fetch(request,env) {
   const response=await collector(request,env);
   if(response)return response;
-  return env.ASSETS.fetch(request);
+  const library=await handleDjCloud(request,env);
+  return library??env.ASSETS.fetch(request);
 }};
 

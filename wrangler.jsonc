@@ -2,7 +2,7 @@
   "name": "colombiabarrista",
   "compatibility_date": "2026-12-09",
   "main": "aggregate-worker.mjs",
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/_cb/count"] },
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/_cb/count", "/api/dj/cloud", "/api/dj/cloud/*"] },
   "previews": {},
   "vars": { "CB_POSTHOG_ENABLED": "1", "CB_POSTHOG_REGION": "us" },
   "durable_objects": { "bindings": [{ "name": "CB_COUNTER", "class_name": "ColombiaBarristaHourlyCounter" }] },
