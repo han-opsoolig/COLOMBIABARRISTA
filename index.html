@@ -41,6 +41,8 @@
     <link rel="stylesheet" href="./admin-station.css">
     <link rel="stylesheet" href="./club.css">
     <link rel="stylesheet" href="./club-panels.css">
+    <link rel="stylesheet" href="./club-content.css">
+    <link rel="stylesheet" href="./ruta.css">
 </head>
 <body class="club">
 
@@ -52,6 +54,7 @@
             </a>
             <nav class="club-nav" aria-label="Navegación principal">
                 <a href="#tribuna-publica">La tribuna</a>
+                <a href="#ruta-barrista">Ruta barrista</a>
                 <a href="#proyecto">El proyecto</a>
                 <a href="#redes">Redes</a>
             </nav>
@@ -62,7 +65,7 @@
                 <p class="club-eyebrow"><span aria-hidden="true"></span> Colombia · Cultura de tribuna</p>
                 <h1 id="club-title">Colombia<br><em>Barrista</em></h1>
                 <p class="club-lead">Distintos colores. Una misma cancha.</p>
-                <p>Una comunidad para vivir el fútbol, escuchar la emisora y compartir la cultura de nuestras hinchadas.</p>
+                <p>Radio en vivo y cultura del fútbol colombiano. Conoce nuestra propuesta de barrismo social, economía popular y comunidad, y únete a la lista de espera del videojuego.</p>
                 <div class="club-actions">
                     <a class="club-btn club-btn--primary" href="#auth-section" data-auth-mode="register">Crear mi cuenta <span aria-hidden="true">↗</span></a>
                     <a class="club-btn club-btn--ghost" href="#tribuna-publica">Conocer la tribuna</a>
@@ -100,20 +103,96 @@
                 <article class="club-card"><p class="club-card__tag">03 / Futuro</p><h3>Un mundo en construcción</h3><p>Un proyecto 3D de fútbol, cultura y convivencia para encontrarnos más allá del estadio.</p><a href="#proyecto">Conocer el proyecto <span aria-hidden="true">↗</span></a></article>
             </div>
         </section>
-        <section class="club-section club-wrap club-feature" id="proyecto" aria-labelledby="club-proyecto-title">
+        <section class="club-section club-wrap" id="lanzamiento" aria-labelledby="club-lanzamiento">
+            <p class="club-eyebrow"><span aria-hidden="true"></span> Video oficial</p>
+            <h2 id="club-lanzamiento">Video Oficial de Lanzamiento</h2>
+            <p>Descubre nuestro videojuego y metaverso. Disfruta del video sin necesidad de iniciar sesión.</p>
+            <div class="club-video-shell"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/TzEn9iASc3U" title="Video Oficial de Lanzamiento de Colombia Barrista" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+            <p><a href="https://www.youtube.com/watch?v=TzEn9iASc3U" target="_blank" rel="noopener noreferrer">Ver en YouTube ↗</a></p>
+            <p class="club-note">Fecha objetivo alcanzada. Consulta el estado oficial del lanzamiento.</p>
+        </section>
+        <section class="club-section club-wrap" id="cultura-tribuna" aria-labelledby="cultura-original">
+            <p class="club-eyebrow"><span aria-hidden="true"></span> La identidad</p>
+            <h2 id="cultura-original">Cultura de Tribuna</h2>
+            <div class="club-content-grid">
+                <article class="club-content-block club-cultura-item">
+                    <img loading="lazy" decoding="async" src="hincha_mujer-web.webp" width="1254" height="1254" alt="Hincha Mujer Colombia Barrista">
+                    <div><h3>Pasión y Género</h3><p>La mujer en el centro de la construcción de convivencia pacífica en los estadios de Colombia.</p></div>
+                </article>
+                <article class="club-content-block club-cultura-item">
+                    <img loading="lazy" decoding="async" src="hincha_hombre-web.webp" width="1254" height="1254" alt="Hincha Hombre Colombia Barrista">
+                    <div><h3>Identidad Popular</h3><p>El sentir de los parches y las barras organizadas transformado en tejido social y respeto.</p></div>
+                </article>
+            </div>
+        </section>
+
+<section class="club-section club-wrap cb-route" id="ruta-barrista" aria-labelledby="ruta-barrista-title">
+<p class="club-eyebrow"><span aria-hidden="true"></span> Colombia · 6 paradas simbólicas</p>
+<h2 id="ruta-barrista-title">La Ruta Barrista</h2>
+<p>Un recorrido por distintas formas de vivir el fútbol colombiano. Estas paradas representan una parte del país; la tribuna está abierta a todas las regiones.</p>
+<div class="cb-route-layout">
+<svg class="cb-route-map" viewBox="0 0 340 410" role="img" aria-label="Mapa de Colombia con seis paradas simbólicas" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="cb-route-fill" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#365940"/><stop offset="1" stop-color="#192a4d"/></linearGradient></defs>
+<path class="cb-route-outline" d="M 292.6,275.7 L 288.6,278.3 L 284.5,265.9 L 278.7,259.2 L 271.8,266.5 L 230.8,266.0 L 231.1,279.1 L 243.4,281.3 L 242.7,289.3 L 238.5,287.2 L 226.7,290.6 L 226.6,305.9 L 235.9,313.5 L 239.2,325.6 L 238.7,334.7 L 229.2,392.3 L 218.7,381.1 L 212.5,380.6 L 226.0,359.2 L 209.9,349.4 L 197.3,351.2 L 189.7,347.6 L 178.2,353.1 L 162.5,350.5 L 150.2,328.5 L 140.4,323.1 L 133.7,313.1 L 119.8,303.2 L 114.2,305.2 L 105.2,300.2 L 94.9,293.3 L 88.9,296.6 L 71.1,293.7 L 66.0,284.7 L 62.0,285.0 L 41.0,273.0 L 38.2,266.5 L 46.0,264.9 L 45.1,254.4 L 50.0,246.8 L 60.4,245.4 L 69.3,232.2 L 77.3,221.2 L 69.6,216.2 L 73.5,204.0 L 68.8,184.8 L 73.3,179.2 L 70.0,161.5 L 61.5,150.3 L 64.2,140.1 L 70.9,141.6 L 74.9,135.4 L 70.0,123.0 L 72.6,119.9 L 83.4,120.6 L 99.2,105.9 L 107.8,103.7 L 108.0,96.7 L 111.9,79.0 L 124.0,69.3 L 137.2,68.9 L 138.9,64.5 L 155.3,66.2 L 171.8,55.6 L 180.0,50.9 L 190.2,40.8 L 197.6,42.1 L 203.1,47.6 L 199.0,54.7 L 185.5,58.2 L 180.2,68.7 L 172.1,74.7 L 166.0,82.5 L 163.4,97.5 L 157.6,109.8 L 168.4,111.2 L 171.1,120.9 L 175.8,125.5 L 177.4,133.9 L 174.9,141.7 L 175.7,146.1 L 180.8,147.9 L 185.8,155.2 L 212.8,153.2 L 225.0,155.8 L 239.8,173.9 L 248.3,171.7 L 263.4,172.8 L 275.4,170.4 L 282.8,174.0 L 279.0,185.3 L 274.4,192.4 L 272.7,207.4 L 276.9,221.4 L 282.9,227.6 L 283.6,232.3 L 273.0,242.8 L 280.6,247.4 L 286.2,254.7 L 292.6,275.7 Z" fill="url(#cb-route-fill)"/>
+<polyline class="cb-route-line" points="126.6,71.8 161.5,152.5 110.0,170.8 141.3,204.3 89.9,229.6 228.3,390.6"/>
+<g data-ruta-pin="barranquilla" transform="translate(126.6,71.8)"><circle r="9"/><text y="3.6">01</text></g><g data-ruta-pin="bucaramanga" transform="translate(161.5,152.5)"><circle r="9"/><text y="3.6">02</text></g><g data-ruta-pin="medellin" transform="translate(110.0,170.8)"><circle r="9"/><text y="3.6">03</text></g><g data-ruta-pin="bogota" transform="translate(141.3,204.3)"><circle r="9"/><text y="3.6">04</text></g><g data-ruta-pin="cali" transform="translate(89.9,229.6)"><circle r="9"/><text y="3.6">05</text></g><g data-ruta-pin="leticia" transform="translate(228.3,390.6)"><circle r="9"/><text y="3.6">06</text></g>
+</svg>
+<div><nav class="cb-route-stops" aria-label="Paradas de la ruta"><a href="#ruta-barranquilla" data-ruta-city="barranquilla">01 · Barranquilla</a><a href="#ruta-bucaramanga" data-ruta-city="bucaramanga">02 · Bucaramanga</a><a href="#ruta-medellin" data-ruta-city="medellin">03 · Medellín</a><a href="#ruta-bogota" data-ruta-city="bogota">04 · Bogotá</a><a href="#ruta-cali" data-ruta-city="cali">05 · Cali</a><a href="#ruta-leticia" data-ruta-city="leticia">06 · Leticia</a></nav><div class="cb-route-cards" aria-live="polite"><article id="ruta-barranquilla" data-ruta-card="barranquilla"><p class="club-eyebrow">Caribe</p><h3>Barranquilla</h3><p>El fútbol también se cuenta con música, celebración y encuentro.</p></article><article id="ruta-bucaramanga" data-ruta-card="bucaramanga"><p class="club-eyebrow">Santander</p><h3>Bucaramanga</h3><p>El arraigo regional y el trabajo comunitario caben en la misma tribuna.</p></article><article id="ruta-medellin" data-ruta-card="medellin"><p class="club-eyebrow">Antioquia</p><h3>Medellín</h3><p>La memoria de los barrios inspira formas de participar y convivir.</p></article><article id="ruta-bogota" data-ruta-card="bogota"><p class="club-eyebrow">Centro</p><h3>Bogotá</h3><p>En la capital se encuentran miradas, equipos y acentos de todo el país.</p></article><article id="ruta-cali" data-ruta-card="cali"><p class="club-eyebrow">Suroccidente</p><h3>Cali</h3><p>Arte, ritmo y cultura popular acompañan las maneras de vivir el fútbol.</p></article><article id="ruta-leticia" data-ruta-card="leticia"><p class="club-eyebrow">Amazonía</p><h3>Leticia</h3><p>La ruta simbólica llega al sur: el fútbol no termina en las grandes capitales.</p></article></div></div>
+</div>
+<p class="cb-route-credit">Trazado simbólico, no es un itinerario ni anuncia eventos. Mapa base: <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
+</section>
+
+        <section class="club-section club-wrap" id="proyecto" aria-labelledby="club-proyecto-title">
+            <p class="club-eyebrow"><span aria-hidden="true"></span> Trayectoria</p>
+            <h2 id="club-proyecto-title">Descubre el Proyecto</h2>
+            <article class="club-awards" aria-labelledby="club-reconocimientos">
+                <h3 id="club-reconocimientos">Liderazgo e Institucionalidad</h3>
+                <p>Impulsado por <strong>Darynson Alexis Duarte</strong>, líder social con más de 23 años de servicio. Proyecto con trayectoria comunitaria y reconocimientos reportados por su creador:</p>
+                <ul>
+                    <li><strong>Startup Weekend BGA:</strong> Innovación tecnológica social.</li>
+                    <li><strong>Santander Región Digital:</strong> Integración comunitaria.</li>
+                    <li><strong>Eco Alianza Digital:</strong> Monetización O2O respaldada por el Decreto 596 de 2016.</li>
+                </ul>
+            </article>
+        </section>
+        <section class="club-section club-wrap club-feature" id="ecosistema" aria-labelledby="club-ecosistema-title">
             <div>
                 <p class="club-eyebrow"><span aria-hidden="true"></span> En desarrollo</p>
-                <h2 id="club-proyecto-title">Más allá del estadio</h2>
-                <p>Estamos construyendo una experiencia social y educativa inspirada en barrios, estadios y expresiones de las hinchadas colombianas. La web y la radio son el punto de encuentro mientras el juego toma forma.</p>
-                <a class="club-btn club-btn--ghost" href="https://www.youtube.com/watch?v=TzEn9iASc3U" target="_blank" rel="noopener noreferrer">Ver el video de lanzamiento <span aria-hidden="true">↗</span></a>
+                <h2 id="club-ecosistema-title">La Consola Élite &amp; Ecosistema</h2>
+                <p>Preparando la línea de ensamblaje. Diseño conceptual de hardware modular; batería y audio pendientes de validación técnica. El estatus máximo dentro del juego, exento de comerciales obligatorios.</p>
+                <ul class="club-pills"><li>SisteCrédito (por confirmar)</li><li>ADDI (por confirmar)</li><li>Mercado Pago (por confirmar)</li></ul>
             </div>
-            <img src="image_game-web.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Ilustración conceptual del mundo de Colombia Barrista">
+            <div class="club-ecosistema-media">
+                <img src="image_0-web.webp" loading="lazy" decoding="async" width="1280" height="714" alt="Hardware de la consola">
+                <img src="image_9-web.webp" loading="lazy" decoding="async" width="1254" height="1254" alt="Detalle del ecosistema Colombia Barrista">
+            </div>
         </section>
-        <section class="club-section club-wrap club-social" id="redes" aria-labelledby="club-redes-title">
-            <div><p class="club-eyebrow"><span aria-hidden="true"></span> Canal oficial</p><h2 id="club-redes-title">Fuera de la cancha</h2><p>Sigue el proyecto y conoce sus próximas novedades.</p></div>
-            <a class="club-btn club-btn--primary" href="https://www.youtube.com/channel/UCEwlhy94PYO4uilfGAqUYpQ" target="_blank" rel="noopener noreferrer">Ir a YouTube <span aria-hidden="true">↗</span></a>
+        <section class="club-section club-wrap club-feature" id="guia-radio" aria-labelledby="guide-title">
+            <div>
+                <p class="club-eyebrow"><span aria-hidden="true"></span> La voz de la tribuna</p>
+                <h2 id="guide-title">Radio barrista colombiana en línea</h2>
+                <p>Colombia Barrista Radio es una emisora digital de cultura de tribuna. Su programación se inspira en la cumbia villera, la tecnocumbia y los sonidos que acompañan al fútbol colombiano.</p>
+                <p>Escucha desde el celular o computador: <a href="#auth-section" data-auth-mode="login">inicia sesión en esta misma página</a> y pulsa <strong>Escuchar en vivo</strong>. Cuando no está conectado un locutor, suena la rotación automática.</p>
+            </div>
+            <img src="image_game-web.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Metaverso Colombia Barrista">
         </section>
+        <section class="club-section club-wrap club-social club-social--expanded" id="redes" aria-labelledby="club-redes-title">
+            <div>
+                <p class="club-eyebrow"><span aria-hidden="true"></span> Fuera de la cancha</p>
+                <h2 id="club-redes-title">Conéctate a Nuestras Redes Oficiales</h2>
+                <p>Sigue las transmisiones, contenido viral y actualizaciones en nuestras plataformas de masificación:</p>
+            </div>
+            <ul class="club-links-grid">
+                <li><a class="club-btn club-btn--primary" href="https://www.youtube.com/watch?v=TzEn9iASc3U" target="_blank" rel="noopener noreferrer">Colombia Barrista en YouTube <span aria-hidden="true">↗</span></a></li>
+                <li><a class="club-btn club-btn--ghost" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok (enlace pendiente) <span aria-hidden="true">↗</span></a></li>
+                <li><a class="club-btn club-btn--ghost" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram (enlace pendiente) <span aria-hidden="true">↗</span></a></li>
+                <li><a class="club-btn club-btn--ghost" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">Twitch (enlace pendiente) <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <p class="club-reference"><a href="https://www.fcf.com.co/" target="_blank" rel="noopener noreferrer">Federación Colombiana de Fútbol · sitio oficial ↗</a><br>Enlace informativo. Colombia Barrista es un proyecto independiente.</p>
+        </section>
+        <aside class="club-wrap club-sponsors"><p><strong>Espacio reservado para futuros patrocinadores.</strong> Publicidad aún no habilitada.</p></aside>
     </div>
+
 
     <!-- AUTENTICACIÓN Y REGISTRO -->
     <section class="container" id="auth-section">
@@ -541,7 +620,7 @@
     <template id="dj-template"><p id="message" role="status" aria-live="polite"></p><div class="mix"><section class="panel deck" id="deckA"></section><section class="panel mixer"><h2>MEZCLADOR</h2><label>Crossfader A ↔ B<input id="cross" type="range" min="0" max="100" value="50"></label><label>Master<input id="master" type="range" min="0" max="100" value="70"></label><meter id="meter" min="0" max="1" value="0"></meter><button id="enable">Activar audio</button><p>Usa audífonos para evitar realimentación.</p></section><section class="panel deck" id="deckB"></section></div><section class="panel"><h2>🎙 Micrófono</h2><button id="mic">Activar micrófono</button> <button id="mute" disabled>Hablar</button><label>Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label><label><input id="duck" type="checkbox" checked> Bajar música al hablar</label></section><section class="panel"><h2>Biblioteca privada de ensayo</h2><p>Las pistas del dispositivo solo se usan durante esta sesión y no se suben. Tus listas privadas guardan enlaces directos HTTPS; no programan la emisora. Usa contenido que tengas derecho a reproducir.</p><form id="trackform"><label>Nombre<input id="trackname" required maxlength="120"></label><label>URL directa HTTPS del audio<input id="trackurl" type="url" required maxlength="2000"></label><button>Añadir enlace</button></form><div class="bar"><button id="demo">Añadir canción de inicio</button><button id="queueplay">Reproducir lista en A</button><button id="queuestop">Detener lista</button></div><ol id="queue"></ol><label>Nombre de lista<input id="listname" maxlength="100"></label><div class="bar"><button id="save">Guardar lista privada</button><button id="refresh">Consultar listas</button><select id="saved" aria-label="Listas guardadas"></select><button id="load">Cargar lista</button><button id="delete">Eliminar lista guardada</button></div></section></template>
     <footer class="club-footer">
         <p><strong>Colombia Barrista</strong> · El Fútbol de la Vida</p>
-        <p>© 2026 · Cultura, fútbol y convivencia.</p>
+        <p>© 2026 El Fútbol de la Vida. Todos los derechos reservados.</p>
     </footer>
 
     <!-- CONEXIÓN CON SUPABASE -->
@@ -552,6 +631,7 @@
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
+    <script src="./ruta.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>
