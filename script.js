@@ -138,18 +138,116 @@ function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
 }
 
-function renderSession(session) {
-    const signedIn = Boolean(session && session.user);
-    document.getElementById('sessionPanel').hidden = !signedIn;
-    document.getElementById('authTabs').style.display = signedIn ? 'none' : '';
-    document.getElementById('sessionEmail').textContent = signedIn ? `Sesión iniciada: ${session.user.email}` : '';
-    if (signedIn) {
-        document.getElementById('formLogin').style.display = 'none';
-        document.getElementById('formRegister').style.display = 'none';
-    } else {
-        switchTab('login');
+let currentAccount=null,currentRole=null,roleSeq=0,rehearsal=null;
+function el(id){return document.getElementById(id);}
+function changeAccountRadio(active){
+    el('account-radio-enabled').checked=active;
+    el('account-radio-player').hidden=!active;
+    if(!active)window.dispatchEvent(new Event('cb-radio-stop'));
+}
+function clearRole(){
+    rehearsal?.destroy(); clearRehearsalMount();
+    el('dj-web-frame').replaceChildren();
+    el('dj-web-open').disabled=false;
+    el('dj-rehearsal').open=false;
+    el('account-listener').hidden=true;
+    el('account-dj-link').hidden=true;
+    el('cabina-dj').hidden=true;
+    el('account-role-retry').hidden=true;
+}
+function clearRehearsalMount(){rehearsal=null;el('dj-rehearsal-mount').replaceChildren();}
+function openAccountView(id,force){
+    if(!force && location.hash && !['#auth-section','#cabina-dj','#account-listener'].includes(location.hash))return;
+    const panel=el(id);
+    if(!panel||panel.hidden)return;
+    history.replaceState(null,'','#'+id);
+    const heading=panel.querySelector('h2,h3');
+    heading?.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+}
+function showAccountRole(role,move=true){
+    currentRole=role;clearRole();
+    el('account-role-status').textContent=role==='dj'?'Acceso DJ confirmado.':role==='listener'?'Acceso de oyente.':'No se pudo comprobar el perfil. La cabina permanece cerrada.';
+    el('account-title').textContent=role==='dj'?'Mi cuenta · DJ':role==='listener'?'Mi cuenta · Oyente':'Mi cuenta';
+    if(role==='listener')el('account-listener').hidden=false;
+    if(role==='dj'){el('cabina-dj').hidden=false;el('account-dj-link').hidden=false;}
+    if(role==='error')el('account-role-retry').hidden=false;
+    if(move&&role!=='error')openAccountView(role==='dj'?'cabina-dj':'account-listener',false);
+}
+async function confirmRole(userId,marker,force=false){
+    try{
+        const {data,error}=await authClient.from('cb_radio_djs').select('user_id').eq('user_id',userId).maybeSingle();
+        if(marker!==roleSeq||userId!==currentAccount)return;
+        if(error)throw error;
+        showAccountRole(data?.user_id===userId?'dj':'listener',!force);
+        if(force)openAccountView(currentRole==='dj'?'cabina-dj':'account-listener',true);
+    }catch{
+        if(marker===roleSeq&&userId===currentAccount)showAccountRole('error',false);
     }
 }
+function renderSession(session,force=false){
+    const user=session?.user??null,signedIn=!!user;
+    el('sessionPanel').hidden=!signedIn;
+    el('authTabs').style.display=signedIn?'none':'';
+    el('sessionEmail').textContent=signedIn?'Sesión iniciada: '+user.email:'';
+    if(!signedIn){
+        if(currentAccount!==null)window.dispatchEvent(new Event('cb-radio-stop'));
+        currentAccount=null;currentRole=null;++roleSeq;clearRole();
+        el('account-radio-status').textContent='';
+        el('account-radio-player').hidden=true;
+        switchTab('login');return;
+    }
+    el('formLogin').style.display='none';
+    el('formRegister').style.display='none';
+    const changed=user.id!==currentAccount;
+    if(changed||force||currentRole!=='dj')changeAccountRadio(user.user_metadata?.radio_interes===true);
+    if(!changed&&!force)return;
+    currentAccount=user.id;
+    if(!changed&&currentRole&&currentRole!=='error'){openAccountView(currentRole==='dj'?'cabina-dj':'account-listener',true);return;}
+    clearRole();currentRole=null;
+    el('account-role-status').textContent='Comprobando el tipo de cuenta…';
+    const marker=++roleSeq;
+    setTimeout(()=>void confirmRole(user.id,marker,force),0);
+}
+el('account-role-retry').addEventListener('click',()=>{
+    if(!currentAccount)return;
+    el('account-role-retry').hidden=true;
+    el('account-role-status').textContent='Comprobando el tipo de cuenta…';
+    void confirmRole(currentAccount,++roleSeq,true);
+});
+el('account-radio-enabled').addEventListener('change',async event=>{
+    if(!authClient||currentRole!=='listener')return;
+    const b=event.currentTarget,active=b.checked,owner=currentAccount;
+    b.disabled=true;
+    try{
+        const {data,error}=await authClient.auth.updateUser({data:{radio_interes:active}});
+        if(owner!==currentAccount)return;
+        if(error||!data.user)throw error||new Error();
+        changeAccountRadio(active);
+        el('account-radio-status').textContent=active?'Radio activada. Pulsa Escuchar en vivo cuando quieras.':'Radio desactivada en tu cuenta.';
+    }catch{
+        if(owner===currentAccount){changeAccountRadio(!active);el('account-radio-status').textContent='No se guardó la preferencia. Inténtalo de nuevo.';}
+    }finally{b.disabled=false;}
+});
+el('dj-web-open').addEventListener('click',()=>{
+    if(currentRole!=='dj')return;
+    const frame=document.createElement('iframe');
+    frame.title='Consola Web DJ de AzuraCast';
+    frame.src='https://radio.colombiabarrista.com.co/public/colombiabarrista/dj';
+    frame.allow='microphone';
+    frame.referrerPolicy='strict-origin-when-cross-origin';
+    el('dj-web-frame').replaceChildren(frame);
+    el('dj-web-open').disabled=true;
+});
+el('dj-rehearsal').addEventListener('toggle',()=>{
+    if(!el('dj-rehearsal').open||rehearsal||currentRole!=='dj'||!currentAccount)return;
+    const root=el('dj-rehearsal-mount');root.append(el('dj-template').content.cloneNode(true));
+    try{rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});}catch{root.textContent='No se pudo cargar el mezclador de ensayo.';}
+});
+window.addEventListener('cb-station-mode',event=>{
+    const mode=event.detail;
+    el('dj-station-status').textContent=mode==='live'?'Al aire · locución en directo':mode==='auto'?'Al aire · rotación automática 24/7':mode==='off'?'Emisora fuera del aire':'Estado de la emisora sin confirmar';
+});
 
 function authError(error) {
     console.error('[Colombia Barrista] Error de autenticación:', { code: error?.code, status: error?.status, message: error?.message });
@@ -210,7 +308,8 @@ async function submitAuth(event, mode) {
                 options: { 
                     data: { 
                         equipo_favorito: equipo, 
-                        barra_oficial: nombreBarraFinal 
+                        barra_oficial: nombreBarraFinal,
+                        radio_interes: document.getElementById('regRadio').checked 
                     } 
                 } 
             });
@@ -219,7 +318,7 @@ async function submitAuth(event, mode) {
         }
 
         if (result.error) throw result.error;
-        renderSession(result.data.session);
+        renderSession(result.data.session,true);
         showAuthMessage(registering && !result.data.session
             ? 'Solicitud de registro recibida. Si se requiere confirmación, revisa tu correo y spam. Si ya tenías cuenta, inicia sesión.'
             : 'Sesión iniciada correctamente.');
