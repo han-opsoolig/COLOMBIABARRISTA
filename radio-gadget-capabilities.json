@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mode": "informational_only",
+  "pairing_enabled": false,
+  "recognition_enabled": false,
+  "web": {
+    "entry": "/#auth-section",
+    "member_chat_available_in_existing_view": true
+  },
+  "device": {
+    "reserved_category": "cb-esp32-v1",
+    "verified_identity_required": true,
+    "identity_source": "future_server_verified_device_credential",
+    "controls_enabled": false,
+    "chat_enabled": false
+  },
+  "unknown_client": {
+    "device_controls": false,
+    "device_recognition": false
+  }
+}
