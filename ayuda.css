@@ -41,7 +41,7 @@ footer{padding:1rem 0;color:#eff8e8;background:#0d392c}
  background:linear-gradient(to right,#ebbc20 0 50%,#2d61a6 50% 75%,#b83e3c 75%)
 }
 .hero-legal h1{color:#133a2b}
-.legal-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1.1rem 0}
+.legal-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.1rem 0}
 .legal-menu a{display:grid;gap:.15rem;padding:.65rem .8rem;background:#fffef8;border:1px solid #7ca48b;border-radius:.75rem 1.1rem .75rem .75rem;color:#173f31;text-decoration:none;min-height:44px}
 .legal-menu a:hover{background:#eaf3db;text-decoration:underline}
 .legal-menu span{font-size:.72rem;font-weight:850;color:#2b644e}
@@ -55,6 +55,7 @@ footer{padding:1rem 0;color:#eff8e8;background:#0d392c}
 .alert-share textarea{min-height:4.1rem;margin:0 0 .55rem}
 .alert-share .actions button:last-child{color:#174a3a;background:#fff;border:1px solid #709385}
 .orientation-section{scroll-margin-top:1rem}
+@media(max-width:52rem){.legal-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:36rem){.legal-menu{grid-template-columns:1fr}.legal-menu a{grid-template-columns:auto 1fr;align-items:baseline}.legal-menu a small{grid-column:2}.emergency-action{display:flex;justify-content:center;width:100%}}
 @media print{body.print-mode .legal-menu{display:none!important}}
 
