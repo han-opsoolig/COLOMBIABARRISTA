@@ -381,7 +381,6 @@ window.addEventListener('cb-station-mode',event=>{
 });
 
 function authError(error) {
-    console.error('[Colombia Barrista] Error de autenticación:', { code: error?.code, status: error?.status, message: error?.message });
     const messages = {
         invalid_credentials: 'Correo o contraseña incorrectos.',
         email_not_confirmed: 'Confirma primero tu correo mediante el enlace recibido.',
@@ -393,9 +392,9 @@ function authError(error) {
         invalid_api_key: 'La clave pública de Supabase no es válida. Verifica Project Settings → API Keys.',
         validation_failed: 'Los datos de acceso no superaron la validación de Supabase.'
     };
-    if (messages[error?.code]) return messages[error.code];
+    if (typeof error?.code==='string' && Object.hasOwn(messages,error.code)) return messages[error.code];
     if (error?.message && /fetch|network|failed to fetch/i.test(error.message)) return 'No hay conexión con Supabase. Comprueba Internet y abre la página desde un servidor HTTP/HTTPS.';
-    return `No se pudo completar la solicitud (${error?.code || error?.status || 'sin código'}). Revisa la consola del navegador (F12) para conocer el detalle.`;
+    return 'No se pudo completar la solicitud. Intenta de nuevo más tarde.';
 }
 
 async function submitAuth(event, mode) {
@@ -495,7 +494,6 @@ async function initializeAuth() {
         }
         showAuthMessage('');
     } catch (error) {
-        console.error('[Colombia Barrista] Inicialización Supabase:', error);
         showAuthMessage(authError(error));
     }
 }
