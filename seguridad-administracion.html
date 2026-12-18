@@ -1,0 +1,27 @@
+<!doctype html><html lang="es-CO"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://cubrswxcnhvmltlnbmtg.supabase.co; form-action 'none'; frame-src 'none'; base-uri 'none'">
+<title>Seguridad del administrador · Colombia Barrista</title><link rel="stylesheet" href="./legal-reviewer.css">
+<script defer src="./admin-mfa-config.js"></script><script defer src="./admin-mfa.js"></script>
+</head><body><main>
+<p class="tag">Colombia Barrista · Administración</p><h1>Verificación en dos pasos</h1>
+<p>Configura o verifica tu propio autenticador para la gestión de permisos de Colombia Barrista. Esta página no cambia roles, no concede accesos y no permite consultar solicitudes jurídicas.</p>
+<p id="review-status" role="status">Comprobando acceso…</p>
+<p id="review-login" hidden><a href="./#auth-section">Abrir el inicio de sesión habitual</a></p>
+<section id="review-actions" aria-label="Autenticador" hidden>
+<button type="button" id="review-enroll" hidden>Configurar autenticador</button>
+<div id="review-key-area" hidden>
+<h2>Vincula tu aplicación de autenticación</h2>
+<p>En Android, abre tu autenticador, añade una cuenta con clave manual y selecciona código basado en tiempo. No compartas la clave ni la muestres durante una captura de pantalla.</p>
+<button type="button" id="review-reveal">Mostrar clave de configuración</button>
+<div id="review-key-row" hidden><code id="review-key"></code><button type="button" id="review-copy">Copiar clave</button></div>
+</div>
+<form id="review-form" autocomplete="off" hidden>
+<label for="review-factor">Autenticador</label><select id="review-factor"></select>
+<label for="review-code">Código de seis dígitos</label><input id="review-code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+<button id="review-verify" type="submit">Verificar código</button>
+</form>
+</section>
+<p><a href="./#panel-admin">Volver al panel de administración</a></p>
+<noscript>Se necesita JavaScript para configurar el autenticador.</noscript>
+</main></body></html>
