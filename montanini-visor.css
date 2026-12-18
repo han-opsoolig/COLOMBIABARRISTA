@@ -1,0 +1,19 @@
+.editorial .mont { margin-block: 2.2rem; padding: clamp(.85rem, 4vw, 2rem); border: 2px solid #e0e2cf; border-radius: 1.25rem; background: #f6f7ed; color: #162820; }
+.mont .mont-kicker { margin: 0 0 .5rem; color: #395343; font-size: .8rem; font-weight: 800; letter-spacing: .07em; }
+.mont h2 { margin-top: .15rem; }
+.mont .mont-figure { margin: 1rem 0; }
+.mont .mont-stage { position: relative; overflow: hidden; background: #152a24; border-radius: .75rem; aspect-ratio: 1080/688; }
+.mont-stage picture, .mont-stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+.mont-stage img { display:block; width:100%; height:100%; object-fit:cover; border:0; }
+.mont-stage canvas { touch-action:pan-y pinch-zoom; cursor:grab; }
+.mont-stage canvas:active { cursor:grabbing; }
+.mont .mont-actions, .mont .mont-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.75rem; }
+.mont [hidden] { display:none !important; }
+.mont button { min-height:44px; padding:.45rem .75rem; border:2px solid #345449; border-radius:.55rem; color:#162820; background:#fff; font:inherit; font-weight:700; text-align:center; cursor:pointer; }
+.mont button.mont-primary { color:#102725; background:#ddfa73; }
+.mont button:hover { background:#e8f2d2; }
+.mont button:focus-visible { outline:3px solid #174eb9; outline-offset:3px; }
+.mont button[aria-disabled="true"] { cursor:wait; }
+.mont .mont-status { margin: .65rem 0 0; font-size:.92rem; }
+.mont .mont-status:empty { margin:0; }
+@media (max-width: 370px) { .mont .mont-tools > button { flex: 1 1 auto; } }
