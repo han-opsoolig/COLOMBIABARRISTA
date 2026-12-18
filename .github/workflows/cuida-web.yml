@@ -91,3 +91,42 @@ jobs:
           assert.equal(ctx.selectedSignupClub(), null);
           console.log('36 equipos, barras de cada club, PNG autorizados y ficha privada: OK');
           NODE
+
+      - name: Comprobar JavaScript y ensayos privados sin red
+        shell: bash
+        run: |
+          node --check contacto.js
+          node --check ayuda.js
+          node --check cabina.js
+          node --test test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs
+      - name: Verificar el contrato mínimo de Pedir contacto sin red
+        shell: bash
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const read = (name) => fs.readFileSync(name, 'utf8');
+          const help = read('ayuda-juridica.html');
+          const contact = read('pedir-contacto.html');
+          const privacy = read('privacidad-contacto.html');
+          const js = read('contacto.js');
+          assert.match(help, /\bhref=(["'])\/pedir-contacto\1/i, 'Falta acceso a Pedir contacto');
+          const form = contact.match(/<form\b[^>]*\bid=["']contact-form["'][^>]*>([\s\S]*?)<\/form>/i)?.[1];
+          assert.ok(form, 'Falta el formulario');
+          const fields = form.match(/<(?:input|textarea|select)\b[^>]*>/gi) ?? [];
+          assert.equal(fields.length, 1, 'Solo debe haber una casilla de autorización');
+          assert.match(fields[0], /\bid=(["'])contact-consent\1/i);
+          assert.match(fields[0], /\btype=(["'])checkbox\1/i);
+          assert.match(fields[0], /\brequired(?:\s|=|>)/i);
+          assert.doesNotMatch(contact, /<textarea\b|<input\b[^>]*\btype=(["'])file\1/i);
+          const headers = read('_headers').split(/\r?\n/);
+          const start = headers.indexOf('/pedir-contacto*');
+          assert.ok(start >= 0, 'Falta la ruta de encabezados privados');
+          const block = headers.slice(start + 1).join('\n').split(/\n(?=\/)/)[0];
+          assert.match(block, /^\s*Cache-Control:\s*private,\s*no-store\s*$/mi);
+          assert.match(block, /^\s*X-Robots-Tag:\s*noindex,\s*nofollow\s*$/mi);
+          assert.match(contact, /\bhref=(["'])(?:\.\/|\/)privacidad-contacto(?:\.html)?\1/i);
+          assert.match(privacy, /(?:hasta )?30 días/i);
+          assert.match(js, /!consent\.checked/);
+          assert.match(js, /rpc\('cb_contacto_solicitar',\{p_request_id:id,p_policy_version:POLICY\}\)/);
+          NODE
