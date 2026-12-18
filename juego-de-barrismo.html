@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="Colombia Barrista"><meta property="og:title" content="Juego de barrismo en Colombia | Colombia Barrista 3D"><meta property="og:description" content="Colombia Barrista 3D es un juego de barrismo en desarrollo. Si buscas un juego de barras bravas, conoce su propuesta de hinchadas, barrios y cultura del fútbol."><meta property="og:url" content="https://colombiabarrista.com.co/juego-de-barrismo">
 <meta property="og:image" content="https://colombiabarrista.com.co/image_game-web.webp"><meta property="og:image:alt" content="Ilustración conceptual de Colombia Barrista">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/club.css"><link rel="stylesheet" href="/club-content.css"><link rel="stylesheet" href="/barrismo-editorial.css">
+<link rel="stylesheet" href="/club.css"><link rel="stylesheet" href="/club-content.css"><link rel="stylesheet" href="/barrismo-editorial.css"><link rel="stylesheet" href="/montanini-visor.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://colombiabarrista.com.co/juego-de-barrismo", "name": "Juego de barrismo en Colombia | Colombia Barrista 3D", "description": "Colombia Barrista 3D es un juego de barrismo en desarrollo. Si buscas un juego de barras bravas, conoce su propuesta de hinchadas, barrios y cultura del fútbol.", "inLanguage": "es-CO", "isPartOf": {"@type": "WebSite", "name": "Colombia Barrista", "url": "https://colombiabarrista.com.co/"}}</script>
 </head><body class="club editorial-body">
 <header class="club-header"><a class="club-brand" href="/" aria-label="Volver a Colombia Barrista"><span class="club-brand__crest" aria-hidden="true">CB</span><span>Colombia<br><b>Barrista</b></span></a><nav class="club-nav" aria-label="Principal"><a href="/juego-de-barrismo" aria-current="page">El juego</a><a href="/barrismo-social">Barrismo social</a><a href="/#tribuna-publica">La tribuna</a></nav></header>
@@ -20,6 +20,30 @@
 
 <aside class="editorial-status"><strong>Estado: en desarrollo.</strong> La portada, la radio y la Ruta Barrista están disponibles. El videojuego todavía no tiene una versión pública para jugar ni descargar.</aside>
 <figure><img src="/image_game-web.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Ilustración del concepto de mundo virtual de Colombia Barrista 3D"><figcaption>Imagen conceptual, no es una captura de un juego disponible.</figcaption></figure>
+<section class="mont" aria-labelledby="mont-titulo">
+  <p class="mont-kicker">CUADERNO DE DESARROLLO · R01</p>
+  <h2 id="mont-titulo">Explora el Montanini en 3D</h2>
+  <p>Esta es la maqueta ligera del estadio que modelamos para el prototipo. Puedes girarla y acercarte a la cancha, las tribunas y la cubierta occidental. Es una vista del modelo: no es una réplica exacta ni una partida del videojuego.</p>
+  <figure class="mont-figure">
+    <div class="mont-stage" id="mont-stage">
+      <picture id="mont-foto"><source media="(max-width: 620px)" srcset="/montanini-r01-560.webp"><img src="/montanini-r01-1080.webp" width="1080" height="688" loading="lazy" decoding="async" alt="Vista aérea de la maqueta del Montanini: cancha verde al centro, graderías de colores, cubierta occidental y torres de iluminación."></picture>
+      <canvas id="mont-canvas" role="img" aria-label="Modelo tridimensional del estadio Montanini. Cancha al centro, graderías alrededor y cubierta occidental." hidden></canvas>
+    </div>
+    <figcaption>Imagen del modelo del proyecto. Las proporciones representan una maqueta de desarrollo.</figcaption>
+  </figure>
+  <div class="mont-actions" id="mont-actions" hidden>
+    <button type="button" class="mont-primary" id="mont-start" aria-controls="mont-stage mont-tools">Abrir vista 3D</button>
+    <span id="mont-hint">Carga el modelo al pulsar (aprox. 650 kB).</span>
+  </div>
+  <div class="mont-tools" id="mont-tools" role="group" aria-label="Controles de la maqueta 3D" hidden>
+    <button type="button" data-mont-action="left">Girar izquierda</button>
+    <button type="button" data-mont-action="right">Girar derecha</button>
+    <button type="button" data-mont-action="in">Acercar</button>
+    <button type="button" data-mont-action="out">Alejar</button>
+    <button type="button" data-mont-action="reset">Restaurar vista</button>
+  </div>
+  <p class="mont-status" id="mont-status" role="status"></p>
+</section>
 <section><h2>¿Buscas un juego de barras bravas?</h2><p>Colombia Barrista 3D toma como punto de partida la cultura de las barras de fútbol: los colores, la música, el arte y la forma en que una hinchada se organiza para alentar. No es un simulador de peleas ni pretende representar oficialmente a clubes o barras. La idea es vivir la rivalidad deportiva sin convertir la agresión en el objetivo del juego.</p></section>
 <section><h2>Qué propone el juego de barrismo</h2><div class="editorial-list">
 <article><h3>Recorrer lugares futboleros</h3><p>Explorar escenarios 3D inspirados en barrios, canchas y espacios de encuentro colombianos.</p></article>
@@ -29,4 +53,4 @@
 
 </article>
 </main>
-<footer class="club-footer"><p><a href="/">Colombia Barrista</a> · El Fútbol de la Vida</p></footer><script src="/cb-count.js"></script></body></html>
+<footer class="club-footer"><p><a href="/">Colombia Barrista</a> · El Fútbol de la Vida</p></footer><script src="/cb-count.js"></script><script type="module" src="/montanini-visor.js"></script></body></html>

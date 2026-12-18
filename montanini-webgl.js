@@ -1,0 +1,178 @@
+// Visor mínimo del GLB estático Montanini R01: sin dependencias, animación ni rastreo.
+const vertexSource = `
+attribute vec3 position;
+attribute vec3 normal;
+uniform mat4 camera;
+varying vec3 n;
+void main() { n = normal; gl_Position = camera * vec4(position, 1.0); }`;
+const fragmentSource = `
+precision mediump float;
+varying vec3 n;
+uniform vec3 color;
+void main() {
+  vec3 sunlight = normalize(vec3(-.45, .85, .55));
+  float light = .57 + .4 * max(0.0, dot(normalize(n), sunlight));
+  gl_FragColor = vec4(pow(color * light, vec3(.4545)), 1.0);
+}`;
+const stamp = new URL('./montanini-r01.glb', import.meta.url);
+const maxBytes = 700000;
+
+function modelBytes(buffer) {
+  const view = new DataView(buffer);
+  const uint = index => view.getUint32(index, true);
+  if (buffer.byteLength < 28 || buffer.byteLength > maxBytes || uint(0) !== 0x46546c67 ||
+      uint(4) !== 2 || uint(8) !== buffer.byteLength || uint(16) !== 0x4e4f534a) throw Error('Formato');
+  const jsonEnd = 20 + uint(12);
+  if (jsonEnd + 8 > buffer.byteLength || uint(jsonEnd + 4) !== 0x004e4942 ||
+      jsonEnd + 8 + uint(jsonEnd) !== buffer.byteLength) throw Error('Datos');
+  const manifest = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, jsonEnd - 20)));
+  if (manifest.buffers?.length !== 1 || manifest.buffers[0].uri || manifest.images?.length ||
+      manifest.extensionsUsed?.length || manifest.nodes?.length !== 10 || manifest.meshes?.length !== 10) throw Error('Alcance');
+  const binary = jsonEnd + 8;
+  const accessor = (index, float) => {
+    const entry = manifest.accessors[index];
+    const ref = manifest.bufferViews[entry.bufferView];
+    const count = entry.count * (float ? 3 : 1);
+    const Type = float ? Float32Array : Uint16Array;
+    const offset = entry.byteOffset || 0;
+    const viewStart = ref.byteOffset || 0;
+    const end = offset + count * Type.BYTES_PER_ELEMENT;
+    if ((float ? entry.type !== 'VEC3' || entry.componentType !== 5126 : entry.type !== 'SCALAR' || entry.componentType !== 5123) ||
+        ref.buffer !== 0 || ref.byteStride || entry.sparse || !Number.isSafeInteger(count) || count < 1 ||
+        offset < 0 || viewStart < 0 || end > ref.byteLength || binary + viewStart + end > buffer.byteLength) throw Error('Geometría');
+    return new Type(buffer, binary + viewStart + offset, count);
+  };
+  const ids = manifest.scenes[manifest.scene].nodes;
+  if (ids.length !== 10 || new Set(ids).size !== 10) throw Error('Escena');
+  const parts = ids.flatMap(i => {
+    const node = manifest.nodes[i];
+    if (node.matrix || node.translation || node.rotation || node.scale || node.children) throw Error('Transformación');
+    return manifest.meshes[node.mesh].primitives.map(p => {
+      if (p.mode !== undefined && p.mode !== 4) throw Error('Primitiva');
+      const color = manifest.materials[p.material].pbrMetallicRoughness.baseColorFactor.slice(0, 3);
+      const position = accessor(p.attributes.POSITION, true);
+      const normal = accessor(p.attributes.NORMAL, true);
+      const index = accessor(p.indices, false);
+      if (color.length !== 3 || position.length !== normal.length ||
+          !color.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
+          !position.every(Number.isFinite) || !normal.every(Number.isFinite) ||
+          !index.every(i => i * 3 < position.length)) throw Error('Vértice');
+      return { color, position, normal, index };
+    });
+  });
+  if (parts.length !== 30) throw Error('Superficies');
+  return parts;
+}
+const vector = (a,b) => a.map((v,i) => v-b[i]);
+const dot = (a,b) => a.reduce((s,v,i) => s+v*b[i],0);
+const unit = a => { const n=Math.hypot(...a); return a.map(v=>v/n); };
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function projection(aspect, orbit, elevation, distance) {
+  const target = [0,3,4];
+  const eye = [distance*Math.cos(elevation)*Math.sin(orbit),distance*Math.sin(elevation)+3,
+    distance*Math.cos(elevation)*Math.cos(orbit)+4];
+  const z = unit(vector(eye,target)), x = unit(cross([0,1,0],z)), y = cross(z,x);
+  const v = [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+  const f = 1/Math.tan(.41), near=1, far=770;
+  return new Float32Array(v.flatMap((_,i)=>i%4===0 ?
+    [v[i]*f/aspect,v[i+1]*f,((far+near)*v[i+2]+2*far*near*v[i+3])/(near-far),-v[i+2]]: []));
+}
+
+export async function mount(canvas, onLost) {
+  const gl = canvas.getContext('webgl', { antialias:true, alpha:false, depth:true });
+  if (!gl) throw Error('WebGL no disponible');
+  const cleanup=[];
+  const release=()=>{ for(const callback of cleanup.splice(0).reverse()) callback(); };
+  try {
+    const response = await fetch(stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
+    if (!response.ok || Number(response.headers.get('content-length')) > maxBytes) throw Error('Modelo');
+    const parts = modelBytes(await response.arrayBuffer());
+    const shader=(kind, source)=>{
+      const shader=gl.createShader(kind);
+      if (!shader) throw Error('Shader');
+      cleanup.push(()=>gl.deleteShader(shader));
+      gl.shaderSource(shader,source); gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error('Shader');
+      return shader;
+    };
+    const program=gl.createProgram();
+    if (!program) throw Error('Programa');
+    cleanup.push(()=>gl.deleteProgram(program));
+    gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
+    gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('Programa');
+    gl.useProgram(program);
+    const camera=gl.getUniformLocation(program,'camera'), color=gl.getUniformLocation(program,'color');
+    const position=gl.getAttribLocation(program,'position'), normal=gl.getAttribLocation(program,'normal');
+    const buffer=(type, data)=>{
+      const b=gl.createBuffer();
+      if (!b) throw Error('Buffer');
+      cleanup.push(()=>gl.deleteBuffer(b));
+      gl.bindBuffer(type,b); gl.bufferData(type,data,gl.STATIC_DRAW);
+      return b;
+    };
+    const gpu=parts.map(p=>[buffer(gl.ARRAY_BUFFER,p.position),buffer(gl.ARRAY_BUFFER,p.normal),
+      buffer(gl.ELEMENT_ARRAY_BUFFER,p.index),p.index.length,p.color]);
+    const defaults=[.53,.63,218];
+    let orbit=defaults[0], elevation=defaults[1], distance=defaults[2], pointer=null, frame=0;
+    const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+    const capture=(el,name,fn)=>{
+      el.addEventListener(name,fn);
+      cleanup.push(()=>el.removeEventListener(name,fn));
+    };
+    const draw=()=>{
+      if(frame) return;
+      frame=requestAnimationFrame(()=>{
+        frame=0;
+        if(gl.isContextLost() || canvas.hidden || !canvas.clientWidth) return;
+        const scale=Math.min(1.5,devicePixelRatio);
+        const width=Math.round(canvas.clientWidth*scale), height=Math.round(canvas.clientHeight*scale);
+        if(!height) return;
+        if(canvas.width!==width) canvas.width=width;
+        if(canvas.height!==height) canvas.height=height;
+        gl.viewport(0,0,width,height); gl.clearColor(.085,.16,.14,1);
+        gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(program); gl.uniformMatrix4fv(camera,false,projection(width/height,orbit,elevation,distance));
+        gl.enableVertexAttribArray(position); gl.enableVertexAttribArray(normal);
+        for(const [p,n,i,count,c] of gpu){
+          gl.bindBuffer(gl.ARRAY_BUFFER,p); gl.vertexAttribPointer(position,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ARRAY_BUFFER,n); gl.vertexAttribPointer(normal,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i); gl.uniform3fv(color,c);
+          gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+        }
+      });
+    };
+    const adjust=action=>{
+      if(action==='left') orbit-=.22;
+      if(action==='right') orbit+=.22;
+      if(action==='in') distance=clamp(distance*.84,87,355);
+      if(action==='out') distance=clamp(distance/.84,87,355);
+      if(action==='reset') [orbit,elevation,distance]=defaults;
+      draw();
+    };
+    capture(canvas,'pointerdown',event=>{
+      if(pointer || (event.pointerType==='mouse' && event.button!==0)) return;
+      pointer=[event.pointerId,event.clientX,event.clientY];
+      canvas.setPointerCapture(event.pointerId);
+    });
+    capture(canvas,'pointermove',event=>{
+      if(pointer?.[0]!==event.pointerId) return;
+      orbit-=(event.clientX-pointer[1])*.008;
+      if(event.pointerType!=='touch') elevation=clamp(elevation+(event.clientY-pointer[2])*.007,.12,1.36);
+      pointer=[event.pointerId,event.clientX,event.clientY];
+      draw();
+    });
+    const end=event=>{if(pointer?.[0]===event.pointerId) pointer=null;};
+    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>capture(canvas,type,end));
+    // Restore the original static image. A lost context is eligible for a fresh mount after restoration.
+    capture(canvas,'webglcontextlost',event=>{event.preventDefault(); onLost();});
+    const observer=new ResizeObserver(draw);
+    observer.observe(canvas);
+    cleanup.push(()=>{observer.disconnect(); if(frame) cancelAnimationFrame(frame);});
+    return {draw,adjust,dispose:release};
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
