@@ -1,0 +1,12 @@
+:root{color:#163527;background:#f5faee;font:100%/1.6 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}
+main{width:min(100% - 2rem,48rem);margin:clamp(1.2rem,5vw,3rem) auto}
+.kicker,.label{font-size:.78rem;font-weight:820;text-transform:uppercase;letter-spacing:.11em;color:#25564a;margin:0}
+h1,h2{line-height:1.15}h1{font:700 clamp(2rem,8vw,3.5rem)/1.03 Georgia,serif;margin:.4rem 0}h2{font:700 clamp(1.2rem,4vw,1.75rem)/1.15 Georgia,serif;margin:.24rem 0 .55rem}
+.lead{font-size:1.06rem;max-width:60ch}section{margin:1.1rem 0}
+.state,.separate{border:1px solid #769b80;border-radius:.85rem;padding:clamp(.85rem,3vw,1.3rem);background:#fffef6}
+.state{border-inline-start:.4rem solid #326e4d;background:#eaf5d8}.state p:last-child,.separate p:last-child{margin-bottom:0}
+.steps{padding-inline-start:1.4rem}.steps li+li{margin-top:.52rem}
+.button{display:inline-flex;align-items:center;min-height:44px;margin:.22rem .4rem .22rem 0;padding:.45rem .8rem;border-radius:.5rem;background:#17553d;color:white;font-weight:750}.button:hover{background:#216347}
+.home{color:#134a85}.skip{position:absolute;inset:.5rem auto auto .5rem;transform:translateY(-200%);padding:.5rem;background:#fff}.skip:focus{transform:none}
+:focus-visible{outline:3px solid #07549e;outline-offset:3px}
+@media(max-width:25rem){.button,.home{display:flex;width:100%;justify-content:center;margin:.4rem 0}}
