@@ -34,7 +34,7 @@ if (start && canvas && picture && actions && tools && status && hint) {
     start.setAttribute('aria-disabled', 'true');
     status.textContent = 'Cargando la maqueta del estadio…';
     try {
-      const { mount } = await import('./montanini-webgl.js');
+      const { mount } = await import('./montanini-webgl.js?v=r01-2');
       viewer = await mount(canvas, () => close('Se interrumpió la vista 3D. Puedes volver a intentarlo o seguir con la imagen.'));
       setActive(true);
       viewer.draw();

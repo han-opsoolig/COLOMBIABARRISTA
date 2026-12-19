@@ -78,42 +78,128 @@ function projection(aspect, orbit, elevation, distance) {
     [v[i]*f/aspect,v[i+1]*f,((far+near)*v[i+2]+2*far*near*v[i+3])/(near-far),-v[i+2]]: []));
 }
 
+
+// Render the same validated GLB if the browser has no WebGL context.
+// One color/depth buffer, bounded resolution, with no external resources.
+function softwareRenderer(context, parts) {
+  const sunlight = unit([-.45, .85, .55]);
+  const surfaces = parts.map(({ index, position, normal, color }) => {
+    const screen = new Float32Array(position.length);
+    const rgb = new Uint8Array(index.length);
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i] * 3, b = index[i+1] * 3, c = index[i+2] * 3;
+      const n = [0, 1, 2].map(j => normal[a+j] + normal[b+j] + normal[c+j]);
+      const length = Math.hypot(...n);
+      const light = .57 + .4 * Math.max(0, length ? dot(n, sunlight) / length : 0);
+      for (let j = 0; j < 3; j++) rgb[i+j] = Math.round(255 * (color[j] * light)**.4545);
+    }
+    return { index, position, screen, rgb };
+  });
+  const edge = (ax, ay, bx, by, x, y) => (bx-ax)*(y-ay)-(by-ay)*(x-ax);
+  let image, depth;
+  return (width, height, m) => {
+    if (!image || image.width !== width || image.height !== height) {
+      image = context.createImageData(width, height);
+      depth = new Float32Array(width * height);
+    }
+    const pixels = image.data;
+    depth.fill(Infinity);
+    for (let k=0; k<pixels.length; k+=4) {
+      pixels[k]=22; pixels[k+1]=41; pixels[k+2]=36; pixels[k+3]=255;
+    }
+    for (const { index, position, screen, rgb } of surfaces) {
+      for (let i=0; i<position.length; i+=3) {
+        const x=position[i], y=position[i+1], z=position[i+2];
+        const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+        if (w < 1) { screen[i+2]=NaN; continue; }
+        screen[i]=(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/w)*width/2;
+        screen[i+1]=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)*height/2;
+        screen[i+2]=(m[2]*x+m[6]*y+m[10]*z+m[14])/w;
+      }
+      for (let i=0; i<index.length; i+=3) {
+        const a=index[i]*3, b=index[i+1]*3, c=index[i+2]*3;
+        const ax=screen[a], ay=screen[a+1], az=screen[a+2];
+        const bx=screen[b], by=screen[b+1], bz=screen[b+2];
+        const cx=screen[c], cy=screen[c+1], cz=screen[c+2];
+        if (!Number.isFinite(az+bz+cz)) continue;
+        const area=edge(ax,ay,bx,by,cx,cy);
+        if (Math.abs(area)<.0001) continue;
+        const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx)));
+        const x1=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx)));
+        const y0=Math.max(0,Math.floor(Math.min(ay,by,cy)));
+        const y1=Math.min(height-1,Math.ceil(Math.max(ay,by,cy)));
+        for (let y=y0;y<=y1;y++) {
+          for (let x=x0;x<=x1;x++) {
+            const u=edge(bx,by,cx,cy,x+.5,y+.5)/area;
+            const v=edge(cx,cy,ax,ay,x+.5,y+.5)/area;
+            const k=1-u-v;
+            if (u<0 || v<0 || k<0) continue;
+            const z=u*az+v*bz+k*cz, p=y*width+x;
+            if (z< -1 || z>1 || z>=depth[p]) continue;
+            depth[p]=z;
+            pixels[p*4]=rgb[i]; pixels[p*4+1]=rgb[i+1]; pixels[p*4+2]=rgb[i+2];
+          }
+        }
+      }
+    }
+    context.putImageData(image,0,0);
+  };
+}
+
 export async function mount(canvas, onLost) {
   const gl = canvas.getContext('webgl', { antialias:true, alpha:false, depth:true });
-  if (!gl) throw Error('WebGL no disponible');
+  const ctx = gl ? null : canvas.getContext('2d', {alpha:false});
+  if (!gl && !ctx) throw Error('Renderizado no disponible');
   const cleanup=[];
   const release=()=>{ for(const callback of cleanup.splice(0).reverse()) callback(); };
   try {
     const response = await fetch(stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
     if (!response.ok || Number(response.headers.get('content-length')) > maxBytes) throw Error('Modelo');
     const parts = modelBytes(await response.arrayBuffer());
-    const shader=(kind, source)=>{
-      const shader=gl.createShader(kind);
-      if (!shader) throw Error('Shader');
-      cleanup.push(()=>gl.deleteShader(shader));
-      gl.shaderSource(shader,source); gl.compileShader(shader);
-      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error('Shader');
-      return shader;
-    };
-    const program=gl.createProgram();
-    if (!program) throw Error('Programa');
-    cleanup.push(()=>gl.deleteProgram(program));
-    gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
-    gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
-    gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('Programa');
-    gl.useProgram(program);
-    const camera=gl.getUniformLocation(program,'camera'), color=gl.getUniformLocation(program,'color');
-    const position=gl.getAttribLocation(program,'position'), normal=gl.getAttribLocation(program,'normal');
-    const buffer=(type, data)=>{
-      const b=gl.createBuffer();
-      if (!b) throw Error('Buffer');
-      cleanup.push(()=>gl.deleteBuffer(b));
-      gl.bindBuffer(type,b); gl.bufferData(type,data,gl.STATIC_DRAW);
-      return b;
-    };
-    const gpu=parts.map(p=>[buffer(gl.ARRAY_BUFFER,p.position),buffer(gl.ARRAY_BUFFER,p.normal),
-      buffer(gl.ELEMENT_ARRAY_BUFFER,p.index),p.index.length,p.color]);
+    let render;
+    if (gl) {
+      const shader=(kind, source)=>{
+        const shader=gl.createShader(kind);
+        if (!shader) throw Error('Shader');
+        cleanup.push(()=>gl.deleteShader(shader));
+        gl.shaderSource(shader,source); gl.compileShader(shader);
+        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error('Shader');
+        return shader;
+      };
+      const program=gl.createProgram();
+      if (!program) throw Error('Programa');
+      cleanup.push(()=>gl.deleteProgram(program));
+      gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
+      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
+      gl.linkProgram(program);
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('Programa');
+      gl.useProgram(program);
+      const camera=gl.getUniformLocation(program,'camera'), color=gl.getUniformLocation(program,'color');
+      const position=gl.getAttribLocation(program,'position'), normal=gl.getAttribLocation(program,'normal');
+      const buffer=(type, data)=>{
+        const b=gl.createBuffer();
+        if (!b) throw Error('Buffer');
+        cleanup.push(()=>gl.deleteBuffer(b));
+        gl.bindBuffer(type,b); gl.bufferData(type,data,gl.STATIC_DRAW);
+        return b;
+      };
+      const gpu=parts.map(p=>[buffer(gl.ARRAY_BUFFER,p.position),buffer(gl.ARRAY_BUFFER,p.normal),
+        buffer(gl.ELEMENT_ARRAY_BUFFER,p.index),p.index.length,p.color]);
+      render=(width,height,matrix)=>{
+        gl.viewport(0,0,width,height); gl.clearColor(.085,.16,.14,1);
+        gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(program); gl.uniformMatrix4fv(camera,false,matrix);
+        gl.enableVertexAttribArray(position); gl.enableVertexAttribArray(normal);
+        for(const [p,n,i,count,c] of gpu){
+          gl.bindBuffer(gl.ARRAY_BUFFER,p); gl.vertexAttribPointer(position,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ARRAY_BUFFER,n); gl.vertexAttribPointer(normal,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i); gl.uniform3fv(color,c);
+          gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+        }
+      };
+    } else {
+      render=softwareRenderer(ctx,parts);
+    }
     const defaults=[.53,.63,218];
     let orbit=defaults[0], elevation=defaults[1], distance=defaults[2], pointer=null, frame=0;
     const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -125,22 +211,14 @@ export async function mount(canvas, onLost) {
       if(frame) return;
       frame=requestAnimationFrame(()=>{
         frame=0;
-        if(gl.isContextLost() || canvas.hidden || !canvas.clientWidth) return;
-        const scale=Math.min(1.5,devicePixelRatio);
+        if(gl?.isContextLost() || canvas.hidden || !canvas.clientWidth) return;
+        const scale=gl ? Math.min(1.5,devicePixelRatio) :
+          Math.min(1,640/Math.max(canvas.clientWidth, canvas.clientHeight));
         const width=Math.round(canvas.clientWidth*scale), height=Math.round(canvas.clientHeight*scale);
         if(!height) return;
         if(canvas.width!==width) canvas.width=width;
         if(canvas.height!==height) canvas.height=height;
-        gl.viewport(0,0,width,height); gl.clearColor(.085,.16,.14,1);
-        gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-        gl.useProgram(program); gl.uniformMatrix4fv(camera,false,projection(width/height,orbit,elevation,distance));
-        gl.enableVertexAttribArray(position); gl.enableVertexAttribArray(normal);
-        for(const [p,n,i,count,c] of gpu){
-          gl.bindBuffer(gl.ARRAY_BUFFER,p); gl.vertexAttribPointer(position,3,gl.FLOAT,false,0,0);
-          gl.bindBuffer(gl.ARRAY_BUFFER,n); gl.vertexAttribPointer(normal,3,gl.FLOAT,false,0,0);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i); gl.uniform3fv(color,c);
-          gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
-        }
+        render(width,height,projection(width/height,orbit,elevation,distance));
       });
     };
     const adjust=action=>{
@@ -166,7 +244,7 @@ export async function mount(canvas, onLost) {
     const end=event=>{if(pointer?.[0]===event.pointerId) pointer=null;};
     ['pointerup','pointercancel','lostpointercapture'].forEach(type=>capture(canvas,type,end));
     // Restore the original static image. A lost context is eligible for a fresh mount after restoration.
-    capture(canvas,'webglcontextlost',event=>{event.preventDefault(); onLost();});
+    if (gl) capture(canvas,'webglcontextlost',event=>{event.preventDefault(); onLost();});
     const observer=new ResizeObserver(draw);
     observer.observe(canvas);
     cleanup.push(()=>{observer.disconnect(); if(frame) cancelAnimationFrame(frame);});
