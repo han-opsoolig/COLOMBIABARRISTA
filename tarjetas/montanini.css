@@ -39,3 +39,11 @@ footer{max-width:63rem;margin:auto;padding:0 1rem 1rem}
 #ra-android-recovery summary { cursor: pointer; min-block-size: 44px; padding-block: .5rem; }
 #ra-address { inline-size: 100%; min-block-size: 44px; padding: .5rem; font: inherit; }
 #ra-copy { min-block-size: 44px; margin-block: .5rem; font: inherit; }
+
+/* The regular share page previews the stadium. Existing #ra cards remain usable. */
+#ra:not(:target) { display:none; }
+#codigo-ra { scroll-margin-top:1rem; }
+#codigo-ra img { max-width:min(26rem,100%); }
+#codigo-ra [hidden] { display:none!important; }
+#codigo-ra .qr-load label { display:block; font-weight:780; }
+#codigo-ra input { min-height:44px; font:inherit; max-width:100%; }
