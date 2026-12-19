@@ -49,3 +49,20 @@ body.coleccion{background:radial-gradient(ellipse at 55% 17%,#194338 0,#0a211d 6
 .zona-waze{left:14.8%}.zona-mapas{left:57%}
 .zona-visor{left:15.5%;width:69%;top:86.7%;height:7.25%;min-height:32px}
 @media(max-width:600px){.coleccion-main{padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}.coleccion-perspectiva{width:100%}.coleccion-pie{margin-inline:6px}.coleccion-pie .primario{width:100%;justify-content:center}}
+/* Cuando se abre el modelo, todo el viewport útil captura los gestos del visor. */
+html:has(body.coleccion.cb-stadium-scroll-lock){overflow:hidden;overscroll-behavior:none}
+.coleccion-visor .cb-stadium-dialog[open]{
+  inline-size:100%;block-size:100dvh;overflow:hidden;overscroll-behavior:none;
+  touch-action:none;background:#10221a
+}
+.coleccion-visor .cb-stadium-dialog[open] .mont-stage{
+  position:absolute;inset:0;inline-size:100%;block-size:100%;
+  max-inline-size:none;touch-action:none;overscroll-behavior:none
+}
+.coleccion-visor .cb-stadium-dialog .mont-stage canvas{touch-action:none;overscroll-behavior:none}
+.coleccion-visor .cb-stadium-dialog__bar{position:relative;z-index:2;justify-content:flex-end;pointer-events:none;padding-top:max(.25rem,env(safe-area-inset-top));padding-right:max(.65rem,env(safe-area-inset-right))}
+.coleccion-visor .cb-stadium-dialog__bar strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.coleccion-visor .cb-stadium-dialog__exit{pointer-events:auto}
+.coleccion-visor .cb-stadium-dialog .mont-tools{position:absolute;z-index:2;inset:auto 0 max(.3rem,env(safe-area-inset-bottom));max-block-size:none;overflow:visible;pointer-events:none;gap:.25rem}
+.coleccion-visor .cb-stadium-dialog .mont-tools button{pointer-events:auto;font-size:.76rem;padding:.2rem .47rem;color:#163221;background:#f8f3e5;border-color:#b6d1c1}
+.coleccion-visor .cb-stadium-dialog .mont-status{position:absolute;z-index:1;inset:auto .5rem 3.5rem;pointer-events:none;font-size:.78rem;text-align:center}
