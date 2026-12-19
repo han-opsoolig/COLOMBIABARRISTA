@@ -31,3 +31,11 @@ footer{max-width:63rem;margin:auto;padding:0 1rem 1rem}
 [data-montanini-quicklook] p{font-weight:750;margin-bottom:.4rem}
 .ra-quicklook{display:inline-block;border:2px solid var(--verde);border-radius:.55rem;overflow:hidden}
 .ra-quicklook img{display:block;width:min(12rem,100%);height:auto}
+
+#ra { scroll-margin-top: 1rem; }
+#ra [hidden] { display: none !important; }
+#ra-fallback { padding: .7rem .9rem; border-inline-start: 4px solid #5c6812; background: #fff8cf; color: #202407; }
+#ra-android-recovery { margin-block: .9rem; }
+#ra-android-recovery summary { cursor: pointer; min-block-size: 44px; padding-block: .5rem; }
+#ra-address { inline-size: 100%; min-block-size: 44px; padding: .5rem; font: inherit; }
+#ra-copy { min-block-size: 44px; margin-block: .5rem; font: inherit; }
