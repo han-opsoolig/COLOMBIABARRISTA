@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/tarjetas/montanini.css">
   <link rel="stylesheet" href="/montanini-visor.css">
   <script type="module" src="/montanini-visor.js?v=r01-2"></script>
+  <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -57,8 +58,14 @@
 
     <div class="ra">
       <h3>Ver en realidad aumentada</h3>
-      <p>En Android compatible con Scene Viewer puedes colocar una maqueta de mesa en una superficie plana. La cámara se activa solo cuando la solicitas en la aplicación. Si la opción no abre, puedes explorar la maqueta 3D arriba. En iPhone, iPad o escritorio usa el visor 3D.</p>
+      <p>En Android compatible con Scene Viewer puedes colocar una maqueta de mesa en una superficie plana. La cámara se activa solo cuando la solicitas en la aplicación. Si la opción no abre, puedes explorar la maqueta 3D arriba. En iPhone o iPad compatible, Safari puede mostrar el acceso a Quick Look. En escritorio o si tu dispositivo no incluye RA, usa el visor 3D.</p>
       <a class="ra-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-mesa.glb&amp;mode=ar_preferred&amp;resizable=true&amp;title=Estadio%20Am%C3%A9rico%20Montanini#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%23visor;end;">Abrir RA en Android compatible</a>
+      <div data-montanini-quicklook hidden>
+        <p id="montanini-quicklook-label">Ver en tu espacio con iPhone o iPad</p>
+        <a rel="ar" class="ra-quicklook" href="/tarjetas/montanini-mesa.usdz" aria-labelledby="montanini-quicklook-label">
+          <img src="/montanini-r01-560.webp" width="560" height="357" loading="lazy" alt="Abrir la maqueta del Montanini en Quick Look">
+        </a>
+      </div>
     </div>
   </section>
   <section class="ficha" aria-labelledby="ficha-titulo">
