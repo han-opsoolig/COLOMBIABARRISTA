@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Américo Montanini · Tarjetas Colombia Barrista</title>
+  <meta name="description" content="Visita la tarjeta del estadio Américo Montanini: ficha, rutas y una maqueta 3D interactiva de Bucaramanga.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://colombiabarrista.com.co/tarjetas/montanini">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Américo Montanini · Tarjetas Colombia Barrista">
+  <meta property="og:description" content="Ficha, rutas y maqueta 3D del estadio de Bucaramanga.">
+  <meta property="og:url" content="https://colombiabarrista.com.co/tarjetas/montanini">
+  <meta property="og:image" content="https://colombiabarrista.com.co/montanini-r01-1080.webp">
+  <link rel="stylesheet" href="/tarjetas/montanini.css">
+  <link rel="stylesheet" href="/montanini-visor.css">
+  <script type="module" src="/montanini-visor.js?v=r01-2"></script>
+  <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><a class="marca" href="/">Colombia Barrista</a><a href="/#auth-section">Crear cuenta o ingresar</a></header>
+<main id="contenido" class="editorial">
+  <div class="portada">
+    <p class="serie">Estadios de Colombia · N.º 001</p>
+    <h1>Américo Montanini</h1>
+    <p>Bucaramanga, Santander · Casa del Atlético Bucaramanga</p>
+    <p>Recibiste una tarjeta de Colombia Barrista. Explora el estadio sin iniciar sesión.</p>
+    <nav class="acciones" aria-label="Enlaces de la tarjeta">
+      <a class="primario" href="#visor">Explorar la maqueta</a>
+      <a href="https://waze.com/ul?ll=7.13665,-73.1167&amp;navigate=yes" target="_blank" rel="noopener noreferrer">Cómo llegar en Waze</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=7.13665,-73.1167" target="_blank" rel="noopener noreferrer">Abrir Google Maps</a>
+    </nav>
+  </div>
+  <section class="mont" id="visor" aria-labelledby="mont-titulo">
+    <p class="mont-kicker">Maqueta interactiva</p>
+    <h2 id="mont-titulo">Gira y recorre el Montanini</h2>
+    <p>Acércate a las tribunas, la cancha y la cubierta occidental. Es una maqueta de desarrollo, no un levantamiento exacto ni una partida del juego.</p>
+  <figure class="mont-figure">
+    <div class="mont-stage" id="mont-stage">
+      <picture id="mont-foto"><source media="(max-width: 620px)" srcset="/montanini-r01-560.webp"><img src="/montanini-r01-1080.webp" width="1080" height="688" loading="lazy" decoding="async" alt="Vista aérea de la maqueta del Montanini: cancha verde al centro, graderías de colores, cubierta occidental y torres de iluminación."></picture>
+      <canvas id="mont-canvas" role="img" aria-label="Modelo tridimensional del estadio Montanini. Cancha al centro, graderías alrededor y cubierta occidental." hidden></canvas>
+    </div>
+    <figcaption>Imagen del modelo del proyecto. Las proporciones representan una maqueta de desarrollo.</figcaption>
+  </figure>
+  <div class="mont-actions" id="mont-actions" hidden>
+    <button type="button" class="mont-primary" id="mont-start" aria-controls="mont-stage mont-tools">Abrir vista 3D</button>
+    <span id="mont-hint">Carga el modelo al pulsar (aprox. 650 kB).</span>
+  </div>
+  <div class="mont-tools" id="mont-tools" role="group" aria-label="Controles de la maqueta 3D" hidden>
+    <button type="button" data-mont-action="left">Girar izquierda</button>
+    <button type="button" data-mont-action="right">Girar derecha</button>
+    <button type="button" data-mont-action="in">Acercar</button>
+    <button type="button" data-mont-action="out">Alejar</button>
+    <button type="button" data-mont-action="reset">Restaurar vista</button>
+  </div>
+  <p class="mont-status" id="mont-status" role="status"></p>
+
+    <div class="ra">
+      <h3>Ver en realidad aumentada</h3>
+      <p>En Android compatible con Scene Viewer puedes colocar una maqueta de mesa en una superficie plana. La cámara se activa solo cuando la solicitas en la aplicación. Si la opción no abre, puedes explorar la maqueta 3D arriba. En iPhone o iPad compatible, Safari puede mostrar el acceso a Quick Look. En escritorio o si tu dispositivo no incluye RA, usa el visor 3D.</p>
+      <a class="ra-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-mesa.glb&amp;mode=ar_preferred&amp;resizable=true&amp;title=Estadio%20Am%C3%A9rico%20Montanini#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%23visor;end;">Abrir RA en Android compatible</a>
+      <div data-montanini-quicklook hidden>
+        <p id="montanini-quicklook-label">Ver en tu espacio con iPhone o iPad</p>
+        <a rel="ar" class="ra-quicklook" href="/tarjetas/montanini-mesa.usdz" aria-labelledby="montanini-quicklook-label">
+          <img src="/montanini-r01-560.webp" width="560" height="357" loading="lazy" alt="Abrir la maqueta del Montanini en Quick Look">
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="ficha" aria-labelledby="ficha-titulo">
+    <h2 id="ficha-titulo">Ficha del estadio</h2>
+    <dl>
+      <div><dt>Aforo aproximado</dt><dd>25.000 espectadores; puede variar por evento.</dd></div>
+      <div><dt>Altitud aproximada</dt><dd>1.020 m sobre el nivel del mar.</dd></div>
+      <div><dt>Dirección</dt><dd>Carrera 30 con calle 14, Villa Olímpica, San Alonso.</dd></div>
+      <div><dt>Apertura</dt><dd>1941; antes estadio Alfonso López.</dd></div>
+    </dl>
+    <details><summary>Ver la ficha de la tarjeta</summary><img width="1772" height="1182" loading="lazy" src="/tarjetas/montanini-ficha.png" alt="Ficha impresa del Montanini: aforo, altitud, césped natural, dirección y códigos QR para Waze y Google Maps. Usa los enlaces directos de esta página si estás en el teléfono."></details>
+  </section>
+  <section class="inscripcion" aria-labelledby="registro-titulo">
+    <h2 id="registro-titulo">¿Quieres unirte a Colombia Barrista?</h2>
+    <p>Desde tu perfil podrás volver a encontrar la colección. No necesitas cuenta para explorar esta tarjeta.</p>
+    <a class="primario" href="/#auth-section">Registrarme o iniciar sesión</a>
+  </section>
+</main>
+<footer><a href="/">Volver a Colombia Barrista</a></footer>
+</body>
+</html>
