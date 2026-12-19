@@ -513,38 +513,45 @@
     <section id="cabina-dj" class="container cb-dj" hidden aria-labelledby="dj-title">
         <header class="pro-dj-room-head">
           <div>
-            <p class="cb-kicker">Colombia Barrista · Área de locución</p>
+            <p class="cb-kicker">Colombia Barrista · Programación y locución</p>
             <h2 id="dj-title" tabindex="-1">Cabina DJ</h2>
-            <p id="dj-station-status">Consultando el estado de la emisora…</p>
+            <p id="dj-station-status" role="status">Consultando el estado de la emisora…</p>
           </div>
           <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
-            <a class="cb-action" href="#dj-rehearsal">Consola de ensayo</a>
-            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Emisión en AzuraCast</a>
+            <a class="cb-action" href="#dj-programar">Programar la emisora</a>
+            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a>
           </nav>
         </header>
-        <details id="dj-rehearsal" open>
-          <summary><span>Consola de ensayo</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
+        <section class="panel" id="dj-programar" aria-labelledby="dj-programar-title">
+          <h3 id="dj-programar-title">Programar la emisora · AutoDJ</h3>
+          <p>La lista habilitada en AzuraCast define lo que sale al aire para todos. Los oyentes reciben la misma señal; no escogen canciones en esta web.</p>
+          <ol>
+            <li>En Multimedia, sube solo pistas autorizadas y asígnalas a una lista.</li>
+            <li>En Listas y horarios, confirma que la lista esté habilitada y programada para la franja que quieres cubrir.</li>
+            <li>Si estás transmitiendo por Web DJ y quieres descansar, desconecta tu sesión de locutor después de comprobar la rotación. AutoDJ retoma la señal si ya tiene una lista activa para ese horario.</li>
+          </ol>
+          <p>Necesitas una cuenta de AzuraCast con acceso a la emisora y permiso <strong>Manage Station Media</strong>. El rol DJ del sitio no concede ese permiso.</p>
+          <p class="pro-dj-room-nav">
+            <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
+            <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
+          </p>
+        </section>
+        <section class="panel" id="dj-en-vivo" aria-labelledby="dj-en-vivo-title">
+            <h3 id="dj-en-vivo-title">Salir en vivo · Web DJ</h3>
+            <p>Úsalo solo para locución en directo. Abrir Web DJ no inicia la transmisión: conéctate allí con tu cuenta de locutor de AzuraCast.</p>
+            <button class="cb-action pro-dj-link--secondary" id="dj-web-open" type="button">Cargar Web DJ</button>
+            <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
+            <div id="dj-web-frame"></div>
+        </section>
+        <details id="dj-rehearsal">
+          <summary><span>Ensayo local opcional</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
+          <p>Los archivos que abres aquí suenan solo en tu equipo. Este ensayo no programa ni alimenta la señal de la emisora.</p>
           <div id="dj-rehearsal-mount" aria-label="Consola de ensayo de dos decks"></div>
           <details id="dj-cloud-library" data-enabled="0" class="pro-dj-cloud" hidden>
             <summary>Biblioteca privada para ensayo</summary>
             <div id="dj-cloud-mount"></div>
           </details>
         </details>
-        <div class="cb-dj-panels" id="dj-en-vivo">
-          <section class="panel">
-            <h3>Emisión en vivo · AzuraCast</h3>
-            <p>La consola de arriba sirve para ensayar. Para salir al aire, abre Web DJ e inicia la transmisión con tus credenciales de locutor.</p>
-            <button class="cb-action" id="dj-web-open" type="button">Cargar consola Web DJ</button>
-            <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
-          </section>
-          <section class="panel">
-            <h3>Programación musical 24/7</h3>
-            <p>Sube pistas autorizadas a la biblioteca y asígnalas a la lista de rotación. AutoDJ reproduce la programación cuando no hay un locutor conectado.</p>
-            <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Listas y horarios en AzuraCast</a>
-            <a href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Biblioteca musical en AzuraCast</a>
-          </section>
-        </div>
-        <div id="dj-web-frame"></div>
         <p><a href="#chat-en-vivo" class="cb-action pro-dj-link--secondary">Moderar el chat de la tribuna</a></p>
     </section>
     <div id="member-chat" class="container" hidden role="region" aria-labelledby="cb-chat-title">
@@ -600,6 +607,14 @@
     <section class="container cb-staff" id="panel-admin" hidden aria-labelledby="admin-title">
         <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2>
         <p>Los oyentes escuchan y participan en la tribuna. Los DJs operan la cabina. Los administradores gestionan permisos y consultan totales; el permiso de DJ se otorga por separado.</p>
+<section class="cb-admin-station" aria-labelledby="admin-programar-title">
+  <h3 id="admin-programar-title">Programar la emisora · AutoDJ</h3>
+  <p>La señal pública sale de la lista habilitada en AzuraCast. Para cargar pistas o cambiar horarios necesitas permiso <strong>Manage Station Media</strong> en esa emisora; ser administrador del sitio no concede acceso en AzuraCast.</p>
+  <p class="pro-dj-room-nav">
+    <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
+    <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
+  </p>
+</section>
 <section class="cb-admin-station" aria-labelledby="admin-station-title">
   <h3 id="admin-station-title">Emisora ahora</h3>
   <dl class="cb-admin-station__grid">
