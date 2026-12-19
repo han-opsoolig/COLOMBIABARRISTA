@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/montanini-visor.css">
   <script type="module" src="/montanini-visor.js?v=r01-2"></script>
   <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
+  <script type="module" src="/tarjetas/montanini-ra.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -28,6 +29,7 @@
     <p>Recibiste una tarjeta de Colombia Barrista. Explora el estadio sin iniciar sesión.</p>
     <nav class="acciones" aria-label="Enlaces de la tarjeta">
       <a class="primario" href="#visor">Explorar la maqueta</a>
+      <a href="#ra">Ver en realidad aumentada</a>
       <a href="https://www.waze.com/es-419/live-map/directions/estadio-americo-montanini-bucaramanga?to=place.w.188022855.1880097482.302801" target="_blank" rel="noopener noreferrer">Cómo llegar al estadio en Waze</a>
       <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Estadio+Am%C3%A9rico+Montanini%2C+Bucaramanga%2C+Santander&amp;destination_place_id=ChIJqwDp_GsVaI4RXHAC4ByI-zU" target="_blank" rel="noopener noreferrer">Cómo llegar al estadio en Google Maps</a>
     </nav>
@@ -56,17 +58,30 @@
   </div>
   <p class="mont-status" id="mont-status" role="status"></p>
 
-    <div class="ra">
-      <h3>Ver en realidad aumentada</h3>
-      <p>En Android compatible con Scene Viewer puedes colocar una maqueta de mesa en una superficie plana. La cámara se activa solo cuando la solicitas en la aplicación. Si la opción no abre, puedes explorar la maqueta 3D arriba. En iPhone o iPad compatible, Safari puede mostrar el acceso a Quick Look. En escritorio o si tu dispositivo no incluye RA, usa el visor 3D.</p>
-      <a class="ra-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-mesa.glb&amp;mode=ar_preferred&amp;resizable=true&amp;title=Estadio%20Am%C3%A9rico%20Montanini#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%23visor;end;">Abrir RA en Android compatible</a>
+  </section>
+  <section class="ra" id="ra" aria-labelledby="ra-titulo">
+      <h2 id="ra-titulo" tabindex="-1">Ver la maqueta en realidad aumentada</h2>
+      <p>Coloca una maqueta aproximada del Montanini en una superficie plana. No está a escala real. La cámara solo se usa cuando la solicitas desde la experiencia de realidad aumentada.</p>
+      <p id="ra-fallback" role="status" hidden>Este intento no abrió la realidad aumentada. Puedes seguir con la maqueta 3D en esta página sin usar la cámara.</p>
+      <div id="ra-android" hidden>
+        <p>En Android, abre esta tarjeta en Chrome y toca el botón. Se necesita un teléfono compatible con ARCore y Servicios de Google Play para RA al día.</p>
+        <a class="ra-link" id="ra-android-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-mesa.glb&amp;mode=ar_only&amp;title=Estadio+Am%C3%A9rico+Montanini#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%3Fra%3Dno-disponible%23ra;end;">Abrir realidad aumentada en Android</a>
+        <details id="ra-android-recovery">
+          <summary>¿El enlace está abierto dentro de otra app?</summary>
+          <p>Si llegaste desde WhatsApp, ChatGPT u otra aplicación, busca «Abrir en el navegador» en su menú. Si no ves esa opción, copia este enlace y ábrelo en Chrome. Luego toca «Abrir realidad aumentada en Android».</p>
+          <label for="ra-address">Enlace HTTPS de esta tarjeta</label>
+          <input id="ra-address" type="url" readonly value="https://colombiabarrista.com.co/tarjetas/montanini#ra">
+          <button type="button" id="ra-copy" hidden>Copiar enlace para abrir en Chrome</button>
+          <span id="ra-copy-status" role="status" aria-atomic="true"></span>
+        </details>
+      </div>
+      <a href="#visor" id="ra-viewer-link">Abrir el visor 3D sin cámara</a>
       <div data-montanini-quicklook hidden>
         <p id="montanini-quicklook-label">Ver en tu espacio con iPhone o iPad</p>
         <a rel="ar" class="ra-quicklook" href="/tarjetas/montanini-mesa.usdz" aria-labelledby="montanini-quicklook-label">
           <img src="/montanini-r01-560.webp" width="560" height="357" loading="lazy" alt="Abrir la maqueta del Montanini en Quick Look">
         </a>
       </div>
-    </div>
   </section>
   <section class="ficha" aria-labelledby="ficha-titulo">
     <h2 id="ficha-titulo">Ficha del estadio</h2>
@@ -76,7 +91,7 @@
       <div><dt>Dirección</dt><dd>Carrera 30 con calle 14, Villa Olímpica, San Alonso.</dd></div>
       <div><dt>Apertura</dt><dd>1941; antes estadio Alfonso López.</dd></div>
     </dl>
-    <details><summary>Ver la ficha de la tarjeta</summary><img width="1772" height="1182" loading="lazy" src="/tarjetas/montanini-ficha.png" alt="Ficha impresa del Montanini: aforo, altitud, césped natural, dirección y códigos QR para Waze y Google Maps. Usa los enlaces directos de esta página si estás en el teléfono."></details>
+    <details><summary>Ver la ficha de la tarjeta</summary><p><a href="/tarjetas/montanini-tarjeta.pdf" download>Descargar la tarjeta con los QR corregidos</a></p><img width="1772" height="1182" loading="lazy" src="/tarjetas/montanini-ficha.png" alt="Ficha impresa del Montanini: aforo, altitud, césped natural, dirección y códigos QR para Waze y Google Maps. Usa los enlaces directos de esta página si estás en el teléfono."></details>
   </section>
   <section class="inscripcion" aria-labelledby="registro-titulo">
     <h2 id="registro-titulo">¿Quieres unirte a Colombia Barrista?</h2>
