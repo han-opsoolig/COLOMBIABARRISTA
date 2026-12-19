@@ -22,22 +22,32 @@ function boot(hash,role,{enabled=false,mode="ok"}={}) {
  ctx.app.showAccountRole(role,true);
  return {app:ctx.app,ctx,get,access,mounts:()=>mounts,clears:()=>clears,optionalMounts:()=>optionalMounts};
 }
-assert.match(fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8'),/id="dj-cloud-library"[^>]*data-enabled="0"[^>]*hidden/);
+const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+assert.match(html,/id="dj-cloud-library"[^>]*data-enabled="0"[^>]*hidden/);
+assert.match(html,/<details id="dj-rehearsal">/);
+const cabin=html.split('id="cabina-dj"')[1].split('id="member-chat"')[0];
+assert(cabin.indexOf('id="dj-programar"') < cabin.indexOf('id="dj-en-vivo"'));
+assert(cabin.indexOf('id="dj-en-vivo"') < cabin.indexOf('id="dj-rehearsal"'));
+assert.match(cabin,/station\/1\/playlists/);
+assert.match(cabin,/station\/1\/files/);
+assert.match(cabin,/Manage Station Media/);
+function abrirEnsayo(a){a.get('dj-rehearsal').open=true;a.app.toggleRehearsal();}
 let a=boot('#auth-section','listener',{enabled:true});assert.equal(a.mounts(),0);
 a.get('dj-rehearsal').open=true;a.app.mountRehearsal();assert.equal(a.mounts(),0);
 a=boot('#cabina-dj','admin');assert.equal(a.mounts(),0);assert.equal(a.get('panel-admin').hidden,false);
-a=boot('#auth-section','dj');assert.equal(a.mounts(),1);assert.equal(a.get('cabina-dj').hidden,false);
+a=boot('#auth-section','dj');assert.equal(a.mounts(),0);assert.equal(a.get('cabina-dj').hidden,false);
 assert.equal(a.get('dj-cloud-library').hidden,true);assert.equal(a.optionalMounts(),0);assert.deepEqual(a.access,[]);
+abrirEnsayo(a);assert.equal(a.mounts(),1);
 for(const mode of ['missing','throws']){
- a=boot('#auth-section','dj',{enabled:true,mode});assert.equal(a.mounts(),1);assert.equal(a.clears(),0);
+ a=boot('#auth-section','dj',{enabled:true,mode});assert.equal(a.mounts(),0);abrirEnsayo(a);assert.equal(a.mounts(),1);assert.equal(a.clears(),0);
  assert.equal(a.get('dj-rehearsal-mount').childNodes[0].isTemplate,true);
  assert.equal(a.get('dj-cloud-library').hidden,true);
 }
-a=boot('#auth-section','dj',{enabled:true});assert.deepEqual(a.access,[false]);
+a=boot('#auth-section','dj',{enabled:true});assert.deepEqual(a.access,[]);abrirEnsayo(a);assert.deepEqual(a.access,[false]);
 a.get('dj-cloud-library').open=true;a.app.syncDjLibrary();assert.deepEqual(a.access,[false,true]);
 a.get('dj-rehearsal').open=false;a.app.toggleRehearsal();assert.equal(a.clears(),0);assert.equal(a.access.at(-1),false);
 a.get('dj-rehearsal').open=true;a.app.toggleRehearsal();assert.equal(a.mounts(),1);assert.equal(a.access.at(-1),true);
 a.app.clearRole();assert.equal(a.access.at(-1),'destroy');assert.equal(a.clears(),1);
-a=boot('#auth-section','admin-dj');assert.equal(a.mounts(),0);a.app.selectStaffPanel(true);assert.equal(a.mounts(),1);assert.equal(a.get('panel-admin').hidden,true);a.app.selectStaffPanel(false);assert.equal(a.clears(),1);assert.equal(a.get('dj-rehearsal').open,false);a.app.selectStaffPanel(true);assert.equal(a.mounts(),2);
-a=boot('#cabina-dj','admin-dj');assert.equal(a.mounts(),1);assert.equal(a.get('cabina-dj').hidden,false);assert.equal(a.ctx.location.hash,'#cabina-dj');
-console.log('PASS: no deck for listener/admin-only; direct verified DJ; admin+DJ switch, reload/deep link, single mount, preserve mixer on collapse, optional module missing/broken, flag off, destroy on role/panel exit.');
+a=boot('#auth-section','admin-dj');assert.equal(a.mounts(),0);a.app.selectStaffPanel(true);assert.equal(a.mounts(),0);abrirEnsayo(a);assert.equal(a.mounts(),1);assert.equal(a.get('panel-admin').hidden,true);a.app.selectStaffPanel(false);assert.equal(a.clears(),1);assert.equal(a.get('dj-rehearsal').open,false);a.app.selectStaffPanel(true);assert.equal(a.mounts(),1);abrirEnsayo(a);assert.equal(a.mounts(),2);
+a=boot('#cabina-dj','admin-dj');assert.equal(a.mounts(),0);assert.equal(a.get('cabina-dj').hidden,false);assert.equal(a.ctx.location.hash,'#cabina-dj');
+console.log('PASS: no deck for listener/admin-only; verified DJ starts on programming with rehearsal closed; admin+DJ switch, reload/deep link, single mount, preserve mixer on collapse, optional module missing/broken, flag off, destroy on role/panel exit.');
