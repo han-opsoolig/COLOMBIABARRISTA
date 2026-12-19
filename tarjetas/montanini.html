@@ -22,6 +22,7 @@
   <script type="module" src="/tarjetas/montanini-coleccion.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-qr-portal.css">
   <script type="module" src="/tarjetas/montanini-qr-portal.js"></script>
+  <link rel="stylesheet" href="/tarjetas/montanini-edicion-tribuna.css">
 </head>
 <body class="coleccion">
 <a class="skip" href="#contenido">Ir a la tarjeta</a>
@@ -32,10 +33,39 @@
   <div class="coleccion-perspectiva">
     <div class="coleccion-cuerpo" id="coleccion-cuerpo">
       <div class="coleccion-cara coleccion-datos" id="tarjeta-datos">
-        <img src="/tarjetas/montanini-vertical-datos.webp" width="942" height="1225" fetchpriority="high" alt="Américo Montanini, Bucaramanga, Santander. Casa del Atlético Bucaramanga, inaugurado en 1941. Aforo aproximado 25.000, altitud 1.020 m, césped natural. Carrera 30 con calle 14, Villa Olímpica, San Alonso.">
+        <svg class="edicion-arte" viewBox="74 248 507 818" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="/tarjetas/montanini-edicion-tribuna.webp" width="1199" height="1312"/></svg>
+        <div class="edicion-ficha">
+          <p class="edicion-serie">Colección Estadios · N.º 001</p>
+          <h2>Américo Montanini</h2>
+          <p class="edicion-ciudad">Bucaramanga · Santander</p>
+          <p class="edicion-club">Casa del Atlético Bucaramanga · 1941</p>
+          <dl class="edicion-metricas">
+            <div><dt>Aforo aprox.</dt><dd>25.000</dd></div>
+            <div><dt>Altitud aprox.</dt><dd>1.020 m</dd></div>
+            <div><dt>Césped</dt><dd>Natural</dd></div>
+          </dl>
+          <p class="edicion-ubicacion">Antes estadio Alfonso López<br><strong>Carrera 30 con calle 14</strong><br>Villa Olímpica · San Alonso</p>
+        </div>
+        <div class="edicion-rutas" aria-hidden="true">
+          <div><img src="/tarjetas/montanini-edicion-qr-waze.svg" alt=""><b>Waze</b></div>
+          <div><img src="/tarjetas/montanini-edicion-qr-mapas.svg" alt=""><b>Google Maps</b></div>
+        </div>
+        <span class="edicion-visor" aria-hidden="true">Abrir maqueta 3D</span>
       </div>
       <div class="coleccion-cara coleccion-dron" id="tarjeta-dron">
-        <img src="/tarjetas/montanini-vertical-dron.webp" width="942" height="1225" alt="Vista dron en dibujo vectorial del estadio Américo Montanini. El código de realidad aumentada está en el centro de la cancha.">
+        <svg class="edicion-arte" viewBox="626 273 500 798" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="/tarjetas/montanini-edicion-tribuna.webp" width="1199" height="1312"/></svg>
+        <svg class="edicion-escudo" viewBox="665 434 410 438" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+          <defs><clipPath id="edicion-escudo-recorte"><ellipse cx="870" cy="653" rx="204" ry="219"/></clipPath></defs>
+          <image href="/tarjetas/montanini-edicion-tribuna.webp" width="1199" height="1312" clip-path="url(#edicion-escudo-recorte)"/>
+        </svg>
+        <p class="edicion-dron-titulo"><strong>Américo Montanini</strong><span>Vista dron · 001</span></p>
+        <div class="edicion-estadio" role="img" aria-label="Dibujo aéreo del Montanini con el código oficial de realidad aumentada en el centro de la cancha.">
+          <svg viewBox="44 359 853 503" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <image href="/tarjetas/montanini-vertical-dron.webp" width="942" height="1225"/>
+            <image href="/tarjetas/montanini-edicion-qr-ra.svg" x="367" y="509" width="207" height="207"/>
+          </svg>
+        </div>
+        <p class="edicion-ra-texto">Escanea el centro de la cancha <span>·</span> Maqueta de desarrollo</p>
       </div>
     </div>
       <button class="coleccion-giro" id="coleccion-giro" type="button" aria-label="Voltear tarjeta: ver vista dron" aria-describedby="coleccion-guia" aria-controls="tarjeta-datos tarjeta-dron" hidden></button>
