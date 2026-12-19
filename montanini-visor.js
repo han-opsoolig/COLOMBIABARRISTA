@@ -1,3 +1,5 @@
+import {stadiumFullscreen} from './stadium-fullscreen.js';
+
 const start = document.getElementById('mont-start');
 const canvas = document.getElementById('mont-canvas');
 const picture = document.getElementById('mont-foto');
@@ -7,7 +9,7 @@ const status = document.getElementById('mont-status');
 const hint = document.getElementById('mont-hint');
 
 if (start && canvas && picture && actions && tools && status && hint) {
-  let viewer, busy = false;
+  let viewer, request, busy = false, revision = 0;
   const setActive = active => {
     canvas.hidden = !active;
     picture.hidden = active;
@@ -16,13 +18,20 @@ if (start && canvas && picture && actions && tools && status && hint) {
     start.textContent = active ? 'Volver a la imagen' : 'Abrir vista 3D';
   };
   const close = (message) => {
+    revision++;
+    request?.abort();request=undefined;
+    busy=false;
+    start.removeAttribute('aria-disabled');
     const focusControls = tools.contains(document.activeElement);
     viewer?.dispose();
     viewer = undefined;
     setActive(false);
+    fullscreen.close();
     status.textContent = message;
     if (focusControls) start.focus();
   };
+  const fullscreen=stadiumFullscreen({stage:canvas.parentElement,tools,status,trigger:start,
+    close:()=>close('Imagen del modelo disponible.')});
   actions.hidden = false;
   start.addEventListener('click', async () => {
     if (busy) return;
@@ -31,19 +40,24 @@ if (start && canvas && picture && actions && tools && status && hint) {
       return;
     }
     busy = true;
+    const actual=++revision, pending=new AbortController();
+    request=pending;
+    const mobile=fullscreen.open();
     start.setAttribute('aria-disabled', 'true');
     status.textContent = 'Cargando la maqueta del estadio…';
     try {
       const { mount } = await import('./montanini-webgl.js?v=r01-2');
-      viewer = await mount(canvas, () => close('Se interrumpió la vista 3D. Puedes volver a intentarlo o seguir con la imagen.'));
+      if(actual!==revision)return;
+      const loaded=await mount(canvas, () => {if(actual===revision)close('Se interrumpió la vista 3D. Puedes volver a intentarlo o seguir con la imagen.');},undefined,pending.signal);
+      if(actual!==revision){loaded.dispose();return;}
+      viewer=loaded;
       setActive(true);
       viewer.draw();
-      status.textContent = 'Modelo 3D listo. Arrastra para girar o usa los botones. Puedes volver a la imagen en cualquier momento.';
+      status.textContent = mobile?'Modelo 3D listo. Arrastra para girar y usa dos dedos para acercar o alejar.':'Modelo 3D listo. Arrastra para girar o usa los botones. Puedes volver a la imagen en cualquier momento.';
     } catch {
-      close('No se pudo abrir la vista 3D en este navegador. La imagen del modelo sigue disponible.');
+      if(actual===revision)close('No se pudo abrir la vista 3D en este navegador. La imagen del modelo sigue disponible.');
     } finally {
-      busy = false;
-      start.removeAttribute('aria-disabled');
+      if(actual===revision){request=undefined;busy=false;start.removeAttribute('aria-disabled');}
     }
   });
   tools.addEventListener('click', event => {
