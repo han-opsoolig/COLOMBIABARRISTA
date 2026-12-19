@@ -69,13 +69,13 @@ const vector = (a,b) => a.map((v,i) => v-b[i]);
 const dot = (a,b) => a.reduce((s,v,i) => s+v*b[i],0);
 const unit = a => { const n=Math.hypot(...a); return a.map(v=>v/n); };
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function projection(aspect, orbit, elevation, distance) {
+function projection(aspect, orbit, elevation, distance, fitPortrait=false) {
   const target = [0,3,4];
   const eye = [distance*Math.cos(elevation)*Math.sin(orbit),distance*Math.sin(elevation)+3,
     distance*Math.cos(elevation)*Math.cos(orbit)+4];
   const z = unit(vector(eye,target)), x = unit(cross([0,1,0],z)), y = cross(z,x);
   const v = [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
-  const f = 1/Math.tan(.41), near=1, far=770;
+  const f = (fitPortrait?Math.min(1,aspect/.98):1)/Math.tan(.41), near=1, far=770;
   return new Float32Array(v.flatMap((_,i)=>i%4===0 ?
     [v[i]*f/aspect,v[i+1]*f,((far+near)*v[i+2]+2*far*near*v[i+3])/(near-far),-v[i+2]]: []));
 }
@@ -241,7 +241,7 @@ export async function mount(canvas, onLost, modelPath, signal) {
         if(!height) return;
         if(canvas.width!==width) canvas.width=width;
         if(canvas.height!==height) canvas.height=height;
-        render(width,height,projection(width/height,orbit,elevation,distance));
+        render(width,height,projection(width/height,orbit,elevation,distance,!!canvas.closest?.('.coleccion-visor .cb-stadium-dialog[open]')));
       });
     };
     const adjust=action=>{
@@ -252,7 +252,7 @@ export async function mount(canvas, onLost, modelPath, signal) {
       if(action==='reset') [orbit,elevation,distance]=defaults;
       draw();
     };
-    const fullscreen=()=>!!canvas.closest('.cb-stadium-dialog[open]');
+    const fullscreen=()=>!!canvas.closest?.('.cb-stadium-dialog[open]');
     capture(canvas,'pointerdown',event=>{
       if(pointers.size>=(fullscreen()?2:1)||(event.pointerType==='mouse'&&event.button!==0))return;
       pointers.set(event.pointerId,[event.clientX,event.clientY]);

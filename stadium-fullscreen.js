@@ -2,6 +2,8 @@
 export function stadiumFullscreen({stage,tools,status,trigger,close}){
   const section=stage?.closest('.mont');
   if(!section)return {open:()=>false,close(){}};
+  const focused=section.classList.contains('coleccion-visor');
+  const focusTarget=focused?document.getElementById('coleccion-abrir-visor')||trigger:trigger;
   const dialog=document.createElement('dialog');
   if(typeof dialog.showModal!=='function')return {open:()=>false,close(){}};
   dialog.className='cb-stadium-dialog';
@@ -29,7 +31,7 @@ export function stadiumFullscreen({stage,tools,status,trigger,close}){
     document.body.style.top=top;document.body.style.left=left;
     document.body.classList.remove('cb-stadium-scroll-lock');
     window.scrollTo({left:x,top:y,behavior:'instant'});
-    trigger.focus({preventScroll:true});
+    focusTarget.focus({preventScroll:true});
   }
   exit.addEventListener('click',close);
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
@@ -37,7 +39,7 @@ export function stadiumFullscreen({stage,tools,status,trigger,close}){
   return {
     open(){
       if(saved)return true;
-      if(!matchMedia('(pointer: coarse), (max-width: 767px)').matches)return false;
+      if(!focused&&!matchMedia('(pointer: coarse), (max-width: 767px)').matches)return false;
       const body=document.body;
       saved={x:window.scrollX,y:window.scrollY,top:body.style.top,left:body.style.left};
       nodes.forEach((node,i)=>{node.replaceWith(markers[i]);dialog.append(node);});
