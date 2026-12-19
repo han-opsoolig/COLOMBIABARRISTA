@@ -37,3 +37,8 @@ html:has(.qr-portal-dialog[open]){overflow:hidden;overscroll-behavior:none}
 .qr-portal-dialog #qr-file::file-selector-button{border:0;border-radius:.38rem;background:#ffe17d;color:#143123;min-height:38px;font-weight:780;padding:0 .65rem;margin-right:.5rem;cursor:pointer}
 .qr-portal-dialog a:not(.primario){color:#ffdf77}
 @media(prefers-reduced-motion:reduce){.qr-portal,.qr-portal::after,.qr-portal-dialog[open]{animation:none!important;transition:none!important}}
+.coleccion-giro,.qr-portal,.qr-portal-dialog__archivo{-webkit-tap-highlight-color:transparent}
+.qr-portal:not([hidden]){animation:qr-portal-aparecer .57s ease-out both}
+@keyframes qr-portal-aparecer{0%,75%{opacity:0}100%{opacity:1}}
+.qr-portal-dialog__archivo{padding:.55rem .85rem;margin-top:.4rem;min-height:44px;display:inline-flex!important;align-items:center;border:1px solid #ffdc7b;border-radius:.55rem;color:#173125;background:#ffe17d;cursor:pointer}
+.qr-portal-dialog #qr-file:focus-visible+.qr-portal-dialog__archivo{outline:2px solid #fff8e4;outline-offset:4px}
