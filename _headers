@@ -23,3 +23,9 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: private, no-store
   Referrer-Policy: no-referrer
+
+/tarjetas/montanini-mesa.usdz
+  Content-Type: model/vnd.usdz+zip
+
+/tarjetas/montanini-mesa.glb
+  Content-Type: model/gltf-binary

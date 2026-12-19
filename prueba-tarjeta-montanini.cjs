@@ -34,7 +34,7 @@ test('Android requires a user click then opens supported AR with a 3D fallback',
  assert.ok(u.hash.includes(';scheme=https;'));
  assert.ok(u.hash.includes(';package=com.google.android.googlequicksearchbox;'));
  assert.ok(u.hash.includes('S.browser_fallback_url='+encodeURIComponent(origin+publicRoute+'#visor')));
- assert.match(page,/En iPhone, iPad o escritorio usa el visor 3D/);
+ assert.match(page,/En escritorio o si tu dispositivo no incluye RA, usa el visor 3D/);
 });
 function parseGLB(path){
  const bytes=readFileSync(path);
@@ -64,4 +64,18 @@ test('native model is tabletop size, with all original triangles and materials',
   triangles+=n.count/3;
  }
  assert.equal(triangles,11868);
+});
+
+
+test('Quick Look is a native rel=ar thumbnail, only shown when supported',()=>{
+ const script=readFileSync('tarjetas/montanini-quicklook.js','utf8');
+ assert.match(page,/<div data-montanini-quicklook hidden>/);
+ assert.match(page,/<a rel="ar"[^>]+href="\/tarjetas\/montanini-mesa\.usdz"[^>]*>\s*<img [^>]*>\s*<\/a>/);
+ const vm=require('node:vm');
+ for(const supported of [true,false]){
+   const root={hidden:true,querySelector:()=>({relList:{supports:(format)=>format==='ar'&&supported}})};
+   vm.runInNewContext(script,{document:{querySelector:()=>root}});
+   assert.equal(root.hidden,!supported);
+ }
+ assert.equal(readFileSync('tarjetas/montanini-mesa.usdz').subarray(0,4).toString('hex'),'504b0304');
 });
