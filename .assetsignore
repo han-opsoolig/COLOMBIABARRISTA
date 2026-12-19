@@ -26,4 +26,4 @@ stadium-media-worker.test.mjs
 test-cards-profile.cjs
 test-stadium-catalog.cjs
 tarjetas/README.md
-docs/estadios-3d.md
+test-textured-glb.mjs

@@ -2,17 +2,22 @@
 (() => {
   'use strict';
   const site='https://colombiabarrista.com.co';
-  const catalog=Object.freeze({
-    montanini:Object.freeze({path:'/tarjetas/montanini',name:'Américo Montanini',image:'/montanini-r01-560.webp',city:'Bucaramanga, Santander'})
-  });
+  const catalog=window.CBStadiumCatalog;
   const byId=id=>document.getElementById(id);
   const account=byId('account-listener'), panel=byId('cards-profile');
-  if(!account||!panel)return;
+  if(!account||!panel||!catalog)return;
   const team=byId('cards-team'), phone=byId('cards-phone'), feedback=byId('cards-feedback');
-  const image=byId('cards-stadium-image');
+  const image=byId('cards-stadium-image'), controls=byId('cards-share-controls');
+  const availability=byId('cards-availability');
+  team.replaceChildren(...catalog.list().map(card=>{
+    const option=document.createElement('option');
+    option.value=card.id;
+    option.textContent=(card.team?card.team+' · ':'')+card.name+(catalog.pagePath(card.id)?'':' (en preparación)');
+    return option;
+  }));
   const link=byId('cards-preview'), copyFallback=byId('cards-copy-fallback'), copyUrl=byId('cards-copy-url');
   const purpose=()=>panel.querySelector('input[name="cards-purpose"]:checked')?.value;
-  const selected=()=>Object.hasOwn(catalog,team.value)?catalog[team.value]:null;
+  const selected=()=>catalog.get(team.value);
   const allowed=()=>!account.hidden&&!panel.hidden;
   const status=text=>{feedback.textContent=text;};
   const validNumber=raw=>{
@@ -30,17 +35,23 @@
   }
   function updateImage(){
     const card=selected();
-    if(!allowed()||!panel.open||!card?.image){image.hidden=true;image.removeAttribute('src');return;}
+    const path=catalog.pagePath(card?.id)?catalog.mediaPath(card.id,'preview'):null;
+    if(!allowed()||!panel.open||!path){image.hidden=true;image.removeAttribute('src');return;}
     image.alt='Vista previa del modelo 3D del estadio '+card.name;
     image.hidden=false;
-    if(image.getAttribute('src')!==card.image)image.setAttribute('src',card.image);
+    if(image.getAttribute('src')!==path)image.setAttribute('src',path);
   }
   function showSelection(){
     const card=selected();
-    if(!card)return;
-    byId('cards-stadium-name').textContent=card.name;
-    byId('cards-stadium-city').textContent=card.city;
-    link.setAttribute('href',card.path);
+    const path=catalog.pagePath(card?.id);
+    byId('cards-stadium-name').textContent=card?.name??'Estadio no disponible';
+    byId('cards-stadium-city').textContent=card?.city??'';
+    availability.textContent=path?'Disponible para abrir y compartir.':'En preparación. Aún no existe una tarjeta 3D/RA publicada para compartir.';
+    if(path)link.setAttribute('href',path);
+    else{link.removeAttribute('href');phone.value='';}
+    link.hidden=!path;
+    controls.hidden=!path;
+    controls.inert=!path;
     updateImage();
     clearFeedback();
     revision++;
@@ -59,15 +70,15 @@
   window.addEventListener('pagehide',reset);
   panel.addEventListener('toggle',updateImage);
   image.addEventListener('error',()=>{image.hidden=true;});
-  team.addEventListener('change',showSelection);
+  team.addEventListener('change',()=>{phone.value='';showSelection();});
   phone.addEventListener('input',()=>{phone.removeAttribute('aria-invalid');status('');});
   panel.addEventListener('keydown',event=>{
     if(event.key==='Enter'&&event.target===phone){event.preventDefault();byId('cards-whatsapp').click();}
   });
   byId('cards-whatsapp').addEventListener('click',()=>{
     if(!allowed())return;
-    const card=selected(), intent=purpose();
-    if(!card||!['viaje','pagina'].includes(intent))return;
+    const card=selected(), intent=purpose(), path=catalog.pagePath(card?.id);
+    if(!path||!['viaje','pagina'].includes(intent))return;
     const digits=validNumber(phone.value);
     if(!digits){
       phone.setAttribute('aria-invalid','true');phone.focus();
@@ -75,7 +86,7 @@
       return;
     }
     clearFeedback();
-    const url=new URL(card.path,site);
+    const url=new URL(path,site);
     const intro=intent==='viaje'
       ? 'Te comparto la tarjeta del estadio '+card.name+' para preparar nuestro viaje:'
       : 'Te invito a conocer Colombia Barrista con la tarjeta del estadio '+card.name+':';
@@ -87,8 +98,8 @@
   });
   byId('cards-copy').addEventListener('click',async()=>{
     if(!allowed())return;
-    const card=selected();if(!card)return;
-    const ticket=++revision, url=new URL(card.path,site).href;
+    const path=catalog.pagePath(selected()?.id);if(!path)return;
+    const ticket=++revision, url=new URL(path,site).href;
     clearFeedback();
     try{
       await navigator.clipboard.writeText(url);

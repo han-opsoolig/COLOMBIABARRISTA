@@ -280,17 +280,17 @@
                     <details id="cards-profile" class="cb-card-share" hidden>
                         <summary>Tarjetas de estadio</summary>
                         <div class="cb-card-share__body">
-                            <p>Elige una tarjeta y compártela. El enlace abre la ficha del estadio y, en dispositivos compatibles, su vista en realidad aumentada.</p>
+                            <p>Consulta el catálogo y comparte las tarjetas disponibles. Las fichas publicadas incluyen un visor 3D y, en dispositivos compatibles, realidad aumentada.</p>
                             <label for="cards-team">Equipo y estadio</label>
-                            <select id="cards-team">
-                                <option value="montanini">Atlético Bucaramanga · Américo Montanini</option>
-                            </select>
+                            <select id="cards-team" aria-describedby="cards-availability"></select>
                             <article class="cb-card-share__preview" aria-label="Vista previa de la tarjeta">
                                 <img id="cards-stadium-image" alt="Vista previa del modelo 3D del estadio Américo Montanini" width="560" height="357" decoding="async" hidden>
-                                <strong id="cards-stadium-name">Américo Montanini</strong>
-                                <span id="cards-stadium-city">Bucaramanga, Santander</span>
-                                <a id="cards-preview" href="/tarjetas/montanini" target="_blank" rel="noopener noreferrer">Abrir tarjeta como invitado (nueva pestaña)</a>
+                                <strong id="cards-stadium-name"></strong>
+                                <span id="cards-stadium-city"></span>
+                                <p id="cards-availability" role="status" aria-atomic="true"></p>
+                                <a id="cards-preview" hidden target="_blank" rel="noopener noreferrer">Abrir tarjeta como invitado (nueva pestaña)</a>
                             </article>
+                            <div id="cards-share-controls" class="cb-card-share__controls" hidden inert>
                             <fieldset>
                                 <legend>Motivo de la invitación</legend>
                                 <label><input type="radio" name="cards-purpose" value="viaje" checked> Para organizar un viaje</label>
@@ -309,6 +309,7 @@
                             <div id="cards-copy-fallback" hidden>
                                 <label for="cards-copy-url">Enlace para copiar manualmente</label>
                                 <input id="cards-copy-url" type="url" readonly>
+                            </div>
                             </div>
                         </div>
                     </details>
@@ -813,6 +814,7 @@
     <script src="./weekly-away-admin.js"></script>
     <script src="./cb-count.js"></script>
     <script src="./cb-club-crests.js"></script>
+    <script src="./stadium-catalog.js"></script>
     <script src="./cards-profile.js"></script>
     <script src="./script.js"></script>
 </body>
