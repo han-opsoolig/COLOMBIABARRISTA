@@ -56,3 +56,19 @@ body.coleccion{background:radial-gradient(ellipse at 50% 9%,#21385e,#0a1427 47%,
 .coleccion-perspectiva .zona-waze,.coleccion-perspectiva .zona-mapas{top:61.25%;width:30%;height:20.5%}
 .coleccion-perspectiva .zona-waze{left:18%}
 .coleccion-perspectiva .zona-mapas{left:52%}
+
+/* Diseño 1: se usa el arte de referencia con escudo plateado en el dorso. */
+.edicion-ficha{top:36.25%;inset-inline:11.5%;}
+.edicion-ficha h2{margin:.46cqi 0 .53cqi;font-size:5.2cqi}
+.edicion-club{margin-top:.85cqi}
+.edicion-metricas{margin:1.1cqi 0 .85cqi;padding:.8cqi 0}
+.edicion-ubicacion{line-height:1.16}
+.edicion-rutas{top:64.2%}
+.coleccion-perspectiva .zona-waze,.coleccion-perspectiva .zona-mapas{top:63.75%;height:20.2%}
+.edicion-visor,.coleccion-perspectiva .zona-visor{top:84.3%}
+.coleccion-dron::before{inset:11% 8.8% 8.8%;border-radius:16%;background:linear-gradient(180deg,transparent 0 20%,#0c192d 37% 56%,transparent 95%)}
+.coleccion-dron .edicion-escudo{inset:4.7% 28% auto}
+.edicion-ficha{top:35.75%}
+.edicion-rutas{top:65.15%}
+.coleccion-perspectiva .zona-waze,.coleccion-perspectiva .zona-mapas{top:64.75%;height:21.6%}
+.edicion-visor,.coleccion-perspectiva .zona-visor{top:87%}
