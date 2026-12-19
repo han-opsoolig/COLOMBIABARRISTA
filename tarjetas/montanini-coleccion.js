@@ -25,7 +25,7 @@ giro.addEventListener('click',()=>show(!reverso));
 function loadHash(){
   if(location.hash==='#tarjeta-dron')show(true);
   if(location.hash==='#visor')show(false);
-  if(location.hash==='#codigo-ra')document.getElementById('codigo-ra').open=true;
+  if(location.hash==='#codigo-ra' && document.getElementById('codigo-ra')?.tagName==='DETAILS')document.getElementById('codigo-ra').open=true;
 }
 show(location.hash==='#tarjeta-dron');
 window.addEventListener('hashchange',loadHash);
