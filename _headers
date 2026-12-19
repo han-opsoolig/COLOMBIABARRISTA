@@ -29,3 +29,14 @@
 
 /tarjetas/montanini-mesa.glb
   Content-Type: model/gltf-binary
+
+/tarjetas/montanini-ar-r02.glb
+  Content-Type: model/gltf-binary
+  Cache-Control: public, max-age=86400
+
+/tarjetas/montanini-ar-r02.usdz
+  Content-Type: model/vnd.usdz+zip
+  Cache-Control: public, max-age=86400
+
+/tarjetas/montanini-ar*
+  X-Robots-Tag: noindex
