@@ -11,30 +11,46 @@
   <meta property="og:title" content="Américo Montanini · Tarjetas Colombia Barrista">
   <meta property="og:description" content="Ficha, rutas y maqueta 3D del estadio de Bucaramanga.">
   <meta property="og:url" content="https://colombiabarrista.com.co/tarjetas/montanini">
-  <meta property="og:image" content="https://colombiabarrista.com.co/montanini-r01-1080.webp">
+  <meta property="og:image" content="https://colombiabarrista.com.co/tarjetas/montanini-dron-doble.webp">
   <link rel="stylesheet" href="/tarjetas/montanini.css">
   <link rel="stylesheet" href="/montanini-visor.css">
   <script type="module" src="/montanini-visor.js?v=r01-2"></script>
   <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
   <script type="module" src="/tarjetas/montanini-ra.js"></script>
   <script type="module" src="/tarjetas/montanini-qr-entrada.js"></script>
+  <link rel="stylesheet" href="/tarjetas/montanini-dos-caras.css">
+  <script type="module" src="/tarjetas/montanini-dos-caras.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="cabecera"><a class="marca" href="/">Colombia Barrista</a><a href="/#auth-section">Crear cuenta o ingresar</a></header>
 <main id="contenido" class="editorial">
-  <div class="portada">
+
+  <div class="portada tarjeta-header">
     <p class="serie">Estadios de Colombia · N.º 001</p>
     <h1>Américo Montanini</h1>
     <p>Bucaramanga, Santander · Casa del Atlético Bucaramanga</p>
-    <p>Recibiste una tarjeta de Colombia Barrista. Explora el estadio sin iniciar sesión.</p>
-    <nav class="acciones" aria-label="Enlaces de la tarjeta">
-      <a class="primario" href="#visor">Explorar la maqueta</a>
-      <a href="#codigo-ra">Cargar QR</a>
-      <a href="https://www.waze.com/es-419/live-map/directions/estadio-americo-montanini-bucaramanga?to=place.w.188022855.1880097482.302801" target="_blank" rel="noopener noreferrer">Cómo llegar al estadio en Waze</a>
-      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Estadio+Am%C3%A9rico+Montanini%2C+Bucaramanga%2C+Santander&amp;destination_place_id=ChIJqwDp_GsVaI4RXHAC4ByI-zU" target="_blank" rel="noopener noreferrer">Cómo llegar al estadio en Google Maps</a>
-    </nav>
+    <button class="primario tarjeta-flip" type="button" id="tarjeta-flip" aria-controls="tarjeta-datos tarjeta-dron" hidden>Voltear tarjeta: vista dron</button>
+    <a href="/tarjetas/montanini-impresion-a4.pdf" download>Descargar para imprimir a doble cara</a>
+    <p class="tarjeta-estado" role="status" id="tarjeta-estado">Cara de datos</p>
   </div>
+  <div id="tarjeta-datos" class="tarjeta-cara">
+    <section class="ficha" aria-labelledby="ficha-titulo">
+      <h2 id="ficha-titulo">Datos del estadio</h2>
+      <dl>
+        <div><dt>Aforo aproximado</dt><dd>25.000 espectadores; puede variar por evento.</dd></div>
+        <div><dt>Altitud aproximada</dt><dd>1.020 m sobre el nivel del mar.</dd></div>
+        <div><dt>Superficie</dt><dd>Césped natural.</dd></div>
+        <div><dt>Dirección</dt><dd>Carrera 30 con calle 14, Villa Olímpica, San Alonso, Bucaramanga.</dd></div>
+        <div><dt>Apertura</dt><dd>1941; antes estadio Alfonso López.</dd></div>
+      </dl>
+      <h3>Cómo llegar al estadio</h3>
+      <div class="tarjeta-rutas">
+        <a href="https://waze.com/ul?ll=7.13665%2C-73.11670&amp;navigate=yes"><img width="104" height="104" src="/tarjetas/montanini-waze-ruta.png" alt=""><span>Ir con Waze</span></a>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Estadio+Am%C3%A9rico+Montanini%2C+Bucaramanga%2C+Santander&amp;destination_place_id=ChIJqwDp_GsVaI4RXHAC4ByI-zU&amp;dir_action=navigate"><img width="104" height="104" src="/tarjetas/montanini-maps-ruta.png" alt=""><span>Ir con Google Maps</span></a>
+      </div>
+      <p>En el celular, toca el mapa que prefieras. Desde otra pantalla o en papel, escanea su código.</p>
+    </section>
   <section class="mont" id="visor" aria-labelledby="mont-titulo">
     <p class="mont-kicker">Maqueta interactiva</p>
     <h2 id="mont-titulo">Gira y recorre el Montanini</h2>
@@ -60,8 +76,13 @@
   <p class="mont-status" id="mont-status" role="status"></p>
 
   </section>
-  <section class="ficha" id="codigo-ra" aria-labelledby="codigo-ra-titulo">
-    <h2 id="codigo-ra-titulo">Cargar QR para ver en realidad aumentada</h2>
+
+  </div>
+  <section id="tarjeta-dron" class="tarjeta-cara tarjeta-dron" aria-label="Cara con vista dron y código de realidad aumentada">
+    <img src="/tarjetas/montanini-dron-doble.webp" width="1361" height="908" alt="Ilustración aérea vectorizada del estadio. El código de realidad aumentada está en el centro de la cancha." loading="lazy">
+  </section>
+  <details class="ficha tarjeta-lector" id="codigo-ra">
+    <summary>Cargar QR para ver en realidad aumentada</summary>
     <p>Este enlace compartido abre el visor 3D. Para usar la cámara, escanea el QR de la tarjeta impresa u otra pantalla. Si la tarjeta está guardada en este celular, selecciona la imagen aquí.</p>
     <div class="qr-load" id="qr-load" hidden>
       <label for="qr-file">Cargar foto o captura del QR</label>
@@ -69,8 +90,8 @@
       <p id="qr-status" role="status" aria-live="polite">La imagen se lee en tu dispositivo; no se sube.</p>
       <a class="primario" id="qr-continue" href="/tarjetas/montanini-ar" hidden>Abrir realidad aumentada</a>
     </div>
-    <details><summary>Mostrar el QR para escanearlo</summary><p>Muéstralo en otra pantalla, o <a href="/tarjetas/montanini-ar-activa.png" download>guarda la tarjeta</a> para cargar su imagen arriba.</p><img src="/tarjetas/montanini-ar-activa.png" width="1080" height="1440" loading="lazy" alt="Tarjeta de realidad aumentada del Montanini R02 con código QR."></details>
-  </section>
+    <p><a href="/tarjetas/montanini-dron-doble.webp" download>Guardar la cara con el QR de realidad aumentada</a>.</p>
+  </details>
   <section class="ra" id="ra" aria-labelledby="ra-titulo">
       <h2 id="ra-titulo" tabindex="-1">Ver la maqueta en realidad aumentada</h2>
       <p>Coloca una maqueta aproximada del Montanini en una superficie plana. No está a escala real. La cámara solo se usa cuando la solicitas desde la experiencia de realidad aumentada.</p>
@@ -94,16 +115,6 @@
           <img src="/montanini-r01-560.webp" width="560" height="357" loading="lazy" alt="Abrir la maqueta del Montanini en Quick Look">
         </a>
       </div>
-  </section>
-  <section class="ficha" aria-labelledby="ficha-titulo">
-    <h2 id="ficha-titulo">Ficha del estadio</h2>
-    <dl>
-      <div><dt>Aforo aproximado</dt><dd>25.000 espectadores; puede variar por evento.</dd></div>
-      <div><dt>Altitud aproximada</dt><dd>1.020 m sobre el nivel del mar.</dd></div>
-      <div><dt>Dirección</dt><dd>Carrera 30 con calle 14, Villa Olímpica, San Alonso.</dd></div>
-      <div><dt>Apertura</dt><dd>1941; antes estadio Alfonso López.</dd></div>
-    </dl>
-    <details><summary>Ver la ficha de la tarjeta</summary><p><a href="/tarjetas/montanini-tarjeta.pdf" download>Descargar la tarjeta con los QR corregidos</a></p><img width="1772" height="1182" loading="lazy" src="/tarjetas/montanini-ficha.png" alt="Ficha impresa del Montanini: aforo, altitud, césped natural, dirección y códigos QR para Waze y Google Maps. Usa los enlaces directos de esta página si estás en el teléfono."></details>
   </section>
   <section class="inscripcion" aria-labelledby="registro-titulo">
     <h2 id="registro-titulo">¿Quieres unirte a Colombia Barrista?</h2>
