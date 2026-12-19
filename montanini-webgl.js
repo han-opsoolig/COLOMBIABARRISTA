@@ -164,7 +164,7 @@ async function readBounded(response) {
   return bytes.buffer.slice(0,size);
 }
 
-export async function mount(canvas, onLost, modelPath) {
+export async function mount(canvas, onLost, modelPath, signal) {
   const generic=modelPath!==undefined;
   if(generic&&(typeof modelPath!=='string'||!/^\/estadios-media\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9][a-z0-9_-]*\.glb$/.test(modelPath)))throw Error('Ruta');
 
@@ -174,9 +174,10 @@ export async function mount(canvas, onLost, modelPath) {
   const cleanup=[];
   const release=()=>{ for(const callback of cleanup.splice(0).reverse()) callback(); };
   try {
-    const response = await fetch(generic?modelPath:stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
+    const response = await fetch(generic?modelPath:stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal });
     if (!response.ok || Number(response.headers.get('content-length')) > maxBytes) throw Error('Modelo');
     const parts = modelBytes(await (generic?readBounded(response):response.arrayBuffer()),generic);
+    signal?.throwIfAborted?.();
     let render;
     if (gl) {
       const shader=(kind, source)=>{
@@ -222,7 +223,8 @@ export async function mount(canvas, onLost, modelPath) {
       render=softwareRenderer(ctx,parts);
     }
     const defaults=[.53,.63,218];
-    let orbit=defaults[0], elevation=defaults[1], distance=defaults[2], pointer=null, frame=0;
+    let orbit=defaults[0], elevation=defaults[1], distance=defaults[2], frame=0;
+    const pointers=new Map();
     const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
     const capture=(el,name,fn)=>{
       el.addEventListener(name,fn);
@@ -250,19 +252,31 @@ export async function mount(canvas, onLost, modelPath) {
       if(action==='reset') [orbit,elevation,distance]=defaults;
       draw();
     };
+    const fullscreen=()=>!!canvas.closest('.cb-stadium-dialog[open]');
     capture(canvas,'pointerdown',event=>{
-      if(pointer || (event.pointerType==='mouse' && event.button!==0)) return;
-      pointer=[event.pointerId,event.clientX,event.clientY];
+      if(pointers.size>=(fullscreen()?2:1)||(event.pointerType==='mouse'&&event.button!==0))return;
+      pointers.set(event.pointerId,[event.clientX,event.clientY]);
       canvas.setPointerCapture(event.pointerId);
     });
     capture(canvas,'pointermove',event=>{
-      if(pointer?.[0]!==event.pointerId) return;
-      orbit-=(event.clientX-pointer[1])*.008;
-      if(event.pointerType!=='touch') elevation=clamp(elevation+(event.clientY-pointer[2])*.007,.12,1.36);
-      pointer=[event.pointerId,event.clientX,event.clientY];
+      const prev=pointers.get(event.pointerId);
+      if(!prev)return;
+      const next=[event.clientX,event.clientY];
+      if(pointers.size===2){
+        const other=[...pointers].find(([key])=>key!==event.pointerId)?.[1];
+        if(other){
+          const old=Math.hypot(prev[0]-other[0],prev[1]-other[1]);
+          const now=Math.hypot(next[0]-other[0],next[1]-other[1]);
+          if(old>8&&now>8)distance=clamp(distance*old/now,87,355);
+        }
+      }else{
+        orbit-=(next[0]-prev[0])*.008;
+        if(event.pointerType!=='touch'||fullscreen())elevation=clamp(elevation+(next[1]-prev[1])*.007,.12,1.36);
+      }
+      pointers.set(event.pointerId,next);
       draw();
     });
-    const end=event=>{if(pointer?.[0]===event.pointerId) pointer=null;};
+    const end=event=>{pointers.delete(event.pointerId);};
     ['pointerup','pointercancel','lostpointercapture'].forEach(type=>capture(canvas,type,end));
     // Restore the original static image. A lost context is eligible for a fresh mount after restoration.
     if (gl) capture(canvas,'webglcontextlost',event=>{event.preventDefault(); onLost();});

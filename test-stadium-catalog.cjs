@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
 const catalog=require('./stadium-catalog.js');
 const source=fs.readFileSync('stadium-catalog.js','utf8');
-const generic=fs.readFileSync('tarjetas/estadio.js','utf8');
+const generic=fs.readFileSync('tarjetas/estadio.js','utf8').replace(/^import .*?;\n/,'');
 assert.deepEqual(catalog.list().map(c=>c.id),['montanini','el-campin','pascual-guerrero','atanasio-girardot','palmaseca']);
 assert.equal(catalog.pagePath('montanini'),'/tarjetas/montanini');
 for(const card of catalog.list().slice(1)){
