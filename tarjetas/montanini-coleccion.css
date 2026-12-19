@@ -36,3 +36,10 @@ body.coleccion{background:radial-gradient(ellipse at 55% 17%,#194338 0,#0a211d 6
 .coleccion #codigo-ra [hidden]{display:none!important}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.coleccion-cuerpo[data-lista]{transition:none}}
+/* La tarjeta dibujada gira; la capa táctil queda fija para distinguir enlace de giro. */
+.coleccion-perspectiva{position:relative;isolation:isolate}
+.coleccion-perspectiva .coleccion-giro,
+.coleccion-perspectiva .coleccion-zona{transform:none}
+.coleccion-acciones{position:absolute;inset:0;z-index:3;pointer-events:none}
+.coleccion-acciones .coleccion-zona{pointer-events:auto}
+.coleccion-acciones[inert],.coleccion-acciones[inert] .coleccion-zona{pointer-events:none}

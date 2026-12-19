@@ -5,11 +5,14 @@ const giro=document.getElementById('coleccion-giro');
 const estado=document.getElementById('coleccion-estado');
 const visor=document.getElementById('visor');
 const abrir=document.getElementById('coleccion-abrir-visor');
+const acciones=document.getElementById("coleccion-acciones");
 let reverso=false;
 function show(value){
   reverso=value;
   cuerpo.classList.toggle('volteada',value);
   datos.inert=value;
+  acciones.inert=value;
+  acciones.setAttribute("aria-hidden",String(value));
   datos.setAttribute('aria-hidden',String(value));
   dron.inert=!value;
   dron.setAttribute('aria-hidden',String(!value));
