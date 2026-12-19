@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tarjetas de estadio · Colombia Barrista</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' blob: data:; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <link rel="stylesheet" href="/tarjetas/montanini.css">
+  <link rel="stylesheet" href="/montanini-visor.css">
+  <link rel="stylesheet" href="/tarjetas/estadio.css">
+  <script defer src="/stadium-catalog.js"></script>
+  <script defer src="/tarjetas/estadio.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Ir al contenido</a>
+<header class="cabecera"><a class="marca" href="/">Colombia Barrista</a><a href="/#auth-section">Crear cuenta o ingresar</a></header>
+<main id="contenido" class="editorial">
+  <div class="portada">
+    <p class="serie">Estadios de Colombia</p>
+    <h1 id="venue-title">Tarjeta de estadio</h1>
+    <p id="venue-summary" role="status">Tarjeta no disponible. Puedes regresar a Colombia Barrista.</p>
+    <a id="venue-legacy" hidden>Ver la tarjeta del Montanini</a>
+  </div>
+  <section id="venue-view" class="mont" aria-label="Modelo del estadio" hidden>
+    <p>Maqueta de desarrollo. No representa una medida exacta ni una partida del juego.</p>
+    <figure class="mont-figure">
+      <div class="mont-stage" id="venue-stage"><img id="venue-image" alt="" loading="lazy" decoding="async"><canvas id="venue-canvas" role="img" aria-label="Modelo tridimensional del estadio" hidden></canvas></div>
+    </figure>
+    <div class="mont-actions"><button type="button" id="venue-start" class="mont-primary">Abrir vista 3D</button></div>
+    <div class="mont-tools" id="venue-tools" role="group" aria-label="Controles de la maqueta 3D" hidden>
+      <button type="button" data-action="left">Girar izquierda</button>
+      <button type="button" data-action="right">Girar derecha</button>
+      <button type="button" data-action="in">Acercar</button>
+      <button type="button" data-action="out">Alejar</button>
+      <button type="button" data-action="reset">Restaurar vista</button>
+    </div>
+    <p id="venue-load-status" class="mont-status" role="status"></p>
+    <div class="ra" id="venue-ar" hidden>
+      <h2>Realidad aumentada</h2>
+      <p>En un teléfono compatible, solicita el modo RA para colocar la maqueta. Si no se abre, usa el visor 3D.</p>
+      <a id="venue-android" class="ra-link" hidden>Abrir RA en Android compatible</a>
+      <a id="venue-ios" class="ra-quicklook" rel="ar" hidden><img id="venue-ios-image" alt="Abrir la maqueta en Quick Look" loading="lazy"></a>
+    </div>
+  </section>
+</main>
+<footer><a href="/">Volver a Colombia Barrista</a></footer>
+</body>
+</html>
