@@ -9,6 +9,21 @@
   const canReadStation=()=>canPlay()||document.getElementById('cabina-dj')?.hidden===false;
   let wantsAudio=false, pending=false, countPending=false;
   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
+  const titleOf=track=>safeText(track?.title,safeText(track?.text));
+  function renderTrack(track,fallback='Colombia Barrista Radio'){
+    title.textContent=titleOf(track)||fallback;
+    artist.textContent=safeText(track?.artist);
+    artist.hidden=!artist.textContent;
+  }
+  function freshTrack(playing,now){
+    const start=playing?.played_at, duration=playing?.duration;
+    if(!Number.isFinite(start)||start<=0||!Number.isFinite(now))return null;
+    const age=now-start;
+    // Metadata is advisory: be conservative for missing duration or skewed clocks.
+    const windowSeconds=Number.isFinite(duration)&&duration>0?Math.min(duration,86400)+90:300;
+    if(age < -60||age>windowSeconds||!titleOf(playing.song))return null;
+    return playing.song;
+  }
   const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
   const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;if(accountButton)accountButton.textContent=label;};
   function stop(message){
@@ -58,15 +73,14 @@
       window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:data.is_online?(data.live?.is_live===true?'live':'auto'):'off'}));
       mode.dataset.live=String(data.is_online);
       mode.textContent=data.is_online?(data.live?.is_live===true?'DJ en directo':'Al aire · AutoDJ'):'Fuera del aire';
-      const track=data.is_online?data.now_playing?.song:null;
-      title.textContent=safeText(track?.title,safeText(track?.text,'Colombia Barrista Radio'));
-      artist.textContent=safeText(track?.artist);
-      artist.hidden=!artist.textContent;
+      const track=data.is_online?freshTrack(data.now_playing,Date.now()/1000):null;
+      renderTrack(track,data.is_online?'Tema sin confirmar':'Colombia Barrista Radio');
     }catch{
       if(!canReadStation())return;
       window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:'unknown'}));
       mode.dataset.live='false';
       mode.textContent='Estado sin confirmar';
+      renderTrack(null,'Tema sin confirmar');
     }finally{clearTimeout(timer);pending=false;}
   }
   refresh();

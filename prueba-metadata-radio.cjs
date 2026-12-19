@@ -1,0 +1,28 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const make=()=>({hidden:false,textContent:'',dataset:{},events:{},addEventListener(k,v){this.events[k]=v}});
+const ids=Object.create(null);const id=s=>ids[s]??=make();const audio=id('trib-audio');
+let attempts=0;audio.play=async()=>{attempts++};audio.pause=()=>{};audio.load=()=>{};
+audio.removeAttribute=()=>{delete audio.src};const win=make();let mode;
+Object.assign(win,{RADIO_CONFIG:{liveUrl:'https://example.test/stream.mp3',statusUrl:'https://example.test/status'},dispatchEvent(e){mode=e.detail;}});
+const now=1797696000;const track={title:'Tema de prueba',artist:'Artista de prueba'};
+const station=(start,duration=200)=>({is_online:true,live:{is_live:false},now_playing:{played_at:start,duration,song:track}});
+let response=station(now-30);
+vm.runInNewContext(fs.readFileSync('tribuna.js','utf8'),{document:Object.assign(make(),{getElementById:id}),window:win,AbortController,Date:{now:()=>now*1000},setInterval(){},setTimeout,clearTimeout,CustomEvent:function(k,v){Object.assign(this,v);},fetch:async()=>{if(response===null)throw Error('CORS/network');return {ok:true,json:async()=>response};}});
+const refresh=()=>win.events['cb-radio-refresh']();
+const aria=()=>[id('trib-track').textContent,id('trib-artist').textContent,id('trib-artist').hidden];
+const generic=['Tema sin confirmar','',true];
+(async()=>{
+ await new Promise(setImmediate);
+ assert.deepEqual(aria(),['Tema de prueba','Artista de prueba',false]);
+ assert.equal(attempts,0);
+ response=station(1796744666);await refresh();assert.deepEqual(aria(),generic);assert.equal(mode,'auto');
+ await id('trib-play').events.click({isTrusted:true});assert.equal(attempts,1);assert(audio.src);
+ response=station(now-30);await refresh();assert.equal(aria()[0],track.title);
+ response=null;await refresh();assert.deepEqual(aria(),generic);assert.equal(mode,'unknown');assert(audio.src);
+ response=station(now+180);await refresh();assert.deepEqual(aria(),generic);
+ response=station(now-20,null);await refresh();assert.equal(aria()[0],track.title);
+ response=station(now-301,null);await refresh();assert.deepEqual(aria(),generic);
+ response=station(now-60);response.is_online=false;await refresh();assert.equal(aria()[0],'Colombia Barrista Radio');assert.equal(mode,'off');assert(audio.src);
+ win.events['cb-radio-stop']();assert(!audio.src);
+ console.log('PASS fresco/caducado/error/futuro/duración ausente/offline; audio independiente, no autoplay y stop de sesión');
+})().catch(e=>{console.error(e);process.exitCode=1;});
