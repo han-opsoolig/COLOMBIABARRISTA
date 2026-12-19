@@ -63,6 +63,7 @@
         #member-team-note{margin:.44rem 0 0;color:#39574d;font-size:.84rem}
         @media(max-width:34rem){#member-team-identity[data-crest-ready]{grid-template-columns:minmax(0,1fr)}#member-team-figure{width:min(44vw,9rem);justify-self:center}}
     </style>
+    <link rel="stylesheet" href="./cards-profile.css">
 </head>
 <body class="club club--light">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -276,6 +277,41 @@
   </div>
 </details>
 
+                    <details id="cards-profile" class="cb-card-share" hidden>
+                        <summary>Tarjetas de estadio</summary>
+                        <div class="cb-card-share__body">
+                            <p>Elige una tarjeta y compártela. El enlace abre la ficha del estadio y, en dispositivos compatibles, su vista en realidad aumentada.</p>
+                            <label for="cards-team">Equipo y estadio</label>
+                            <select id="cards-team">
+                                <option value="montanini">Atlético Bucaramanga · Américo Montanini</option>
+                            </select>
+                            <article class="cb-card-share__preview" aria-label="Vista previa de la tarjeta">
+                                <img id="cards-stadium-image" alt="Vista previa del modelo 3D del estadio Américo Montanini" width="560" height="357" decoding="async" hidden>
+                                <strong id="cards-stadium-name">Américo Montanini</strong>
+                                <span id="cards-stadium-city">Bucaramanga, Santander</span>
+                                <a id="cards-preview" href="/tarjetas/montanini" target="_blank" rel="noopener noreferrer">Abrir tarjeta como invitado (nueva pestaña)</a>
+                            </article>
+                            <fieldset>
+                                <legend>Motivo de la invitación</legend>
+                                <label><input type="radio" name="cards-purpose" value="viaje" checked> Para organizar un viaje</label>
+                                <label><input type="radio" name="cards-purpose" value="pagina"> Para conocer la página</label>
+                            </fieldset>
+                            <label for="cards-phone">WhatsApp de la persona</label>
+                            <input id="cards-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="28"
+                                placeholder="+57 300 123 4567" aria-describedby="cards-phone-help cards-feedback">
+                            <p id="cards-phone-help">En Colombia puedes escribir los 10 dígitos del número. Para otros países, escribe + y el código del país.</p>
+                            <div class="cb-card-share__actions">
+                                <button type="button" id="cards-whatsapp">Abrir WhatsApp</button>
+                                <button type="button" id="cards-copy">Copiar enlace</button>
+                            </div>
+                            <p>Revisa el mensaje y pulsa <strong>Enviar</strong> en WhatsApp. Colombia Barrista no guarda el número ni envía el mensaje por ti.</p>
+                            <p id="cards-feedback" role="status" aria-atomic="true"></p>
+                            <div id="cards-copy-fallback" hidden>
+                                <label for="cards-copy-url">Enlace para copiar manualmente</label>
+                                <input id="cards-copy-url" type="url" readonly>
+                            </div>
+                        </div>
+                    </details>
                 </section>
                 <nav class="cb-role-links" aria-label="Accesos de tu cuenta">
                     <a class="cb-action" id="account-tribuna-link" href="#member-tribuna" hidden>Radio</a>
@@ -777,6 +813,7 @@
     <script src="./weekly-away-admin.js"></script>
     <script src="./cb-count.js"></script>
     <script src="./cb-club-crests.js"></script>
+    <script src="./cards-profile.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>
