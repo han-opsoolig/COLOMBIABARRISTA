@@ -1,0 +1,9 @@
+.venue-textured {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: #152a24;
+}
+.venue-textured--loading { opacity: 0; pointer-events: none; }

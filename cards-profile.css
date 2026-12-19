@@ -53,3 +53,4 @@
 .cb-card-share__actions button:last-child { background: white; color: #1c4628; }
 .cb-card-share :focus-visible, .cb-card-share summary:focus-visible { outline: 3px solid #a43c04; outline-offset: 2px; }
 .cb-card-share__preview img { display: block; inline-size: min(100%, 22rem); block-size: auto; border-radius: .5rem; }
+.cb-card-share__controls { display: grid; gap: .55rem; }

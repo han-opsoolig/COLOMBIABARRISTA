@@ -17,7 +17,7 @@ void main() {
 const stamp = new URL('./montanini-r01.glb', import.meta.url);
 const maxBytes = 700000;
 
-function modelBytes(buffer) {
+function modelBytes(buffer, generic=false) {
   const view = new DataView(buffer);
   const uint = index => view.getUint32(index, true);
   if (buffer.byteLength < 28 || buffer.byteLength > maxBytes || uint(0) !== 0x46546c67 ||
@@ -27,7 +27,9 @@ function modelBytes(buffer) {
       jsonEnd + 8 + uint(jsonEnd) !== buffer.byteLength) throw Error('Datos');
   const manifest = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, jsonEnd - 20)));
   if (manifest.buffers?.length !== 1 || manifest.buffers[0].uri || manifest.images?.length ||
-      manifest.extensionsUsed?.length || manifest.nodes?.length !== 10 || manifest.meshes?.length !== 10) throw Error('Alcance');
+      manifest.extensionsUsed?.length || (generic
+        ? ![manifest.nodes,manifest.meshes].every(a=>Array.isArray(a)&&a.length>=1&&a.length<=64)
+        : manifest.nodes?.length !== 10 || manifest.meshes?.length !== 10)) throw Error('Alcance');
   const binary = jsonEnd + 8;
   const accessor = (index, float) => {
     const entry = manifest.accessors[index];
@@ -43,7 +45,7 @@ function modelBytes(buffer) {
     return new Type(buffer, binary + viewStart + offset, count);
   };
   const ids = manifest.scenes[manifest.scene].nodes;
-  if (ids.length !== 10 || new Set(ids).size !== 10) throw Error('Escena');
+  if ((!generic&&ids.length!==10)||ids.length<1||ids.length>64||new Set(ids).size!==ids.length) throw Error('Escena');
   const parts = ids.flatMap(i => {
     const node = manifest.nodes[i];
     if (node.matrix || node.translation || node.rotation || node.scale || node.children) throw Error('Transformación');
@@ -60,7 +62,7 @@ function modelBytes(buffer) {
       return { color, position, normal, index };
     });
   });
-  if (parts.length !== 30) throw Error('Superficies');
+  if ((!generic&&parts.length!==30)||parts.length<1||parts.length>128) throw Error('Superficies');
   return parts;
 }
 const vector = (a,b) => a.map((v,i) => v-b[i]);
@@ -146,16 +148,35 @@ function softwareRenderer(context, parts) {
   };
 }
 
-export async function mount(canvas, onLost) {
+async function readBounded(response) {
+  const reader=response.body?.getReader();
+  if(!reader)throw Error('Transmisión del modelo no disponible');
+  const bytes=new Uint8Array(maxBytes);
+  let size=0;
+  try{
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      if(size+value.byteLength>maxBytes){await reader.cancel();throw Error('Modelo demasiado grande');}
+      bytes.set(value,size);size+=value.byteLength;
+    }
+  }finally{reader.releaseLock();}
+  return bytes.buffer.slice(0,size);
+}
+
+export async function mount(canvas, onLost, modelPath) {
+  const generic=modelPath!==undefined;
+  if(generic&&(typeof modelPath!=='string'||!/^\/estadios-media\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9][a-z0-9_-]*\.glb$/.test(modelPath)))throw Error('Ruta');
+
   const gl = canvas.getContext('webgl', { antialias:true, alpha:false, depth:true });
   const ctx = gl ? null : canvas.getContext('2d', {alpha:false});
   if (!gl && !ctx) throw Error('Renderizado no disponible');
   const cleanup=[];
   const release=()=>{ for(const callback of cleanup.splice(0).reverse()) callback(); };
   try {
-    const response = await fetch(stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
+    const response = await fetch(generic?modelPath:stamp, { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
     if (!response.ok || Number(response.headers.get('content-length')) > maxBytes) throw Error('Modelo');
-    const parts = modelBytes(await response.arrayBuffer());
+    const parts = modelBytes(await (generic?readBounded(response):response.arrayBuffer()),generic);
     let render;
     if (gl) {
       const shader=(kind, source)=>{
