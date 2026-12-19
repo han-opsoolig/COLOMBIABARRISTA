@@ -1,3 +1,5 @@
+import {stadiumFullscreen} from '/stadium-fullscreen.js';
+
 /* Entrada de invitado; solo fichas con estado editorial publicado y medios locales verificados. */
 (() => {
   'use strict';
@@ -20,33 +22,43 @@
   image.alt='Vista previa del modelo de '+card.name;
   image.src=imageURL;
   byId('venue-view').hidden=false;
-  let scene, busy=false;
+  let scene, request, busy=false, revision=0;
   function reset(message){
+    revision++;request?.abort();request=undefined;busy=false;start.removeAttribute('aria-disabled');
     scene?.dispose();scene=null;
     canvas.hidden=true;tools.hidden=true;image.hidden=false;
+    fullscreen.close();
     start.textContent='Abrir vista 3D';
     status.textContent=message;
   }
+  const stage=byId('venue-stage');
+  const fullscreen=stadiumFullscreen({stage,tools,status,trigger:start,close:()=>reset('Vista previa disponible.')});
   start.addEventListener('click',async()=>{
     if(busy)return;
     if(scene){reset('Vista previa disponible.');return;}
     busy=true;
+    const actual=++revision, pending=new AbortController(), mobile=fullscreen.open();
+    request=pending;
     start.setAttribute('aria-disabled','true');
     status.textContent='Cargando el modelo…';
     try{
+      let loaded;
       if(card.viewer==='textured-v1'){
         const {mountTextured}=await import('./textured-visor.js');
-        scene=await mountTextured(byId('venue-stage'),glb,'Modelo texturizado de '+card.name);
+        if(actual!==revision)return;
+        loaded=await mountTextured(stage,glb,'Modelo texturizado de '+card.name,pending.signal);
       }else{
         const {mount}=await import('/montanini-webgl.js');
-        scene=await mount(canvas,()=>reset('Se interrumpió el visor. Puedes conservar la imagen o volver a intentarlo.'),glb);
-        canvas.hidden=false;
+        if(actual!==revision)return;
+        loaded=await mount(canvas,()=>{if(actual===revision)reset('Se interrumpió el visor. Puedes conservar la imagen o volver a intentarlo.');},glb,pending.signal);
       }
+      if(actual!==revision){loaded.dispose();return;}
+      scene=loaded;canvas.hidden=card.viewer==='textured-v1';
       tools.hidden=false;image.hidden=true;
       start.textContent='Volver a la imagen';scene.draw();
-      status.textContent='Modelo listo. Arrastra para girar o usa los controles.';
-    }catch{reset('No se pudo abrir el modelo 3D. La imagen sigue disponible.');}
-    finally{busy=false;start.removeAttribute('aria-disabled');}
+      status.textContent=mobile?'Modelo listo. Arrastra para girar y usa dos dedos para acercar o alejar.':'Modelo listo. Arrastra para girar o usa los controles.';
+    }catch{if(actual===revision)reset('No se pudo abrir el modelo 3D. La imagen sigue disponible.');}
+    finally{if(actual===revision){request=undefined;busy=false;start.removeAttribute('aria-disabled');}}
   });
   tools.addEventListener('click',event=>{
     const action=event.target.closest('button[data-action]')?.dataset.action;

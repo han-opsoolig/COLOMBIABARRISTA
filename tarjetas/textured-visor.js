@@ -1,7 +1,10 @@
 import {loadTexturedGLB} from './textured-glb.mjs';
 
-export async function mountTextured(stage,path,label){
+export async function mountTextured(stage,path,label,signal){
   const controller=new AbortController();
+  const abort=()=>controller.abort();
+  if(signal?.aborted)abort();
+  else signal?.addEventListener('abort',abort,{once:true});
   const timeout=setTimeout(()=>controller.abort(),20000);
   let viewer, src;
   const dispose=()=>{
@@ -19,7 +22,7 @@ export async function mountTextured(stage,path,label){
     model.className='venue-textured venue-textured--loading';
     model.setAttribute('alt',label);
     model.setAttribute('camera-controls','');
-    model.setAttribute('touch-action','pan-y');
+    model.setAttribute('touch-action',stage.closest('.cb-stadium-dialog[open]')?'none':'pan-y');
     model.setAttribute('environment-image','neutral');
     model.setAttribute('interaction-prompt','none');
     model.setAttribute('loading','eager');
@@ -50,5 +53,5 @@ export async function mountTextured(stage,path,label){
     };
     return {draw(){model.classList.remove('venue-textured--loading');},adjust,dispose};
   }catch(error){dispose();throw error;}
-  finally{clearTimeout(timeout);}
+  finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
 }
