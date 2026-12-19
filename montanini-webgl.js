@@ -241,7 +241,7 @@ export async function mount(canvas, onLost, modelPath, signal) {
         if(!height) return;
         if(canvas.width!==width) canvas.width=width;
         if(canvas.height!==height) canvas.height=height;
-        render(width,height,projection(width/height,orbit,elevation,distance,!!canvas.closest('.coleccion-visor .cb-stadium-dialog[open]')));
+        render(width,height,projection(width/height,orbit,elevation,distance,!!canvas.closest?.('.coleccion-visor .cb-stadium-dialog[open]')));
       });
     };
     const adjust=action=>{
@@ -252,7 +252,7 @@ export async function mount(canvas, onLost, modelPath, signal) {
       if(action==='reset') [orbit,elevation,distance]=defaults;
       draw();
     };
-    const fullscreen=()=>!!canvas.closest('.cb-stadium-dialog[open]');
+    const fullscreen=()=>!!canvas.closest?.('.cb-stadium-dialog[open]');
     capture(canvas,'pointerdown',event=>{
       if(pointers.size>=(fullscreen()?2:1)||(event.pointerType==='mouse'&&event.button!==0))return;
       pointers.set(event.pointerId,[event.clientX,event.clientY]);
