@@ -61,39 +61,97 @@
   }
   const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
   const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;if(accountButton)accountButton.textContent=label;};
+  const retryDelays=[1000,3000,7000], waitLimit=15000, stableDelay=30000;
+  let attempt=0, retries=0, watchdog=null, retryTimer=null, stableTimer=null;
+  const failed='No se pudo mantener la señal. Pulsa Escuchar en vivo para volver a intentar.';
+  const unauthenticated='La sesión de la tribuna se cerró.';
+  function clearConnectionTimers(){
+    clearTimeout(watchdog);clearTimeout(retryTimer);clearTimeout(stableTimer);
+    watchdog=retryTimer=stableTimer=null;
+  }
   function stop(message){
     wantsAudio=false;
     countPending=false;
+    attempt++;
+    clearConnectionTimers();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
     setButton('Escuchar en vivo','▶');
     say(message);
   }
+  function reconnect(){
+    if(!wantsAudio||retryTimer!==null)return;
+    if(!canPlay()){stop(unauthenticated);return;}
+    clearConnectionTimers();
+    if(retries>=retryDelays.length){stop(failed);return;}
+    attempt++;
+    const wait=retryDelays[retries++];
+    say('Se interrumpió la señal. Reconectando ('+retries+' de '+retryDelays.length+')…');
+    retryTimer=setTimeout(()=>{
+      retryTimer=null;
+      if(wantsAudio&&canPlay())connect(true);
+      else if(wantsAudio)stop(unauthenticated);
+    },wait);
+  }
+  function watch(){
+    if(watchdog===null)watchdog=setTimeout(()=>{
+      watchdog=null;
+      reconnect();
+    },waitLimit);
+  }
+  async function connect(retrying){
+    const current=++attempt;
+    if(!retrying)say('Conectando con la emisora…');
+    if(retrying){
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    watch();
+    audio.src=cfg.liveUrl;
+    try{await audio.play();}catch(error){
+      if(!wantsAudio||current!==attempt||retryTimer!==null)return;
+      if(error?.name==='NotAllowedError')stop('El navegador bloqueó el audio. Pulsa Escuchar en vivo para volver a intentar.');
+      else if(error?.name==='NotSupportedError')stop(failed);
+      else reconnect();
+    }
+  }
   button.hidden=false;
-  const toggle=async event=>{
+  const toggle=event=>{
     if(!canPlay())return;
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
+    retries=0;
     countPending=event?.isTrusted===true;
     setButton('Pausar radio','Ⅱ');
-    say('Conectando con la emisora…');
-    audio.src=cfg.liveUrl;
-    try{await audio.play();}catch(error){
-      if(wantsAudio && error?.name!=='AbortError') stop('No se pudo abrir la señal. Intenta de nuevo desde tu tribuna.');
-    }
+    return connect(false);
   };
   button.addEventListener('click',toggle);
   if(accountButton){accountButton.hidden=false;accountButton.addEventListener('click',toggle);}
   window.addEventListener('cb-radio-stop',()=>{if(wantsAudio)stop('Reproducción detenida.');});
   audio.addEventListener('playing',event=>{
-    if(wantsAudio)say('Reproduciendo en vivo.');
-    if(event.isTrusted===true&&wantsAudio&&countPending&&canPlay()){
+    if(!wantsAudio||!canPlay()||retryTimer!==null)return;
+    clearTimeout(watchdog);watchdog=null;
+    if(stableTimer===null)stableTimer=setTimeout(()=>{
+      retries=0;stableTimer=null;
+    },stableDelay);
+    say('Reproduciendo en vivo.');
+    if(event.isTrusted===true&&countPending){
       countPending=false;window.CBCounts?.radioStart();
     }
   });
-  audio.addEventListener('waiting',()=>{if(wantsAudio)say('Cargando la señal…');});
-  audio.addEventListener('error',()=>{if(wantsAudio)stop('No se pudo abrir la señal. Intenta de nuevo desde tu tribuna.');});
+  audio.addEventListener('waiting',()=>{
+    if(!wantsAudio||retryTimer!==null)return;
+    clearTimeout(stableTimer);stableTimer=null;
+    say('Cargando la señal…');
+    watch();
+  });
+  audio.addEventListener('error',()=>{
+    if(audio.getAttribute?.('src')===null)return;
+    reconnect();
+  });
+  audio.addEventListener('ended',reconnect);
   async function refresh(){
     if (!canReadStation() || pending || document.hidden) return;
     pending=true;
