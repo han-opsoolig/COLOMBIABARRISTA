@@ -1,3 +1,4 @@
+import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
 
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
@@ -138,6 +139,8 @@ export class ColombiaBarristaHourlyCounter{
   }
 }
 export default {async fetch(request,env) {
+  const stadium=await handleStadiumMedia(request,env.CB_STADIUM_MEDIA);
+  if(stadium)return stadium;
   const response=await collector(request,env);
   if(response)return response;
   const library=await handleDjCloud(request,env);

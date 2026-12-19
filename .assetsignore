@@ -20,3 +20,10 @@ dj-cloud-worker.test.mjs
 dj-cloud-panel.test.cjs
 test-dj-roles.cjs
 DJ-CLOUD.md
+
+stadium-media-worker.mjs
+stadium-media-worker.test.mjs
+test-cards-profile.cjs
+test-stadium-catalog.cjs
+tarjetas/README.md
+docs/estadios-3d.md
