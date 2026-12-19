@@ -1,0 +1,14 @@
+.tarjeta-header .tarjeta-flip{font:inherit;font-weight:800;cursor:pointer;margin-right:1rem}
+.tarjeta-header .tarjeta-flip[hidden],.tarjeta-cara[hidden]{display:none!important}
+.tarjeta-header>a{display:inline-block;padding:.55rem 0}
+.tarjeta-estado{font-size:.9rem;color:#fbdf66;margin:.65rem 0 0;font-weight:740}
+.tarjeta-cara{margin-block:1rem}
+.tarjeta-dron{overflow:hidden;border-radius:1rem;background:#062f28;box-shadow:0 .35rem 1rem #102d2425}
+.tarjeta-dron img{display:block;width:100%;height:auto}
+.tarjeta-rutas{display:flex;gap:.6rem 1rem;flex-wrap:wrap}
+.tarjeta-rutas a{background:#fff9e5;border:1px solid #c7c8ab;border-radius:.5rem;padding:.5rem;display:grid;justify-items:center;text-align:center;font-weight:800;min-width:120px}
+.tarjeta-rutas img{width:104px;height:104px;image-rendering:pixelated}
+.tarjeta-lector{padding-block:.55rem}
+.tarjeta-lector summary{line-height:1.4!important;padding:.6rem 0}
+.tarjeta-lector[open]{padding-bottom:1rem}
+@media (max-width:390px){.tarjeta-header>a{display:block}.tarjeta-rutas a{min-width:112px}}
