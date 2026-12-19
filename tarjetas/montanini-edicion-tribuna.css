@@ -1,0 +1,58 @@
+/* Solo la piel de la invitación; no modifica el lector QR ni el visor. */
+body.coleccion{background:radial-gradient(ellipse at 50% 9%,#21385e,#0a1427 47%,#040812 92%);}
+.coleccion-main{padding-top:clamp(.52rem,2.5vw,1.3rem)}
+.coleccion-marca{margin:0 0 .44rem;color:#ffde87}
+.coleccion-marca span,.coleccion-guia,.coleccion-estado{color:#dde5fb}
+.coleccion-guia{margin:0 0 .45rem;font-size:.83rem}
+.coleccion-perspectiva{container-type:inline-size}
+.coleccion-cara{position:relative;aspect-ratio:83/108;overflow:hidden;background:#0a1328;color:#141c30}
+.coleccion-cara [class^=edicion-]{box-sizing:border-box}
+.edicion-arte{position:absolute;inset:0;width:100%;height:100%;display:block}
+.edicion-ficha,.edicion-rutas,.edicion-visor,.edicion-escudo,.edicion-dron-titulo,.edicion-estadio,.edicion-ra-texto{position:absolute;margin:0}
+.edicion-ficha{inset:29.3% 12% auto;line-height:1.1;text-wrap:balance;text-shadow:0 1px #fff7;}
+.edicion-serie,.edicion-ciudad,.edicion-club,.edicion-ubicacion{margin:0}
+.edicion-serie,.edicion-ciudad{font-size:2.7cqi;text-transform:uppercase;letter-spacing:.07em;font-weight:850}
+.edicion-ficha h2{font-family:Georgia,serif;text-transform:uppercase;font-weight:900;font-size:5.4cqi;line-height:1.06;margin:.55cqi 0 .7cqi}
+.edicion-club{font-size:2.7cqi;font-weight:720;margin-top:1.5cqi}
+.edicion-metricas{display:grid;grid-template-columns:repeat(3,1fr);margin:1.7cqi 0 1.45cqi;border-block:1px solid #725626;color:#111c31;background:#fffbecb8;padding:1.05cqi 0;}
+.edicion-metricas>div{display:flex;flex-direction:column-reverse;gap:.55cqi}
+.edicion-metricas>div+div{border-inline-start:1px solid #81632b80}
+.edicion-metricas dt{font-size:2.36cqi;font-weight:750}
+.edicion-metricas dd{margin:0;font-size:3.65cqi;font-weight:900}
+.edicion-ubicacion{font-size:2.72cqi;line-height:1.25}
+.edicion-ubicacion strong{font-size:3.04cqi}
+.edicion-rutas{inset:62.7% 20% auto;display:grid;grid-template-columns:repeat(2,1fr);gap:9%;line-height:1.12;}
+.edicion-rutas>div{min-width:0;display:grid;justify-items:center;gap:.6cqi}
+.coleccion-cara .edicion-rutas img{width:18.7cqi;height:18.7cqi;border-radius:0;object-fit:contain;box-shadow:0 0 0 1px #78541b}
+.edicion-rutas b{display:block;color:#fff7db;background:#071226;border:1px solid #c49243;padding:.35cqi 1.8cqi;border-radius:10em;font-size:2.6cqi}
+.edicion-visor{inset:82.3% 19% auto;min-height:7%;display:grid;place-items:center;font-size:3.27cqi;font-weight:850;letter-spacing:.025em;text-transform:uppercase;border-radius:.35rem;border:1px solid #fff0a1;color:#16101b;background:linear-gradient(#fff0b2,#eca53c);box-shadow:0 2px #783714,0 2px 14px #e6a13980;text-shadow:0 1px #fff8;}
+.coleccion-perspectiva .zona-waze,.coleccion-perspectiva .zona-mapas{top:62.25%;width:25%;height:18.2%;min-height:44px}
+.coleccion-perspectiva .zona-waze{left:20%}
+.coleccion-perspectiva .zona-mapas{left:55%}
+.coleccion-perspectiva .zona-visor{left:19%;width:62%;top:82.3%;height:7%;min-height:32px}
+.coleccion-dron .edicion-escudo{display:block;inset:4.3% 28% auto;width:44%;height:35%;filter:drop-shadow(0 .25rem .4rem #000c)}
+.edicion-dron-titulo{inset:42% 13% auto;color:#fff3cc;text-shadow:0 2px 3px #000;background:#061025db;border-block:1px solid #cd943e;line-height:1.1;padding:.7cqi 0}
+.edicion-dron-titulo strong,.edicion-dron-titulo span{display:block}
+.edicion-dron-titulo strong{font-size:4.1cqi;font-family:Georgia,serif;text-transform:uppercase}
+.edicion-dron-titulo span{font-size:2.55cqi;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+.edicion-estadio{inset:50.7% 13% auto;height:29.45%;border:1px solid #ffe391;border-radius:.33rem;overflow:hidden;background:#18351d;box-shadow:0 4px 14px #0009}
+.edicion-estadio svg{width:100%;height:100%;display:block}
+.edicion-ra-texto{inset:81% 9% auto;color:#fff5e2;font-size:2.43cqi;font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000;letter-spacing:.01em}
+.edicion-ra-texto span{color:#ffcf64}
+.coleccion-perspectiva .qr-portal{left:13%;right:13%;top:85%;height:8.75%;background:linear-gradient(115deg,#101e37,#2a4168 52%,#0b172a);box-shadow:inset 0 1px #ffeeb64d,0 0 0 2px #13213e,0 0 18px #edb54764}
+.coleccion-perspectiva .qr-portal:active{background:#324a70}
+.coleccion .coleccion-pie a:not(.primario){color:#ffdf94}
+/* Reservar el centro del reverso a la ficha, sin duplicar el escudo del arte. */
+.coleccion-dron::before{
+  content:"";position:absolute;inset:12% 9% 9%;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0 20%,#0c1a31 37% 56%,transparent 96%);
+  border-radius:19% 18% 15% 14%;z-index:1;
+}
+.coleccion-dron .edicion-escudo,.edicion-dron-titulo,.edicion-estadio,.edicion-ra-texto{z-index:2}
+.edicion-dron-titulo{background:#0b172a}
+.edicion-ficha{top:30.1%}
+.edicion-rutas{inset:61.7% 18% auto;gap:7%}
+.coleccion-cara .edicion-rutas img{width:24.2cqi;height:24.2cqi}
+.coleccion-perspectiva .zona-waze,.coleccion-perspectiva .zona-mapas{top:61.25%;width:30%;height:20.5%}
+.coleccion-perspectiva .zona-waze{left:18%}
+.coleccion-perspectiva .zona-mapas{left:52%}
