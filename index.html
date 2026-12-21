@@ -64,6 +64,14 @@
         @media(max-width:34rem){#member-team-identity[data-crest-ready]{grid-template-columns:minmax(0,1fr)}#member-team-figure{width:min(44vw,9rem);justify-self:center}}
     </style>
     <link rel="stylesheet" href="./cards-profile.css">
+<style>
+        .cb-guia-portada{display:block;width:min(100%,27rem);margin-top:1.05rem;padding:.4rem .5rem;border:1px solid #d4ad3a;border-radius:1rem;background:#101827;color:#fff6cf!important;text-decoration:none!important;text-align:center;box-shadow:0 0 12px #f6c73555,0 0 18px #155eff33}
+        .cb-guia-portada img{display:block;width:100%;height:auto}
+        .cb-guia-portada span{display:block;font:700 .92rem/1.35 system-ui,sans-serif;padding:.1rem .25rem .28rem}
+        .cb-guia-portada:hover,.cb-guia-portada:focus-visible{box-shadow:-7px 0 21px #155eff70,7px 0 21px #e223465d,0 0 11px #f6c735}
+        .cb-guia-portada:focus-visible{outline:3px solid #10305b;outline-offset:4px}
+        @media(prefers-reduced-motion:no-preference){.cb-guia-portada{transition:box-shadow .24s ease}}
+    </style>
 </head>
 <body class="club club--light">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -96,6 +104,10 @@
                     <a class="club-btn club-btn--primary" href="#auth-section" data-auth-mode="register">Crear mi cuenta <span aria-hidden="true">↗</span></a>
                     <a class="club-btn club-btn--ghost" href="#tribuna-publica">Conocer la tribuna</a>
                 </div>
+                <a class="cb-guia-portada" href="/violencia-en-el-futbol#libro" aria-label="Guía de violencia en el fútbol: abrir el libro interactivo">
+                    <img src="/letrero-guia-violencia-futbol.png" alt="Guía de violencia en el fútbol" width="1080" height="424" decoding="async">
+                    <span>Abrir el libro interactivo</span>
+                </a>
             </div>
             <div class="club-score">
                 <div class="club-score__top" aria-hidden="true"><span>CB / COLOMBIA</span><span>TRIBUNA 01</span></div>
@@ -819,3 +831,4 @@
     <script src="./script.js"></script>
 </body>
 </html>
+
