@@ -69,3 +69,12 @@ body.coleccion {
 
 .coleccion .ra-r02-view>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:#172b25;}
 .coleccion .ra-r02-view>img[hidden]{display:none!important;}
+
+.coleccion #ra-xr-start{margin-left:.35rem;}
+
+/* Status floats near the top, not underneath mobile two-row orbit controls. */
+.coleccion .coleccion-visor .cb-stadium-dialog .mont-status{
+ inset:max(3.4rem,calc(env(safe-area-inset-top) + 3.4rem)) .8rem auto;
+ z-index:2;max-width:34rem;margin:0 auto;padding:.35rem .6rem;border-radius:.45rem;
+ background:rgba(16,34,26,.86);color:#f8faf2;line-height:1.35;pointer-events:none;
+}

@@ -52,10 +52,11 @@ test('la tarjeta vertical preserva el enlace y el acceso al visor interno',()=>{
 test('same-card R02 WebXR is lazy, gesture-triggered and the original 3D viewer remains',()=>{
  const pilot=fs.readFileSync('tarjetas/montanini-ar.html','utf8');
  const pilotCode=fs.readFileSync('tarjetas/montanini-ar-piloto.js','utf8');
- assert.match(html,/id="ra-r02-start"[^>]+aria-controls="ra-r02-view"/);
+ assert.match(html,/id="ra-r02-start"[^>]+aria-controls="visor"/);
  assert.match(html,/id="ra-r02-view" hidden/);
  assert.match(html,/id="mont-canvas"[^>]+hidden/);
- assert.match(code,/r02Btn\?\.addEventListener\('click',async/);
+ assert.match(code,/r02Btn\?\.addEventListener\('click',\(\)=>/);
+ assert.match(code,/xrBtn\?\.addEventListener\('click',async/);
  assert.match(code,/r02View.src='\/tarjetas\/montanini-ar-r02.glb'/);
  assert.match(code,/'ar-modes':'webxr'/);
  assert.match(code,/ar-status/);
@@ -81,9 +82,26 @@ test('QR landing chooses native camera option, supports embedded fallback, and n
  id=runPilot('Desktop Linux',false);assert(id('android').hidden&&id('apple').hidden&&id('fallback').hidden);
 });
 
-test('no WebGL2 renders the R02 poster and an honest fallback without model import or camera',async()=>{
+test('same R02 on card and QR, optional WebXR only on compatible device',()=>{
  const pilot=fs.readFileSync('tarjetas/montanini-ar-piloto.js','utf8');
- function fakeDOM(){const map=new Map();let tries=0;const get=id=>{if(!map.has(id))map.set(id,{hidden:true,relList:{supports:()=>false},focus(){},scrollIntoView(){},addEventListener(event,fn){this[event]=fn;}});return map.get(id);};const document={getElementById:get,readyState:'complete',addEventListener(){},createElement(tag){assert.equal(tag,'canvas');return{getContext(type){assert.equal(type,'webgl2');tries++;return null;}};}};return{get,document,check:()=>assert.equal(tries,1)};}
- let dom=fakeDOM();vm.runInNewContext(code,{navigator:{userAgent:'Desktop'},location:{search:'',hash:'#ra'},URLSearchParams,requestAnimationFrame:f=>f(),document:dom.document});await dom.get('ra-r02-start').click();assert(!dom.get('ra-r02-view').hidden&&!dom.get('ra-r02-poster').hidden);assert.match(dom.get('ra-r02-status').textContent,/WebGL no está disponible/);dom.check();
- dom=fakeDOM();vm.runInNewContext(pilot,{navigator:{userAgent:'Desktop'},location:{search:''},URLSearchParams,document:dom.document});await dom.get('preview').click();assert(dom.get('viewer').hidden&&!dom.get('cover').hidden);assert.match(dom.get('status').textContent,/WebGL no está disponible/);dom.check();
+ const main=fs.readFileSync('tarjetas/montanini-ar.html','utf8');
+ const visor=fs.readFileSync('montanini-visor.js','utf8');
+ assert.match(html,/id="mont-canvas" data-mont-model="r02"/);
+ assert.match(html,/montanini-ar-r02\.jpg/);
+ assert.match(visor,/useR02\?await import\('\.\/montanini-r02-viewer\.mjs\?v=1'\):await import\('\.\/montanini-webgl\.js/);
+ assert.match(html,/id="ra-xr-start"[^>]+hidden/);
+ assert.match(main,/id="xr-preview"[^>]+hidden/);
+ assert.match(pilot,/mount\(\$\('r02-canvas'\)/);
+ assert.match(code,/isSessionSupported\('immersive-ar'\)/);
+ assert.match(pilot,/isSessionSupported\('immersive-ar'\)/);
+ assert.doesNotMatch(code+pilot,/getUserMedia|requestSession|activateAR\(/);
+ assert.match(pilot,/threeD\.draw\(\)!==true/);
+});
+
+test('full screen status is above orbit controls, visible and avoids duplicate live announcements',()=>{
+ const h=fs.readFileSync('tarjetas/montanini-ar.html','utf8'),s=fs.readFileSync('tarjetas/montanini-ar-piloto.js','utf8'),c=fs.readFileSync('tarjetas/montanini-ar-piloto.css','utf8'),card=fs.readFileSync('tarjetas/montanini-edicion-neon.css','utf8');
+ assert.match(h,/id="viewer-status" aria-hidden="true" hidden/);
+ assert.match(s,/notice\.hidden=\$\('viewer'\)\.hidden\|\|!text/);
+ assert.match(c,/body\.full #viewer-status\{top:/);
+ assert.match(card,/\.coleccion \.coleccion-visor \.cb-stadium-dialog \.mont-status\{\s*inset:max\(3\.4rem/);
 });

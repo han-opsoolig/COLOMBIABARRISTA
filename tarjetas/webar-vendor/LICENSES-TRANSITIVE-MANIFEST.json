@@ -1,0 +1,1424 @@
+{
+  "basis": "https://raw.githubusercontent.com/hiukim/mind-ar-js/v1.2.5/package-lock.json",
+  "basis_sha256": "5bf289c90c7244e693128ca6d876eb8c0e860f7a0094e948026778140abf46f1",
+  "basis_caveat": "Root lockfile metadata 1.2.4 at v1.2.5 tag; runtime released 1.2.5, own source package exactly pinned. Exact bundled TFJS4.16.0 found in dist. Other versions conservative source lock, all potentially bundled dependencies included plus Node-only/types where applicable. No source modules installed/executed during this audit.",
+  "entries": [
+    {
+      "package": "@babel/runtime",
+      "version": "7.21.0",
+      "source": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.21.0.tgz",
+      "integrity": "sha512-xwII0//EObnq89Ji5AKYQaRYiW/nZ3llSv29d49IuxPhKbtJoLP+9QUUZ4nVragQVtaVGeZrpB+ZtG/Pdy/POw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/babel__runtime-7.21.0/LICENSE",
+          "bytes": 1106,
+          "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+        }
+      ],
+      "archive_sha256": "b46f48a5c110096c486504ad6074b9f3cf2c5b31c8760a8b23d2fe16d02951a6",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/babel/babel.git",
+        "directory": "packages/babel-runtime"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "@msgpack/msgpack",
+      "version": "2.8.0",
+      "source": "https://registry.npmjs.org/@msgpack/msgpack/-/msgpack-2.8.0.tgz",
+      "integrity": "sha512-h9u4u/jiIRKbq25PM+zymTyW6bhTzELvOoUd+AvYriWOAKpLGnIamaET3pnHYoI5iYphAHBI4ayx0MehR+VVPQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/msgpack__msgpack-2.8.0/LICENSE",
+          "bytes": 740,
+          "sha256": "d95a411bcdadac85d678a99367ff51719e53539fa5ee9994943cd760c4ae64e4"
+        }
+      ],
+      "archive_sha256": "58502da6fabb0ae780dd5521bf770ee23274ed2ee87d8807f033410bfbf77608",
+      "license": "ISC",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/msgpack/msgpack-javascript.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "@tensorflow/tfjs",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.16.0.tgz",
+      "integrity": "sha512-wBs29w1rsE6XpKdwJ7vrxGJ+nbyU7+51Pgj1ZhLFdv5ZXwF5irHbNX1DegSd/8VbHPEY6mQSPvEuSe1mIhMw5Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "8742518143acb15fe512b3b185369fe685fe5c6c3088c6b0ab2bf538e40b30c5",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@tensorflow/tfjs-backend-cpu",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-backend-cpu/-/tfjs-backend-cpu-4.16.0.tgz",
+      "integrity": "sha512-bQFu7FTUgqgss1AwnqSwQ1f02IPrfLLc2lLn5pyyVrS6Ex7zA6Y4YkfktqoJSRE6LlRZv3vxSriUGE1avRe4qQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "dbeab4c67afbb2ceb62478eefad9b4d3eb848cdb469d7f668116a3fb80f5e3b8",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git",
+        "directory": "tfjs-backend-cpu"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@tensorflow/tfjs-backend-webgl",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-backend-webgl/-/tfjs-backend-webgl-4.16.0.tgz",
+      "integrity": "sha512-cIGZWuY892iwTRokbDj3qsLi0AlpQn+U7rzB1mddhHrWr9kBXrrnAvIq0h2aiFzRFNePWUcsbgK+HmYG32kosg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "6b10446f8390b9d54a63f80ffa9d581170be7b22b5e93d9fd768ed4e73ec7136",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@tensorflow/tfjs-converter",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-converter/-/tfjs-converter-4.16.0.tgz",
+      "integrity": "sha512-gd8dHl9tqEPQOHZLAUza713nKr42rpvUXrtm7yUhk10THvJT6TXe9Q2AJKmni8J3vfR+ghsCh77F8D4RbShx1Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "c31738950192c6c80c8c1ca97cb8434ee00efda9e8112327ecad88375fbe8eff",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git",
+        "directory": "tfjs-converter"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@tensorflow/tfjs-core",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-core/-/tfjs-core-4.16.0.tgz",
+      "integrity": "sha512-MarAtO+Up6wA8pI9QDpQOwwJgb/imYMN++tsoaalyOEE9+B5HS4lQldxDJKXO8Frf4DyXf4FItJktEXaiPfRHw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "213aebeef8802c0a22bfa597479a2faf43be5bc38cb456decd6c5256116e20a0",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git",
+        "directory": "tfjs-core"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@types/offscreencanvas",
+      "version": "2019.7.3",
+      "source": "https://registry.npmjs.org/@types/offscreencanvas/-/offscreencanvas-2019.7.3.tgz",
+      "integrity": "sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__offscreencanvas-2019.7.3/LICENSE",
+          "bytes": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "archive_sha256": "dd3209c9a4c3346bd9774768c030bb8c0dcc91b7d70f9d45304b20eac4769ed4",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/offscreencanvas"
+      }
+    },
+    {
+      "package": "@tensorflow/tfjs-data",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-data/-/tfjs-data-4.16.0.tgz",
+      "integrity": "sha512-HAmB4/3mvR1t/fuxu4Vx7hEGb4w8EcJoPNlzRHLr0+cYOApii6HQ/OksCcp7Ll8JoCb/SruVR3En3WSjSUu8YQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "archive_sha256": "ab860b957ae5d287b5396eb024da5ab0aaa2d40f524fbd4249638e3d27fd01b2",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git",
+        "directory": "tfjs-data"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE"
+    },
+    {
+      "package": "@tensorflow/tfjs-layers",
+      "version": "4.16.0",
+      "source": "https://registry.npmjs.org/@tensorflow/tfjs-layers/-/tfjs-layers-4.16.0.tgz",
+      "integrity": "sha512-LNsbIF3SX45gG2FGo/34IPU+ObRCY5Z2znnp8cSqNZ96v52Q3nZ8GbyjYU9xDHv7eREKTSC2Aga2eGZ9Hfsl/g==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "webar-vendor/licenses/tensorflowjs-upstream-4.16.0/LICENSE-layers",
+          "bytes": 13216,
+          "sha256": "a79c269bc0e74de72571cea54c5f92ed74cbc6e8d1250a9fdb40357383d9dc4b"
+        }
+      ],
+      "archive_sha256": "ff63e057c553c61e944a0e50bdf2c697cb1c0027e233beb75cac64487deedc2e",
+      "license": "Apache-2.0 AND MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/tensorflow/tfjs.git",
+        "directory": "tfjs-layers"
+      },
+      "status": "LICENSE_TEXT_UPSTREAM_TAG",
+      "text_source": "https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/LICENSE ; https://raw.githubusercontent.com/tensorflow/tfjs/tfjs-v4.16.0/tfjs-layers/LICENSE"
+    },
+    {
+      "package": "@types/long",
+      "version": "4.0.2",
+      "source": "https://registry.npmjs.org/@types/long/-/long-4.0.2.tgz",
+      "integrity": "sha512-MqTGEo5bj5t157U6fA/BiDynNkn0YknVdh48CMPkTSpFTVmvao5UQmm7uEF6xBEo7qIMAlY/JSleYaE6VOdpaA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__long-4.0.2/LICENSE",
+          "bytes": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "archive_sha256": "f3ba9f3edfc7352a6918d83ff35aa806b46e939c0b456e277feecfcedbad6b98",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/long"
+      }
+    },
+    {
+      "package": "@types/node",
+      "version": "20.11.2",
+      "source": "https://registry.npmjs.org/@types/node/-/node-20.11.2.tgz",
+      "integrity": "sha512-cZShBaVa+UO1LjWWBPmWRR4+/eY/JR/UIEcDlVsw3okjWEu+rB7/mH6X3B/L+qJVHDLjk9QW/y2upp9wp1yDXA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__node-20.11.2/LICENSE",
+          "bytes": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "archive_sha256": "0846bea13971f8b25cd8a06aff6a2f8ddb212464e5b699d299b676bcebfc042f",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/node"
+      }
+    },
+    {
+      "package": "@types/node-fetch",
+      "version": "2.6.10",
+      "source": "https://registry.npmjs.org/@types/node-fetch/-/node-fetch-2.6.10.tgz",
+      "integrity": "sha512-PPpPK6F9ALFTn59Ka3BaL+qGuipRfxNE8qVgkp0bVixeiR2c2/L+IVOiBdu9JhhT22sWnQEp6YyHGI2b2+CMcA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__node-fetch-2.6.10/LICENSE",
+          "bytes": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "archive_sha256": "d5e5cd685245fbbb20310b043cc8b28235022d55bda331cc48dfb1e3e9a12b47",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/node-fetch"
+      }
+    },
+    {
+      "package": "@types/offscreencanvas",
+      "version": "2019.3.0",
+      "source": "https://registry.npmjs.org/@types/offscreencanvas/-/offscreencanvas-2019.3.0.tgz",
+      "integrity": "sha512-esIJx9bQg+QYF0ra8GnvfianIY8qWB0GBx54PK5Eps6m+xTj86KLavHv6qDhzKcu5UUOgNfJ2pWaIIV7TRUd9Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__offscreencanvas-2019.3.0/LICENSE",
+          "bytes": 1183,
+          "sha256": "dea9265341829002e2c23a7372393eb2ed6e26085fb623f38a4ba0af833f30a6"
+        }
+      ],
+      "archive_sha256": "7e1754c9f19801ac9702ef646ed4639607e2ee1110215096fbac6fe79c0394e0",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/offscreencanvas"
+      }
+    },
+    {
+      "package": "@types/seedrandom",
+      "version": "2.4.34",
+      "source": "https://registry.npmjs.org/@types/seedrandom/-/seedrandom-2.4.34.tgz",
+      "integrity": "sha512-ytDiArvrn/3Xk6/vtylys5tlY6eo7Ane0hvcx++TKo6RxQXuVfW0AF/oeWqAj9dN29SyhtawuXstgmPlwNcv/A==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/types__seedrandom-2.4.34/LICENSE",
+          "bytes": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ],
+      "archive_sha256": "5447ec09d21e0894d384f11ccc40dec507d8b9b9dc4cee2e21a63a6779c5e7f3",
+      "status": "LICENSE_TEXT_FOUND",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/seedrandom"
+      }
+    },
+    {
+      "package": "@webgpu/types",
+      "version": "0.1.38",
+      "source": "https://registry.npmjs.org/@webgpu/types/-/types-0.1.38.tgz",
+      "integrity": "sha512-7LrhVKz2PRh+DD7+S+PVaFd5HxaWQvoMqBbsV9fNJO1pjUs1P8bM2vQVNfk+3URTqbuTI7gkXi0rfsN0IadoBA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/webgpu__types-0.1.38/LICENSE",
+          "bytes": 1500,
+          "sha256": "ad88400fc55c2871ba2ed33930dc13001ef01907c2ddcbfa3caa8656e9142f05"
+        }
+      ],
+      "archive_sha256": "009afdb4a62c88a720ebaf816937accfb91cbed3f3599f5b7f78d8f0b40c5236",
+      "license": "BSD-3-Clause",
+      "repo": "gpuweb/types",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ansi-regex",
+      "version": "5.0.1",
+      "source": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz",
+      "integrity": "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ansi-regex-5.0.1/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "0e0eadcdaada805db5d85b53ad5cdca0760b996ee199ec9658e7b34aa6c8e0d9",
+      "license": "MIT",
+      "repo": "chalk/ansi-regex",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ansi-styles",
+      "version": "4.3.0",
+      "source": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz",
+      "integrity": "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ansi-styles-4.3.0/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "2c539a46d85ab6033183997434d2d9a5ca2ceefc12b4db9022f564784cd7987f",
+      "license": "MIT",
+      "repo": "chalk/ansi-styles",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "argparse",
+      "version": "1.0.10",
+      "source": "https://registry.npmjs.org/argparse/-/argparse-1.0.10.tgz",
+      "integrity": "sha512-o5Roy6tNG4SL/FOkCAN6RzjiakZS25RLYFrcMttJqbdd8BWrnA+fGz57iN5Pb06pvBGvl5gQ0B48dJlslXvoTg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/argparse-1.0.10/LICENSE",
+          "bytes": 1079,
+          "sha256": "c8442419dc614089ea022b3da6bfc089b41a58fb7b9030d1e651f2f36189dce2"
+        }
+      ],
+      "archive_sha256": "7faa149cd7811b7e11fc8353dc6e4e9c4de68a02f8221aa8f7dc22108315ac0d",
+      "license": "MIT",
+      "repo": "nodeca/argparse",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "asynckit",
+      "version": "0.4.0",
+      "source": "https://registry.npmjs.org/asynckit/-/asynckit-0.4.0.tgz",
+      "integrity": "sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/asynckit-0.4.0/LICENSE",
+          "bytes": 1078,
+          "sha256": "1953150d5d4b10c7542cee6f6e0c613b2682545233f069d75cfff1936386ce10"
+        }
+      ],
+      "archive_sha256": "8c254f30f70792645042e4d71f590ec49f8e386a475772f7430c73b964b57dcf",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/alexindigo/asynckit.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "chalk",
+      "version": "4.1.2",
+      "source": "https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz",
+      "integrity": "sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/chalk-4.1.2/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "e84c643aa53e87ace6c3d368b3cddda24a2d1434a06b6dfbdb628ad2107df90a",
+      "license": "MIT",
+      "repo": "chalk/chalk",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "cliui",
+      "version": "7.0.4",
+      "source": "https://registry.npmjs.org/cliui/-/cliui-7.0.4.tgz",
+      "integrity": "sha512-OcRE68cOsVMXp1Yvonl/fzkQOyjLSu/8bhPDfQt0e0/Eb283TKP20Fs2MqoPsr9SwA595rRCA+QMzYc9nBP+JQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/cliui-7.0.4/LICENSE.txt",
+          "bytes": 731,
+          "sha256": "2dc0465729366c3a7890dfa9e972a1ba7048a26c02116fb8b419a6a1ac110149"
+        }
+      ],
+      "archive_sha256": "a7f4835b8683e8826a4313c1022ee78f1fd94f77806995be5e5e6daaca5403bb",
+      "license": "ISC",
+      "repo": "yargs/cliui",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "color-convert",
+      "version": "2.0.1",
+      "source": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
+      "integrity": "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/color-convert-2.0.1/LICENSE",
+          "bytes": 1087,
+          "sha256": "693866fc419c6f61c8570438ec00659d156ec2b4d4a4d04091711f5f11a365d4"
+        }
+      ],
+      "archive_sha256": "920fa43538c019a085dbbf04cb6f72cc337624e5f5217519f0e7b2ef784e7ce1",
+      "license": "MIT",
+      "repo": "Qix-/color-convert",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "color-name",
+      "version": "1.1.4",
+      "source": "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz",
+      "integrity": "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/color-name-1.1.4/LICENSE",
+          "bytes": 1085,
+          "sha256": "c064f7a3e353bc1bc977f3c897941c75ef763f44f41677e0a15370ca0853d6e2"
+        }
+      ],
+      "archive_sha256": "507b7c4461e8eb941355af9a59e9a7e02cd0e7c6176b48d1809766344f3f1708",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git@github.com:colorjs/color-name.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "combined-stream",
+      "version": "1.0.8",
+      "source": "https://registry.npmjs.org/combined-stream/-/combined-stream-1.0.8.tgz",
+      "integrity": "sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/combined-stream-1.0.8/License",
+          "bytes": 1085,
+          "sha256": "47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547"
+        }
+      ],
+      "archive_sha256": "b6be5aabe53e90635beb77cd0e0ba7ae6a25c8cf903b15fcc342353e732e1512",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/felixge/node-combined-stream.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "complex.js",
+      "version": "2.1.1",
+      "source": "https://registry.npmjs.org/complex.js/-/complex.js-2.1.1.tgz",
+      "integrity": "sha512-8njCHOTtFFLtegk6zQo0kkVX1rngygb/KQI6z1qZxlFI3scluC+LVTCFbrkWjBv4vvLlbQ9t88IPMC6k95VTTg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/complex.js-2.1.1/LICENSE",
+          "bytes": 1070,
+          "sha256": "5bce81708ac83821fc48be1e97d89a5c8e733632ddb375d2c7101fb60dbfe6b2"
+        }
+      ],
+      "archive_sha256": "68684dd278f75a0e751a6e7274f66ffb05e2d8e0407c0d16ede6c9a3fd16160e",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/infusion/Complex.js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "core-js",
+      "version": "3.29.1",
+      "source": "https://registry.npmjs.org/core-js/-/core-js-3.29.1.tgz",
+      "integrity": "sha512-+jwgnhg6cQxKYIIjGtAHq2nwUOolo9eoFZ4sHfUH09BLXBgxnH4gA0zEd+t+BO2cNB8idaBtZFcFTRjQJRJmAw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/core-js-3.29.1/LICENSE",
+          "bytes": 1064,
+          "sha256": "66c014a988c01fdfd53ea344563c0aca795b321c66fe619a0cf40049fe0912de"
+        }
+      ],
+      "archive_sha256": "d1c77dc77c51b10f5119eaeb8f0eb0aa5670dceccd7c7a0de644e8ad62f72a8e",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/zloirock/core-js.git",
+        "directory": "packages/core-js"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "decimal.js",
+      "version": "10.4.3",
+      "source": "https://registry.npmjs.org/decimal.js/-/decimal.js-10.4.3.tgz",
+      "integrity": "sha512-VBBaLc1MgL5XpzgIP7ny5Z6Nx3UrRkIViUkPUdtl9aya5amy3De1gsUUSB1g3+3sExYNjCAsAznmukyxCb1GRA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/decimal.js-10.4.3/LICENCE.md",
+          "bytes": 1104,
+          "sha256": "30630e75bcda7cbd1c2dee4c959d0c4551756e81796b4ddab8cc7449e03be820"
+        }
+      ],
+      "archive_sha256": "e1acfe92befb617934e9cb8d0461f22ca2f54696ed89577af70692351fa2f113",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/MikeMcl/decimal.js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "delayed-stream",
+      "version": "1.0.0",
+      "source": "https://registry.npmjs.org/delayed-stream/-/delayed-stream-1.0.0.tgz",
+      "integrity": "sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/delayed-stream-1.0.0/License",
+          "bytes": 1085,
+          "sha256": "47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547"
+        }
+      ],
+      "archive_sha256": "ac38fce4217dfb1d772427c7d8d0d073e35ecd832915e97a61d9ab5c504129d3",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/felixge/node-delayed-stream.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "emoji-regex",
+      "version": "8.0.0",
+      "source": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz",
+      "integrity": "sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/emoji-regex-8.0.0/LICENSE-MIT.txt",
+          "bytes": 1077,
+          "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+        }
+      ],
+      "archive_sha256": "b5ccd9fbfb08098eefbeb6b6b4b40db6db3acf9243e327e039925aa8661cb107",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/mathiasbynens/emoji-regex.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "escalade",
+      "version": "3.1.1",
+      "source": "https://registry.npmjs.org/escalade/-/escalade-3.1.1.tgz",
+      "integrity": "sha512-k0er2gUkLf8O0zKJiAhmkTnJlTvINGv7ygDNPbeIsX/TJjGJZHuh9B2UxbsaEkmlEo9MfhrSzmhIlhRlI2GXnw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/escalade-3.1.1/license",
+          "bytes": 1104,
+          "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97"
+        }
+      ],
+      "archive_sha256": "60f830428beb9022a2da1a31a41eef5aee4b27013f88d16535322b9a238ba79d",
+      "license": "MIT",
+      "repo": "lukeed/escalade",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "escape-latex",
+      "version": "1.2.0",
+      "source": "https://registry.npmjs.org/escape-latex/-/escape-latex-1.2.0.tgz",
+      "integrity": "sha512-nV5aVWW1K0wEiUIEdZ4erkGGH8mDxGyxSeqPzRNtWP7ataw+/olFObw7hujFWlVjNsaDFw5VZ5NzVSIqRgfTiw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/escape-latex-1.2.0/LICENSE.md",
+          "bytes": 1052,
+          "sha256": "8672a18c18ded3d723172d9af1b6b99fce4882b4518dfbb80c9a97da9abb7ccb"
+        }
+      ],
+      "archive_sha256": "2284d4b6a0d94cbd7bc0830052a545cc6140f9b5384830f76444bec28e4195af",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/dangmai/escape-latex"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "form-data",
+      "version": "4.0.0",
+      "source": "https://registry.npmjs.org/form-data/-/form-data-4.0.0.tgz",
+      "integrity": "sha512-ETEklSGi5t0QMZuiXoA/Q6vcnxcLQP5vdugSpuAyi6SVGi2clPPp+xgEhuMaHC+zGgn31Kd235W35f7Hykkaww==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/form-data-4.0.0/License",
+          "bytes": 1118,
+          "sha256": "e5b780d4f38d1d3328e3e53186c4e62d3fa149ea6f2bacd5de5ad0c30ac85343"
+        }
+      ],
+      "archive_sha256": "c951c71b54ebcd58d737da62a1daece72fb930a00647208b6e4ab251ab56d81a",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/form-data/form-data.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "fraction.js",
+      "version": "4.2.0",
+      "source": "https://registry.npmjs.org/fraction.js/-/fraction.js-4.2.0.tgz",
+      "integrity": "sha512-MhLuK+2gUcnZe8ZHlaaINnQLl0xRIGRfcGk2yl8xoQAfHrSsL3rYu6FCmBdkdbhc9EPlwyGHewaRsvwRMJtAlA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/fraction.js-4.2.0/LICENSE",
+          "bytes": 1070,
+          "sha256": "b0752c602a93b6277811ba06d07d8c6fa48af7d1fd7f0a81189717b40460feac"
+        }
+      ],
+      "archive_sha256": "f9ae58080859846d6ddb2a1ae1572baee585b2bcf49855e53d1455743254baf3",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/infusion/Fraction.js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "get-caller-file",
+      "version": "2.0.5",
+      "source": "https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz",
+      "integrity": "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/get-caller-file-2.0.5/LICENSE.md",
+          "bytes": 745,
+          "sha256": "902dbb4154679fb2b8d7c33878183f45b268d01eae5e5033dddaa8852d45f213"
+        }
+      ],
+      "archive_sha256": "7b13e1c81949ff4c1baae4ac4e34990492d5e8a86dab7e3b90027b1f5126935f",
+      "license": "ISC",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/stefanpenner/get-caller-file.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "has-flag",
+      "version": "4.0.0",
+      "source": "https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz",
+      "integrity": "sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/has-flag-4.0.0/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "77a7eb1411d927bb8a5ca7069dbe168886d63c88f446f0b81500a2cf23ddb5b1",
+      "license": "MIT",
+      "repo": "sindresorhus/has-flag",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "is-any-array",
+      "version": "2.0.0",
+      "source": "https://registry.npmjs.org/is-any-array/-/is-any-array-2.0.0.tgz",
+      "integrity": "sha512-WdPV58rT3aOWXvvyuBydnCq4S2BM1Yz8shKxlEpk/6x+GX202XRvXOycEFtNgnHVLoc46hpexPFx8Pz1/sMS0w==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/is-any-array-2.0.0/LICENSE",
+          "bytes": 1075,
+          "sha256": "22ecd753de087c4ab9db906a518daf58a2c2e8a8336cebc43649b5587d4c6650"
+        }
+      ],
+      "archive_sha256": "328f0270c47d31dd8e2fe866e93b54bd303c0dfe4567684f8759f3d6b81e311c",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/cheminfo-js/is-any-array.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "source": "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz",
+      "integrity": "sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/is-fullwidth-code-point-3.0.0/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "6f415dae5dc6070f1b42daee6165eab941a97101982305facc8bafdaf300bc4a",
+      "license": "MIT",
+      "repo": "sindresorhus/is-fullwidth-code-point",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "javascript-natural-sort",
+      "version": "0.7.1",
+      "source": "https://registry.npmjs.org/javascript-natural-sort/-/javascript-natural-sort-0.7.1.tgz",
+      "integrity": "sha512-nO6jcEfZWQXDhOiBtG2KvKyEptz7RVbpGP4vTD2hLBdmNQSsCiicO2Ioinv6UI4y9ukqnBpy+XZ9H6uLNgJTlw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/javascript-natural-sort-0.7.1/NOTICE-SOURCE-HEADER.txt",
+          "bytes": 157,
+          "sha256": "99e5d7cd089465cb3ce0f74e8fec045016fa9faa59ec42ce3ed71c6f69dbd960"
+        },
+        {
+          "path": "webar-vendor/licenses/javascript-natural-sort-0.7.1/LICENSE-MIT-TEXT.txt",
+          "bytes": 1159,
+          "sha256": "5a173a399c3bd6444833b799dfee73a30f98f58c6bda4ec957980ba3034eacc9"
+        }
+      ],
+      "archive_sha256": "541e461ad7a0253d8f83ac242ada0adb388d9835c4db4afb30cf249469ac1284",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/Bill4Time/javascript-natural-sort.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "long",
+      "version": "4.0.0",
+      "source": "https://registry.npmjs.org/long/-/long-4.0.0.tgz",
+      "integrity": "sha512-XsP+KhQif4bjX1kbuSiySJFNAehNxgLb6hPRGJ9QsUr8ajHkuXGdrHmFUTUUXhDwVX2R5bY4JNZEwbUiMhV+MA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/long-4.0.0/LICENSE",
+          "bytes": 11560,
+          "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+        }
+      ],
+      "archive_sha256": "b4bfa0f1695b39b7beb11ffe71c936528e5f34bd3969192fdc4ef1df790c95fb",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/dcodeIO/long.js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "mathjs",
+      "version": "11.6.0",
+      "source": "https://registry.npmjs.org/mathjs/-/mathjs-11.6.0.tgz",
+      "integrity": "sha512-6AAhoVvmCJSozTW+pc3XAwe9pLlAO5fYHnrHv4XWb0NQxjdz0DRnT3qneOPkKH6raTnlvHuX3XGLv8BmgXfiEg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/mathjs-11.6.0/LICENSE",
+          "bytes": 10172,
+          "sha256": "3b0f65a9308588e12b619b2f05c788b4a5f41220006ce563b826b0feb489fd26"
+        },
+        {
+          "path": "webar-vendor/licenses/mathjs-11.6.0/NOTICE",
+          "bytes": 629,
+          "sha256": "d705409849fde443e799ecdcf7b1bb9c70c6580f94f823c73782414b32fef672"
+        }
+      ],
+      "archive_sha256": "0dcb1c8fa768358bcf17ca012980aa1398e7ed910c1329baefffcc8d56a08395",
+      "license": "Apache-2.0",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/josdejong/mathjs.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "mime-db",
+      "version": "1.52.0",
+      "source": "https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz",
+      "integrity": "sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/mime-db-1.52.0/LICENSE",
+          "bytes": 1172,
+          "sha256": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b"
+        }
+      ],
+      "archive_sha256": "b8e70bb4d52acd5d0d1ed848c0e6e3c903a533aa500acffbe003f011b18f9e3b",
+      "license": "MIT",
+      "repo": "jshttp/mime-db",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "mime-types",
+      "version": "2.1.35",
+      "source": "https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz",
+      "integrity": "sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/mime-types-2.1.35/LICENSE",
+          "bytes": 1167,
+          "sha256": "71f83c4c0621102a56d9853812777b85751bce7e9726f686f5b056c1f8a4b0e6"
+        }
+      ],
+      "archive_sha256": "49734fc98906e9baaacf8034923470a4c84de72943a7c005face63360701d1c3",
+      "license": "MIT",
+      "repo": "jshttp/mime-types",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ml-array-max",
+      "version": "1.2.4",
+      "source": "https://registry.npmjs.org/ml-array-max/-/ml-array-max-1.2.4.tgz",
+      "integrity": "sha512-BlEeg80jI0tW6WaPyGxf5Sa4sqvcyY6lbSn5Vcv44lp1I2GR6AWojfUvLnGTNsIXrZ8uqWmo8VcG1WpkI2ONMQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ml-array-max-1.2.4/LICENSE",
+          "bytes": 1062,
+          "sha256": "0103da9edf0666a0c855f75e6d661d19bad8e51bcdeb0eafac5c70ace30da838"
+        }
+      ],
+      "archive_sha256": "d5e50a3b401c16581ef0bc447a440094649f4e98c75391cbe1a1665b7bb89aed",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/mljs/array.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ml-array-min",
+      "version": "1.2.3",
+      "source": "https://registry.npmjs.org/ml-array-min/-/ml-array-min-1.2.3.tgz",
+      "integrity": "sha512-VcZ5f3VZ1iihtrGvgfh/q0XlMobG6GQ8FsNyQXD3T+IlstDv85g8kfV0xUG1QPRO/t21aukaJowDzMTc7j5V6Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ml-array-min-1.2.3/LICENSE",
+          "bytes": 1061,
+          "sha256": "b7c250e3df983b26576d03a86baeb2ce7432ce5bd4666553686a2ac33cade9e9"
+        }
+      ],
+      "archive_sha256": "1f5e486a8194d7e2ce3ff90757a33a30d18d317ab5111944916bb494d73b8882",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/mljs/array.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ml-array-rescale",
+      "version": "1.3.7",
+      "source": "https://registry.npmjs.org/ml-array-rescale/-/ml-array-rescale-1.3.7.tgz",
+      "integrity": "sha512-48NGChTouvEo9KBctDfHC3udWnQKNKEWN0ziELvY3KG25GR5cA8K8wNVzracsqSW1QEkAXjTNx+ycgAv06/1mQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ml-array-rescale-1.3.7/LICENSE",
+          "bytes": 1061,
+          "sha256": "b7c250e3df983b26576d03a86baeb2ce7432ce5bd4666553686a2ac33cade9e9"
+        }
+      ],
+      "archive_sha256": "0cfbbcc24b772ddfa716954a10d92d9a761734e554d1bf3dd30dd63683e25d60",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/mljs/array.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "ml-matrix",
+      "version": "6.10.4",
+      "source": "https://registry.npmjs.org/ml-matrix/-/ml-matrix-6.10.4.tgz",
+      "integrity": "sha512-rUyEhfNPzqFsltYwvjNeYQXlYEaVea3KgzcJKJteQUj2WVAGFx9fLNRjtMR9mg2B6bd5buxlmkZmxM4hmO+SKg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/ml-matrix-6.10.4/LICENSE",
+          "bytes": 1082,
+          "sha256": "ac84c8235d52c5ed36243732bd33b96e37f2f8879a701682023194ad5dad8e67"
+        }
+      ],
+      "archive_sha256": "d29f6325c1059537998904017022b5aba62025bf3d6a80d76a8654df64901068",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/mljs/matrix.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "node-fetch",
+      "version": "2.6.7",
+      "source": "https://registry.npmjs.org/node-fetch/-/node-fetch-2.6.7.tgz",
+      "integrity": "sha512-ZjMPFEfVx5j+y2yF35Kzx5sF7kDzxuDj6ziH4FFbOp87zKDZNx8yExJIb05OGF4Nlt9IHFIMBkRl41VdvcNdbQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/node-fetch-2.6.7/LICENSE.md",
+          "bytes": 1079,
+          "sha256": "84eaa985e1ef71b8c630e8aba73404c219ff425c6fdb45c62e998b58d4fbdc8e"
+        }
+      ],
+      "archive_sha256": "2e324daf5a20e92f679046740fc316d076e41c34470e21893d9d337a0849e484",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/bitinn/node-fetch.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "regenerator-runtime",
+      "version": "0.13.11",
+      "source": "https://registry.npmjs.org/regenerator-runtime/-/regenerator-runtime-0.13.11.tgz",
+      "integrity": "sha512-kY1AZVr2Ra+t+piVaJ4gxaFaReZVH40AKNo7UCX6W+dEwBo/2oZJzqfuN1qLq1oL45o56cPaTXELwrTh8Fpggg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/regenerator-runtime-0.13.11/LICENSE",
+          "bytes": 1080,
+          "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+        }
+      ],
+      "archive_sha256": "96a0a849ceb83d2cd717d775dc60ddb7c2384564f76a75d0d1e6849af04c2b8c",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/facebook/regenerator/tree/main/packages/runtime"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "require-directory",
+      "version": "2.1.1",
+      "source": "https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz",
+      "integrity": "sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/require-directory-2.1.1/LICENSE",
+          "bytes": 1099,
+          "sha256": "a92e52eb1fa7cd746e3827bf01d3a3589bbc8e1e51348b1da042aad165525ad1"
+        }
+      ],
+      "archive_sha256": "703bee0844360383fe4a8792d4a5a562647426a053e7597a1d272ac554f386c8",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/troygoode/node-require-directory.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "safe-buffer",
+      "version": "5.2.1",
+      "source": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+      "integrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/safe-buffer-5.2.1/LICENSE",
+          "bytes": 1081,
+          "sha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac"
+        }
+      ],
+      "archive_sha256": "5d181804516c4a693a384272a7bd0e42d17e0d4b301ccfbe408669ccafdcb3e8",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/feross/safe-buffer.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "seedrandom",
+      "version": "3.0.5",
+      "source": "https://registry.npmjs.org/seedrandom/-/seedrandom-3.0.5.tgz",
+      "integrity": "sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/seedrandom-3.0.5/LICENSE-SOURCE-HEADER.txt",
+          "bytes": 1056,
+          "sha256": "996de33875f125fec5c623274b6d69c6afd1f1c198cb5b47cc8d9add258c846f"
+        }
+      ],
+      "archive_sha256": "f217e14961edb2a61f23b3eaee7477578021f0db15f69941a866e9f55e518544",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/davidbau/seedrandom.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "sprintf-js",
+      "version": "1.0.3",
+      "source": "https://registry.npmjs.org/sprintf-js/-/sprintf-js-1.0.3.tgz",
+      "integrity": "sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/sprintf-js-1.0.3/LICENSE",
+          "bytes": 1518,
+          "sha256": "a4cdda44b5adea4731d53dcae78fb5124f8fd853e994f01e25d8c33a7daf818b"
+        }
+      ],
+      "archive_sha256": "3afb26bcc328dc90f516515acf2783ad35b08dbfe9e0ada18264c3c4ddaa1a83",
+      "license": "BSD-3-Clause",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/alexei/sprintf.js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "string-width",
+      "version": "4.2.3",
+      "source": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
+      "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/string-width-4.2.3/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "adbb4fb1b26e8069af99adff0079369c93f17cf887b91086691d671ddbd52934",
+      "license": "MIT",
+      "repo": "sindresorhus/string-width",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "string_decoder",
+      "version": "1.3.0",
+      "source": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.3.0.tgz",
+      "integrity": "sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/string_decoder-1.3.0/LICENSE",
+          "bytes": 2338,
+          "sha256": "11f2aafb37d06b3ee5bdaf06e9811141d0da05263c316f3d627f45c20d43261b"
+        }
+      ],
+      "archive_sha256": "7d036900940345e423538371ae45b23bfaf4b454bc398c6ba604063b0597b3ad",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git://github.com/nodejs/string_decoder.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "strip-ansi",
+      "version": "6.0.1",
+      "source": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
+      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/strip-ansi-6.0.1/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "9bdb75d0bff49f156dd8c3bcb0e06b3fa96c3d88ddd4c342a4345866a40c08ca",
+      "license": "MIT",
+      "repo": "chalk/strip-ansi",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "supports-color",
+      "version": "7.2.0",
+      "source": "https://registry.npmjs.org/supports-color/-/supports-color-7.2.0.tgz",
+      "integrity": "sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/supports-color-7.2.0/license",
+          "bytes": 1109,
+          "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+        }
+      ],
+      "archive_sha256": "f16acafd1634624e60c24a5538004c4e168c82607f10dbe28395e9df3e7d5e4a",
+      "license": "MIT",
+      "repo": "chalk/supports-color",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "svd-js",
+      "version": "1.1.1",
+      "source": "https://registry.npmjs.org/svd-js/-/svd-js-1.1.1.tgz",
+      "integrity": "sha512-3Mpd08lu7HPD/aDMnHvhLBKHLdoUv+w9411ZLGjZYIR51e05CFNAY+MYMXLs7leo6jljZ8PGkoCSI1I4lF1Z4Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/svd-js-1.1.1/LICENSE",
+          "bytes": 1071,
+          "sha256": "64dc49fe525b14703d9a17a2bc0ba7f0c9506b321e09ea160d2b6f594246594a"
+        }
+      ],
+      "archive_sha256": "4c9cb67df8543e96547a579bc0b6b2ab678410d3b9b2ae42dbbccf336ee0de9b",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://danilosalvati@github.com/danilosalvati/svd-js.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "tiny-emitter",
+      "version": "2.1.0",
+      "source": "https://registry.npmjs.org/tiny-emitter/-/tiny-emitter-2.1.0.tgz",
+      "integrity": "sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tiny-emitter-2.1.0/LICENSE",
+          "bytes": 1080,
+          "sha256": "aada4c7da6a5be46beadf9d4f40d7dba9e222e57180d46289b2bb9112e65daae"
+        }
+      ],
+      "archive_sha256": "538c1ea30c1ec068d85c679bb900f3407dcbc0cf65ff0191c4ccba47dc01713a",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/scottcorgan/tiny-emitter.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "tinyqueue",
+      "version": "2.0.3",
+      "source": "https://registry.npmjs.org/tinyqueue/-/tinyqueue-2.0.3.tgz",
+      "integrity": "sha512-ppJZNDuKGgxzkHihX8v9v9G5f+18gzaTfrukGrq6ueg0lmH4nqVnA2IPG0AEH3jKEk2GRJCUhDoqpoiw3PHLBA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/tinyqueue-2.0.3/LICENSE",
+          "bytes": 750,
+          "sha256": "780453e05abdc22307ee01c706a2e73f508d3e484fc4c804485ebf6fe0964694"
+        }
+      ],
+      "archive_sha256": "c8a2f31e55556eed08cc9dd64def856ecb9adee44db4685b5f54074bb6f2ac63",
+      "license": "ISC",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/mourner/tinyqueue.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "tr46",
+      "version": "0.0.3",
+      "source": "https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz",
+      "integrity": "sha1-gYT9NH2snNwYWZLzpmIuFLnZq2o=",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [],
+      "archive_sha256": "164ae1eb32cea353551bbc7f9358dcaae4ffabbe65ec37a92ca464a9570a2a0a",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/Sebmaster/tr46.js.git"
+      },
+      "status": "EXCLUDED_NODE_OR_TYPES_LICENSE_DECLARED",
+      "scope": "Node fetch transitive / type declarations only; runtime bundle externalizes node-fetch or excludes types, not browser bundled by verified build."
+    },
+    {
+      "package": "typed-function",
+      "version": "4.1.0",
+      "source": "https://registry.npmjs.org/typed-function/-/typed-function-4.1.0.tgz",
+      "integrity": "sha512-DGwUl6cioBW5gw2L+6SMupGwH/kZOqivy17E4nsh1JI9fKF87orMmlQx3KISQPmg3sfnOUGlwVkroosvgddrlg==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/typed-function-4.1.0/LICENSE",
+          "bytes": 1083,
+          "sha256": "f2ca6ecc6075c900578cf297ed0d45d5e0f715f7f70f94d51287a756013d2aec"
+        }
+      ],
+      "archive_sha256": "091bcda4dfab39be192c4e0a05d80fbc23ecb2024ed1cdee851691526bec2e9f",
+      "license": "MIT (license-file text)",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/josdejong/typed-function.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "undici-types",
+      "version": "5.26.5",
+      "source": "https://registry.npmjs.org/undici-types/-/undici-types-5.26.5.tgz",
+      "integrity": "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [],
+      "archive_sha256": "503bffdea1bee0526fb2ac75a4ac01ee5e712f251fabdeb8da4b408a519ed465",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "git+https://github.com/nodejs/undici.git"
+      },
+      "status": "EXCLUDED_NODE_OR_TYPES_LICENSE_DECLARED",
+      "scope": "Node fetch transitive / type declarations only; runtime bundle externalizes node-fetch or excludes types, not browser bundled by verified build."
+    },
+    {
+      "package": "webidl-conversions",
+      "version": "3.0.1",
+      "source": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-3.0.1.tgz",
+      "integrity": "sha1-JFNCdeKnvGvnvIZhHMFq4KVlSHE=",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/webidl-conversions-3.0.1/LICENSE.md",
+          "bytes": 1323,
+          "sha256": "a889cc4dbee2ae172c179856b25d75b0b7a5a136e1b97109b9b590b2ff1a879c"
+        }
+      ],
+      "archive_sha256": "e4dfc34b40947c2cf0038cd95fa6de21f4dac93224a7ad8e169205f5c2e22da8",
+      "license": "BSD-2-Clause",
+      "repo": "jsdom/webidl-conversions",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "whatwg-url",
+      "version": "5.0.0",
+      "source": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-5.0.0.tgz",
+      "integrity": "sha1-lmRU6HZUYuN2RNNib2dCzotwll0=",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/whatwg-url-5.0.0/LICENSE.txt",
+          "bytes": 1088,
+          "sha256": "6b7a1792144374d84dc5ed3655b8bbe2754d06f4f1f64a9fb8b9de2d6f448b85"
+        }
+      ],
+      "archive_sha256": "b09dc471f573a876eeac3902b8c1da62af5cdbbca2c6fba4a06f119f89cb7ed3",
+      "license": "MIT",
+      "repo": "jsdom/whatwg-url",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "wrap-ansi",
+      "version": "7.0.0",
+      "source": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz",
+      "integrity": "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/wrap-ansi-7.0.0/license",
+          "bytes": 1117,
+          "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+        }
+      ],
+      "archive_sha256": "0795b3510bd2e938f6a415396de3d4f58fd76ef1f8249a07196444eaf85ca42f",
+      "license": "MIT",
+      "repo": "chalk/wrap-ansi",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "y18n",
+      "version": "5.0.8",
+      "source": "https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz",
+      "integrity": "sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/y18n-5.0.8/LICENSE",
+          "bytes": 731,
+          "sha256": "2034cce3b6fafcddd642c4175e01d3ddfc332a53b9f20fdc46b1466dc89ac469"
+        }
+      ],
+      "archive_sha256": "d43743bad3a7cb3af5d3b6bf70fd32fe3923ea86e4148109c6dd0126deada769",
+      "license": "ISC",
+      "repo": "yargs/y18n",
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "yargs",
+      "version": "16.2.0",
+      "source": "https://registry.npmjs.org/yargs/-/yargs-16.2.0.tgz",
+      "integrity": "sha512-D1mvvtDG0L5ft/jGWkLpG1+m0eQxOfaBvTNELraWj22wSVUMWxZUvYgJYcKh6jGGIkJFhH4IZPQhR4TKpc8mBw==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/yargs-16.2.0/LICENSE",
+          "bytes": 1146,
+          "sha256": "2f1a503bfab84b3ba7393627308b3274501e459e3b5185bbb56bbf16cb1602d4"
+        }
+      ],
+      "archive_sha256": "461dfd148ca865daeaaac4922e6b8ffd999f802589d0cd373a32bb4ddc76abf5",
+      "license": "MIT",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/yargs/yargs.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    },
+    {
+      "package": "yargs-parser",
+      "version": "20.2.9",
+      "source": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-20.2.9.tgz",
+      "integrity": "sha512-y11nGElTIV+CT3Zv9t7VKl+Q3hTQoT9a1Qzezhhl6Rp21gJ/IVTW7Z3y9EWXhuUBC2Shnf+DX0antecpAwSP8w==",
+      "evidence": "Tag v1.2.5 upstream lock closure (root lock metadata says 1.2.4); conservative possible dependency, not all necessarily bundled",
+      "texts": [
+        {
+          "path": "webar-vendor/licenses/yargs-parser-20.2.9/LICENSE.txt",
+          "bytes": 731,
+          "sha256": "365496ca1f56da40b23c9815fc40fa9005847b2f8f8fd1c1a4929ef25ec8cd1d"
+        }
+      ],
+      "archive_sha256": "994046f2e604573b22425e39a926f60fc53f778020144de461d3b2b6a8ac1105",
+      "license": "ISC",
+      "repo": {
+        "type": "git",
+        "url": "https://github.com/yargs/yargs-parser.git"
+      },
+      "status": "LICENSE_TEXT_FOUND"
+    }
+  ]
+}
