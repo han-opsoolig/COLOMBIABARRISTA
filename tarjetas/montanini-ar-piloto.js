@@ -14,6 +14,12 @@ else if(ios) $('platform').textContent='Este navegador no ofrece Quick Look. Abr
 else $('platform').textContent='Para usar la cámara, necesitas un celular compatible. Aquí puedes ver el estadio en 3D.';
 // Keep native Scene Viewer on the canonical HTTPS R02 asset, even on previews.
 let view;
+function supportsWebGL2(){
+ let context;
+ try{context=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:false});return !!context;}
+ catch{return false;}
+ finally{try{context?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}
+}
 const setStatus=text=>{$('status').textContent=text;};
 const exit=()=>{
  document.body.classList.remove('full');
@@ -23,6 +29,7 @@ $('close').addEventListener('click',exit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full'))exit();});
 $('preview').addEventListener('click',async()=>{
  $('figure').scrollIntoView({block:'start'});
+ if(!view&&!supportsWebGL2()){$('viewer').hidden=true;$('cover').hidden=false;setStatus('El visor 3D WebGL no está disponible en este navegador. Ves la imagen del estadio; abre en un dispositivo compatible o usa las opciones de cámara arriba.');return;}
  $('viewer').hidden=false;
  $('cover').hidden=true;
  if(matchMedia('(max-width: 800px), (pointer: coarse)').matches){
@@ -39,10 +46,10 @@ $('preview').addEventListener('click',async()=>{
   view.append(ctl);
   view.addEventListener('load',()=>setStatus(view?.canActivateAR?'Estadio 3D listo. Toca el botón RA si quieres usar la cámara.':'Estadio 3D listo. La RA del navegador depende de compatibilidad.'),{once:true});
   view.addEventListener('ar-status',e=>{if(e.detail?.status==='failed'){ $('fallback').hidden=false;setStatus('No se abrió WebXR. El visor 3D sigue disponible.');}});
-  view.addEventListener('error',()=>setStatus('El visor no carga aquí. Abre el enlace en Chrome o Safari.'),{once:true});
+  view.addEventListener('error',()=>{view?.remove();view=null;$('viewer').hidden=true;$('cover').hidden=false;exit();setStatus('El visor no carga aquí. Ves la imagen del estadio. Abre el enlace en Chrome o Safari.');},{once:true});
   $('viewer').append(view);
   view.src='./montanini-ar-r02.glb';
  }catch{
-  setStatus('No se pudo cargar el visor. Recarga la página en Chrome o Safari.');
+  view?.remove();view=null;$('viewer').hidden=true;$('cover').hidden=false;exit();setStatus('No se pudo cargar el visor. Ves la imagen del estadio. Abre en Chrome o Safari.');
  }
 });

@@ -80,3 +80,10 @@ test('QR landing chooses native camera option, supports embedded fallback, and n
  id=runPilot('Android Chrome',false,'?ra=no-disponible');assert(!id('fallback').hidden);
  id=runPilot('Desktop Linux',false);assert(id('android').hidden&&id('apple').hidden&&id('fallback').hidden);
 });
+
+test('no WebGL2 renders the R02 poster and an honest fallback without model import or camera',async()=>{
+ const pilot=fs.readFileSync('tarjetas/montanini-ar-piloto.js','utf8');
+ function fakeDOM(){const map=new Map();let tries=0;const get=id=>{if(!map.has(id))map.set(id,{hidden:true,relList:{supports:()=>false},focus(){},scrollIntoView(){},addEventListener(event,fn){this[event]=fn;}});return map.get(id);};const document={getElementById:get,readyState:'complete',addEventListener(){},createElement(tag){assert.equal(tag,'canvas');return{getContext(type){assert.equal(type,'webgl2');tries++;return null;}};}};return{get,document,check:()=>assert.equal(tries,1)};}
+ let dom=fakeDOM();vm.runInNewContext(code,{navigator:{userAgent:'Desktop'},location:{search:'',hash:'#ra'},URLSearchParams,requestAnimationFrame:f=>f(),document:dom.document});await dom.get('ra-r02-start').click();assert(!dom.get('ra-r02-view').hidden&&!dom.get('ra-r02-poster').hidden);assert.match(dom.get('ra-r02-status').textContent,/WebGL no está disponible/);dom.check();
+ dom=fakeDOM();vm.runInNewContext(pilot,{navigator:{userAgent:'Desktop'},location:{search:''},URLSearchParams,document:dom.document});await dom.get('preview').click();assert(dom.get('viewer').hidden&&!dom.get('cover').hidden);assert.match(dom.get('status').textContent,/WebGL no está disponible/);dom.check();
+});
