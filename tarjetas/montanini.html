@@ -94,7 +94,7 @@
       <button class="qr-portal-dialog__cerrar" id="qr-portal-cerrar" aria-label="Cerrar lector QR" type="button" autofocus>×</button>
     </header>
     <p>Si ya estás en esta tarjeta, no necesitas escanear el QR para ver el estadio en realidad aumentada.</p>
-    <p><a class="primario" id="qr-directo-ra" href="/tarjetas/montanini-ar">Ir a realidad aumentada sin cargar QR</a></p>
+    <p><a class="primario" id="qr-directo-ra" href="/tarjetas/montanini-ar">Abrir experiencia de cámara sin cargar otra foto</a></p>
     <p>Alternativamente, carga una foto o captura del QR central del Montanini. La imagen se lee en tu dispositivo.</p>
     <div class="qr-load" id="qr-load" hidden>
       <input class="solo-lector" id="qr-file" type="file" accept="image/*" aria-describedby="qr-status">
@@ -135,6 +135,7 @@
       <h2 id="ra-titulo" tabindex="-1">Ver el estadio en mi espacio · Realidad aumentada</h2>
       <p>Coloca una maqueta aproximada del Montanini en una superficie plana. No está a escala real. La cámara solo se usa cuando la solicitas desde la experiencia de realidad aumentada.</p>
       <p id="ra-fallback" role="status" hidden>La realidad aumentada puede no estar disponible aquí. Abre esta tarjeta en Chrome (Android) o Safari (iPhone); si tu dispositivo no es compatible, sigue con la maqueta 3D sin cámara.</p>
+      <p><a class="ra-link" id="ra-card-camera" href="/tarjetas/montanini-ar#escaneo">Escanear tarjeta física con cámara</a></p>
       <p id="ra-platform">Usa un celular compatible con RA. El modelo R02 se coloca en una superficie plana; no es una maqueta a escala real.</p>
       <div id="ra-android" hidden>
         <p>En Android, abre esta tarjeta en Chrome y toca el botón. Se necesita un teléfono compatible con ARCore y Servicios de Google Play para RA al día.</p>

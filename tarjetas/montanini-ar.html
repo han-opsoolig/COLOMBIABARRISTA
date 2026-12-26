@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#102322">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Montanini en realidad aumentada | Colombia Barrista</title>
 <link rel="canonical" href="https://colombiabarrista.com.co/tarjetas/montanini-ar">
 <link rel="stylesheet" href="./montanini-ar-piloto.css?v=3">
 <script type="module" src="./montanini-ar-piloto.js?v=r02-4"></script>
+<link rel="stylesheet" href="./montanini-card-ar.css?v=1">
+<script type="module" src="./montanini-card-ar.mjs?v=1"></script>
 </head>
 <body><main>
 <header><p class="brand">COLOMBIA BARRISTA <span>· ESTADIOS</span></p>
@@ -16,6 +19,15 @@
 <p>Estadio Américo Montanini · Bucaramanga<br><strong>Piloto 3D R02</strong> · reconstrucción visual, no réplica certificada.</p></header>
 <section aria-labelledby="ra-title" id="ra">
 <h2 id="ra-title">Realidad aumentada</h2>
+<div class="card-ar-entry" id="escaneo">
+  <p class="card-ar-kicker">Experiencia anclada a tu tarjeta física</p>
+  <h3>El estadio aparece encima de tu tarjeta</h3>
+  <p>Ya escaneaste el QR. Pulsa el botón, permite la cámara posterior y apunta a la <strong>cara completa impresa</strong> que contiene el logo y el estadio. Cuando se reconozca la imagen, aparecerá el modelo R02 anclado a ella.</p>
+  <button type="button" class="primary card-ar-primary" id="card-ar-start" aria-controls="card-ar-dialog">Escanear tarjeta con cámara</button>
+  <p id="card-ar-status" role="status" aria-live="polite">La cámara no se ha abierto.</p>
+  <p class="help">Si no se reconoce la imagen, prueba el <a href="/tarjetas/montanini-qr-anclado">modo QR central</a>. No se graba ni transmite tu cámara.</p>
+</div>
+<h3>Alternativas sin reconocimiento de tarjeta</h3>
 <p id="platform">En Android, abre en Chrome. En iPhone, usa Safari.</p>
 <p id="fallback" hidden role="status">La cámara puede no estar disponible aquí. Abre Chrome o Safari fuera de otras aplicaciones y revisa la compatibilidad del teléfono. También puedes ver el estadio sin cámara.</p>
 <div class="actions">
@@ -35,5 +47,11 @@
 </figure>
 <p id="status" role="status" aria-live="polite"></p>
 <footer><a href="./montanini-ar-activa.png">Guardar tarjeta con QR</a> · <a href="./montanini">Ver ficha del estadio</a> · <a href="./montanini-ar-fuentes.html">Fuentes y compatibilidad</a></footer>
-</main></body>
+</main>
+<dialog id="card-ar-dialog" aria-modal="true" aria-label="Realidad aumentada anclada a la tarjeta Montanini">
+ <div id="card-ar-stage" aria-hidden="true"></div>
+ <header class="card-ar-bar"><strong>Montanini · RA en tarjeta</strong><button type="button" id="card-ar-close" aria-label="Cerrar cámara">× Cerrar cámara</button></header>
+ <div class="card-ar-hud"><p id="card-ar-live" role="status" aria-live="polite">Preparando…</p><a id="card-ar-qr-fallback" href="/tarjetas/montanini-qr-anclado">Probar QR central</a></div>
+</dialog>
+</body>
 </html>
