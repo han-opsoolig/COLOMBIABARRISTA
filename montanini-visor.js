@@ -9,6 +9,7 @@ const status = document.getElementById('mont-status');
 const hint = document.getElementById('mont-hint');
 
 if (start && canvas && picture && actions && tools && status && hint) {
+  const useR02=canvas.dataset?.montModel==='r02';
   let viewer, request, busy = false, revision = 0;
   const setActive = active => {
     canvas.hidden = !active;
@@ -46,13 +47,15 @@ if (start && canvas && picture && actions && tools && status && hint) {
     start.setAttribute('aria-disabled', 'true');
     status.textContent = 'Cargando la maqueta del estadio…';
     try {
-      const { mount } = await import('./montanini-webgl.js?v=r01-2');
+      const { mount } = useR02?await import('./montanini-r02-viewer.mjs?v=1'):await import('./montanini-webgl.js?v=r01-2');
       if(actual!==revision)return;
       const loaded=await mount(canvas, () => {if(actual===revision)close('Se interrumpió la vista 3D. Puedes volver a intentarlo o seguir con la imagen.');},undefined,pending.signal);
       if(actual!==revision){loaded.dispose();return;}
       viewer=loaded;
       setActive(true);
-      viewer.draw();
+      const rendered=viewer.draw();
+      if(useR02&&rendered!==true)throw Error('Sin primer fotograma R02');
+      if(useR02){status.textContent=viewer.mode==='canvas2d'?'Modelo 3D R02 listo · modo de compatibilidad. Usa los controles para girar o acercar.':'Modelo 3D R02 listo. Arrastra para girar y usa controles o dos dedos para acercar.';return;}
       status.textContent = mobile?'Modelo 3D listo. Arrastra para girar y usa dos dedos para acercar o alejar.':'Modelo 3D listo. Arrastra para girar o usa los botones. Puedes volver a la imagen en cualquier momento.';
     } catch {
       if(actual===revision)close('No se pudo abrir la vista 3D en este navegador. La imagen del modelo sigue disponible.');
