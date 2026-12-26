@@ -500,19 +500,11 @@ async function initializeAuth() {
     }
     try {
         if (!window.supabase) throw new Error('SDK unavailable');
-        let provider=SUPABASE_URL,key=SUPABASE_PUBLIC_KEY;
+        const provider=SUPABASE_URL,key=SUPABASE_PUBLIC_KEY;
         if(location.origin!=='https://colombiabarrista.com.co'){
-            // Preview must not fall back to production auth. Only exact isolated config
-            // from this deployed Worker, containing a publishable key (never a service key).
-            if(location.protocol!=='https:'||!location.hostname.endsWith('.workers.dev')||location.port)throw new Error('Preview origin not authorized');
-            const config=await fetch('/api/v1/device/config',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
-            if(!config.ok)throw new Error('No isolated preview authentication configured');
-            const stage=await config.json(),testURL=new URL(stage.supabase_url);
-            if(stage.environment!=='staging'||stage.origin!==location.origin||testURL.origin!==stage.supabase_url||testURL.protocol!=='https:'||!(/^[a-z0-9]{20}\.supabase\.co$/.test(testURL.hostname))||testURL.origin===SUPABASE_URL||testURL.port||typeof stage.publishable_key!=='string'||!(/^sb_publishable_[A-Za-z0-9_-]{8,256}$/.test(stage.publishable_key)))throw new Error('Isolated preview configuration rejected');
-            provider=testURL.origin;key=stage.publishable_key;
-            el('btnTabRegister').hidden=true;el('formRegister').hidden=true;
-            for(const link of document.querySelectorAll('[data-auth-mode="register"]'))link.hidden=true;
-            switchTab('login');
+            el('formLogin').hidden=true;el('formRegister').hidden=true;el('authTabs').hidden=true;
+            showAuthMessage('Vista previa. No uses credenciales reales. Para el laboratorio aislado, abre el enlace de prueba autorizado.');
+            return;
         }
         authClient = window.supabase.createClient(provider,key);
         window.CBLiveChat?.mount(authClient);

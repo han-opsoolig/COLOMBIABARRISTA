@@ -1,3 +1,5 @@
+import {stageLabHtml,stageLabJs} from './game-stage-lab.mjs';
+import {STAGE_POLICY} from './game-stage-policy.mjs';
 // Candidate only. Production switch remains OFF; secrets are Worker bindings, never browser code.
 const ORIGIN='https://colombiabarrista.com.co';
 const SUPABASE='https://cubrswxcnhvmltlnbmtg.supabase.co';
@@ -9,10 +11,11 @@ function targetConfig(env){
  if(typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{8,256}$/.test(key))return null;
  if(env.CB_GAME_ENV==='staging'){
   const origin=env.CB_GAME_STAGING_ORIGIN,ref=env.CB_GAME_STAGING_PROJECT_REF,provider=env.CB_GAME_SUPABASE_URL;
-  if(!previewOrigin(origin)||typeof ref!=='string'||!(/^[a-z0-9]{20}$/.test(ref))||ref==='cubrswxcnhvmltlnbmtg'||provider!=='https://'+ref+'.supabase.co'||provider===SUPABASE)return null;
-  return {origin,provider,key,staging:true};
+  const allowed=typeof env.CB_GAME_STAGING_ALLOWED_UID_HASHES==='string'?env.CB_GAME_STAGING_ALLOWED_UID_HASHES.split(','):[];
+  if(!previewOrigin(origin)||origin!==STAGE_POLICY.origin||ref!==STAGE_POLICY.ref||provider!==STAGE_POLICY.provider||provider===SUPABASE||env.CB_GAME_GATEWAY_ENABLED!=='0'||env.CB_GAME_DEVICE_ENABLED!=='0'||allowed.length!==2||allowed.some(x=>!URL64.test(x))||new Set(allowed).size!==2||STAGE_POLICY.allowed.some(x=>!allowed.includes(x)))return null;
+  return {origin,provider,key,staging:true,allowed};
  }
- if(env.CB_GAME_ENV&&env.CB_GAME_ENV!=='production')return null;
+ if((env.CB_GAME_ENV&&env.CB_GAME_ENV!=='production')||env.CB_GAME_STAGING_EPHEMERAL_VAULT==='1')return null;
  if(env.CB_GAME_SUPABASE_URL!==SUPABASE)return null;
  return {origin:ORIGIN,provider:SUPABASE,key,staging:false};
 }
@@ -46,13 +49,18 @@ async function bodyOf(req,keys){
  const o=JSON.parse(s+decoder.decode());return exact(o,keys)?o:null;}catch{return null;}
 }
 function enabled(env){const cfg=targetConfig(env);return !!cfg&&(cfg.staging?env.CB_GAME_STAGING_ENABLED==='1':env.CB_GAME_GATEWAY_ENABLED==='1');}
-function deviceEnabled(env){return enabled(env)&&(env.CB_GAME_ENV==='staging'?env.CB_GAME_STAGING_ENABLED==='1':env.CB_GAME_DEVICE_ENABLED==='1')&&env.CB_GAME_DEVICE&&URL64.test(env.CB_GAME_DEVICE_ENCRYPTION_KEY||'');}
+function ephemeralStage(env){const c=targetConfig(env);return !!c?.staging&&env.CB_GAME_ENV==='staging'&&env.CB_GAME_STAGING_ENABLED==='1'&&env.CB_GAME_STAGING_EPHEMERAL_VAULT==='1'&&env.CB_GAME_GATEWAY_ENABLED==='0'&&env.CB_GAME_DEVICE_ENABLED==='0';}
+function deviceEnabled(env){return enabled(env)&&(env.CB_GAME_ENV==='staging'?env.CB_GAME_STAGING_ENABLED==='1':env.CB_GAME_DEVICE_ENABLED==='1')&&env.CB_GAME_DEVICE&&(ephemeralStage(env)||URL64.test(env.CB_GAME_DEVICE_ENCRYPTION_KEY||''));}
+async function stageUidAllowed(uid,env){const cfg=targetConfig(env);return !cfg?.staging||cfg.allowed.includes(await h('cb-stage-uid-v1/'+uid));}
+
 function jwtExpiry(jwt,uid,now){
  try{const v=JSON.parse(textDecoder.decode(unb64(jwt.split('.')[1])));return Number.isSafeInteger(v.exp)&&v.exp*1000>now&&typeof v.sub==='string'&&v.sub.toLowerCase()===uid.toLowerCase()?v.exp*1000:null;}catch{return null;}
 }
 async function vaultKey(env){return crypto.subtle.importKey('raw',unb64(env.CB_GAME_DEVICE_ENCRYPTION_KEY),{name:'AES-GCM'},false,['encrypt','decrypt']);}
-async function seal(jwt,uid,expires,binding,env){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},await vaultKey(env),textEncoder.encode(jwt));return {iv:b64(iv),cipher:b64(new Uint8Array(c))};}
-async function unseal(v,uid,expires,binding,env){return textDecoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv),additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},await vaultKey(env),unb64(v.cipher)));}
+async function sealWithKey(jwt,uid,expires,binding,key){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},key,textEncoder.encode(jwt));return {iv:b64(iv),cipher:b64(new Uint8Array(c))};}
+async function unsealWithKey(v,uid,expires,binding,key){return textDecoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv),additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},key,unb64(v.cipher)));}
+async function seal(jwt,uid,expires,binding,env){return sealWithKey(jwt,uid,expires,binding,await vaultKey(env));}
+async function unseal(v,uid,expires,binding,env){return unsealWithKey(v,uid,expires,binding,await vaultKey(env));}
 // External calls use fixed origin and manual redirect (Workers compatible); any 3xx fails closed. No service key; same JWT under RLS.
 async function upstream(path,token,env,fetchFn,method='GET',body){
  const target=targetConfig(env);if(!target)throw Error('configuration');
@@ -73,7 +81,8 @@ async function verify(jwt,env,fetchFn,now){
   const u=await boundedJson(r,32768),exp=typeof u?.id==='string'?jwtExpiry(jwt,u.id,now):null;
   if(!UUID.test(u?.id||'')||!exp)return {error:err(401,'invalid_token')};
   if(u.is_anonymous===true||!u.email_confirmed_at)return {error:err(403,'account_unverified')};
-  return {uid:u.id.toLowerCase(),exp};
+  const uid=u.id.toLowerCase();if(!await stageUidAllowed(uid,env))return {error:err(403,'stage_account_not_allowed')};
+  return {uid,exp};
  }catch{return {error:err(503,'auth_unavailable')};}
 }
 const safeN=n=>Number.isSafeInteger(n)&&n>=0&&n<=2147483647;
@@ -102,25 +111,47 @@ async function registry(env,op,data){const s=env.CB_GAME_DEVICE.get(env.CB_GAME_
 async function getSession(token,env,fetchFn,now){
  if(GAME.test(token)){
   if(!deviceEnabled(env))return {error:err(401,'invalid_token')};
-  try{const r=await registry(env,'resolve',{session_hash:await h(token),now});if(!r.ok)return {error:err(r.status===401?401:503,'invalid_token')};const v=await r.json();if(!UUID.test(v.uid)||v.expires<=now)return {error:err(401,'invalid_token')};const jwt=await unseal(v.vault,v.uid,v.expires,v.binding,env);const a=await verify(jwt,env,fetchFn,now);if(a.error)return a;if(a.uid!==v.uid)return {error:err(401,'invalid_token')};return {uid:a.uid,jwt};}catch{return {error:err(503,'session_unavailable')};}
+  try{const r=await registry(env,'resolve',{session_hash:await h(token),now});if(!r.ok)return {error:err(r.status===401?401:503,'invalid_token')};const v=await r.json();if(!UUID.test(v.uid)||v.expires<=now)return {error:err(401,'invalid_token')};const jwt=ephemeralStage(env)?v.jwt:await unseal(v.vault,v.uid,v.expires,v.binding,env);if(typeof jwt!=='string'||jwt.length>8192||!TOKEN.test(jwt))return {error:err(401,'invalid_token')};const a=await verify(jwt,env,fetchFn,now);if(a.error)return a;if(a.uid!==v.uid)return {error:err(401,'invalid_token')};return {uid:a.uid,jwt};}catch{return {error:err(503,'session_unavailable')};}
  }
  const a=await verify(token,env,fetchFn,now);return a.error?a:{uid:a.uid,jwt:token};
+}
+async function stageRate(req,env,op,now){
+ const cfg=targetConfig(env);if(!cfg?.staging)return null;
+ if(!env.CB_GAME_DEVICE)return err(503,'device_unavailable');
+ try{const ip_hash=await h('ip/v1/'+(req.headers.get('CF-Connecting-IP')||'unknown'));const r=await registry(env,op,{ip_hash,now});return r.ok?null:err(r.status===429?429:503,r.status===429?'slow_down':'device_unavailable');}catch{return err(503,'device_unavailable');}
+}
+// Preview has no fallthrough to other site modules or static assets. Only the LAB,
+// its vendor SDK, and exact API paths can respond. The SDK is public and local to assets.
+export async function handleStageOnlyRequest(req,env,opts){
+ const u=new URL(req.url),cfg=targetConfig(env);if(!cfg?.staging||u.origin!==cfg.origin||u.search)return err(404,'not_found');
+ if(u.pathname==='/supabase-js-2.120.1.js'){
+  if(req.method!=='GET'||!deviceEnabled(env)||!env.ASSETS)return err(404,'not_found');
+  const r=await env.ASSETS.fetch(req);if(r.status!==200)return err(404,'not_found');
+  return new Response(r.body,{status:200,headers:{...JSON_HEADERS,'content-type':'application/javascript; charset=utf-8','x-robots-tag':'noindex, nofollow'}});
+ }
+ return await handleGameProfile(req,env,opts)??err(404,'not_found');
 }
 export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={}){
  const u=new URL(req.url);if(!u.pathname.startsWith(PREFIX))return null;
  const cfg=targetConfig(env),allowedOrigin=cfg?.origin||ORIGIN;
  if(u.origin!==allowedOrigin||u.search)return err(404,'not_found');
  const origin=req.headers.get('origin');if(origin!==null&&origin!==allowedOrigin)return err(403,'forbidden_origin');
- const paths=['profile','device/start','device/approve','device/exchange','device/revoke',...(cfg?.staging?['device/config']:[])];const path=u.pathname.slice(PREFIX.length);
+ const paths=['profile','device/start','device/approve','device/exchange','device/revoke',...(cfg?.staging?['device/config','device/lab','device/lab.js']:[])];const path=u.pathname.slice(PREFIX.length);
  if(!paths.includes(path))return err(404,'not_found');
- if(req.method!==(['profile','device/config'].includes(path)?'GET':'POST'))return err(405,'method_not_allowed');
+ if(req.method!==(['profile','device/config','device/lab','device/lab.js'].includes(path)?'GET':'POST'))return err(405,'method_not_allowed');
  if(!enabled(env))return err(503,'gateway_disabled');
  if(path==='profile'){
+  const limit=await stageRate(req,env,'profile_rate',now);if(limit)return limit;
   const s=await getSession(tokenOf(req),env,fetchFn,now);if(s.error)return s.error;
   const p=await profile(s.jwt,s.uid,env,fetchFn);return p.error||reply(200,p.value);
  }
  if(!deviceEnabled(env))return err(503,'device_disabled');
  if(path==='device/config')return cfg?.staging?reply(200,{environment:'staging',origin:cfg.origin,supabase_url:cfg.provider,publishable_key:cfg.key}):err(404,'not_found');
+ if(path==='device/lab'||path==='device/lab.js'){
+  if(!cfg?.staging)return err(404,'not_found');
+  const html=path==='device/lab';return new Response(html?stageLabHtml:stageLabJs,{status:200,headers:{...JSON_HEADERS,'content-type':html?'text/html; charset=utf-8':'application/javascript; charset=utf-8',
+  'content-security-policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' "+cfg.provider+"; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'x-robots-tag':'noindex, nofollow'}});
+ }
  const ip=req.headers.get('CF-Connecting-IP')||'unknown',ip_hash=await h('ip/v1/'+ip);
  try{
   if(path==='device/start'){
@@ -129,7 +160,7 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
    const device_code=random(),user_code=userCode();
    const r=await registry(env,'start',{dev_hash:await h(device_code),user_hash:await h(user_code),challenge:j.code_challenge,ip_hash,now});
    if(!r.ok)return err(r.status,r.status===429?'slow_down':'device_unavailable');
-   return reply(200,{device_code,user_code,verification_uri:allowedOrigin+'/#auth-section',expires_in:DEVICE_TTL/1000,interval:POLL_MS/1000});
+   return reply(200,{device_code,user_code,verification_uri:allowedOrigin+(cfg.staging?'/api/v1/device/lab':'/#auth-section'),expires_in:DEVICE_TTL/1000,interval:POLL_MS/1000});
   }
   if(path==='device/approve'){
    if(origin!==allowedOrigin)return err(403,'forbidden_origin');
@@ -138,7 +169,8 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
    const jwt=tokenOf(req);const a=await verify(jwt,env,fetchFn,now);if(a.error)return a.error;
    const p=await profile(jwt,a.uid,env,fetchFn);if(p.error)return p.error;
    const expires=Math.min(now+SESSION_TTL,a.exp);if(expires-now<30000)return err(401,'reauthenticate');
-   const r=await registry(env,'approve',{user_hash:await h(j.user_code),uid:a.uid,vault:await seal(jwt,a.uid,expires,await h(j.user_code),env),expires,ip_hash,now});
+   const user_hash=await h(j.user_code);
+   const r=await registry(env,'approve',{user_hash,uid:a.uid,...(ephemeralStage(env)?{jwt}:{vault:await seal(jwt,a.uid,expires,user_hash,env)}),expires,ip_hash,now});
    return r.ok?reply(200,{approved:true}):err(r.status,r.status===429?'slow_down':'invalid_code');
   }
   if(path==='device/exchange'){
@@ -149,6 +181,7 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
    if(!r.ok)return err(r.status,({428:'authorization_pending',429:'slow_down',410:'expired_token',401:'invalid_grant'})[r.status]||'device_unavailable');
    const v=await r.json();return reply(200,{access_token:token,token_type:'Bearer',expires_in:Math.max(1,Math.floor((v.expires-now)/1000)),player_id:v.uid});
   }
+  const limit=await stageRate(req,env,'revoke_rate',now);if(limit)return limit;
   const token=tokenOf(req);
   if(GAME.test(token)){const r=await registry(env,'revoke',{session_hash:await h(token),now});return r.ok?reply(204,null):err(503,'device_unavailable');}
   // Explicit web logout before Supabase local signOut revokes all issued & approved game sessions for UID.
@@ -158,7 +191,7 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
  }catch{return err(503,'device_unavailable');}
 }
 export class ColombiaBarristaGameDeviceRegistry{
- constructor(ctx,env){this.storage=ctx.storage;this.env=env;}
+ constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.stageEphemeral=ephemeralStage(env);this.keyPromise=this.stageEphemeral?crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']):null;}
  // Single DO, transactional lookup and consume. Only internal Worker binding may call this service.
  async fetch(req){
   if(new URL(req.url).origin!=='https://device.internal'||req.method!=='POST')return err(404,'not_found');
@@ -166,13 +199,18 @@ export class ColombiaBarristaGameDeviceRegistry{
   let status=503,value=null;
   await this.storage.transaction(async tx=>{
    const now=j.now;
-   if(['start','approve_rate','approve','exchange'].includes(op)){
+   if(this.stageEphemeral&&['start','approve_rate','exchange','profile_rate','revoke_rate'].includes(op)){
+    const global='r:stage:'+op,old=await tx.get(global),count=old&&old.expires>now?old.count:0;
+    const cap=({start:40,approve_rate:30,exchange:120,profile_rate:120,revoke_rate:60})[op];
+    if(count>=cap){status=429;return;}await tx.put(global,{count:count+1,expires:old&&old.expires>now?old.expires:now+300000});
+   }
+   if(['start','approve_rate','approve','exchange','profile_rate','revoke_rate'].includes(op)){
     const rate='r:'+op+':'+(op==='approve'?j.uid:j.ip_hash),old=await tx.get(rate);
     const count=old&&old.expires>now?old.count:0;
-    if(count>=(op==='start'?8:op==='approve'?8:op==='approve_rate'?12:50)){status=429;return;}
+    if(count>=({start:8,approve:8,approve_rate:12,exchange:50,profile_rate:60,revoke_rate:20})[op]){status=429;return;}
     await tx.put(rate,{count:count+1,expires:old&&old.expires>now?old.expires:now+60000});
    }
-   if(op==='approve_rate'){status=200;return;}
+   if(['approve_rate','profile_rate','revoke_rate'].includes(op)){status=200;return;}
    if(op==='start'){
     const d='d:'+j.dev_hash,k='u:'+j.user_hash;
     if(await tx.get(d)||await tx.get(k)){status=409;return;}
@@ -182,7 +220,12 @@ export class ColombiaBarristaGameDeviceRegistry{
    if(op==='approve'){
     const k='u:'+j.user_hash,u=await tx.get(k);if(!u||u.expires<=now){status=410;return;}
     const d='d:'+u.dev_hash,v=await tx.get(d);if(!v||v.expires<=now||v.uid){status=410;return;}
-    await tx.put(d,{...v,uid:j.uid,vault:j.vault,session_expires:j.expires,approved_at:now,binding:j.user_hash});await tx.delete(k);status=200;return;
+    let vault=j.vault;
+    if(this.stageEphemeral){
+     if(typeof j.jwt!=='string'||j.jwt.length>8192||!TOKEN.test(j.jwt)||!UUID.test(j.uid)||!await stageUidAllowed(j.uid,this.env)||!jwtExpiry(j.jwt,j.uid,now)){status=401;return;}
+     vault=await sealWithKey(j.jwt,j.uid,j.expires,j.user_hash,await this.keyPromise);
+    }else if(Object.hasOwn(j,'jwt')){status=401;return;}
+    await tx.put(d,{...v,uid:j.uid,vault,session_expires:j.expires,approved_at:now,binding:j.user_hash});await tx.delete(k);status=200;return;
    }
    if(op==='exchange'){
     const d='d:'+j.dev_hash,v=await tx.get(d);
@@ -192,6 +235,8 @@ export class ColombiaBarristaGameDeviceRegistry{
     if(!v.uid){await tx.put(d,{...v,last_poll:now});status=428;return;}
     const revoked=await tx.get('v:'+v.uid);
     if(v.session_expires<=now||(revoked&&v.approved_at<=revoked.at)){await tx.delete(d);status=410;return;}
+    if(this.stageEphemeral){try{const jwt=await unsealWithKey(v.vault,v.uid,v.session_expires,v.binding,await this.keyPromise);if(!jwtExpiry(jwt,v.uid,now)||!await stageUidAllowed(v.uid,this.env))throw Error('invalid');}catch{await tx.delete(d);await tx.delete('u:'+v.user_hash);status=410;return;}}
+
     const s='s:'+j.session_hash;if(await tx.get(s)){status=409;return;}
     await tx.put(s,{uid:v.uid,vault:v.vault,expires:v.session_expires,approved_at:v.approved_at,binding:v.binding});await tx.delete(d);await tx.delete('u:'+v.user_hash);status=200;value={uid:v.uid,expires:v.session_expires};return;
    }
@@ -199,13 +244,17 @@ export class ColombiaBarristaGameDeviceRegistry{
     const k='s:'+j.session_hash,v=await tx.get(k);
     const revoked=v&&await tx.get('v:'+v.uid);
     if(!v||v.expires<=now||(revoked&&v.approved_at<=revoked.at)){if(v)await tx.delete(k);status=401;return;}
-    status=200;value=v;return;
+    if(this.stageEphemeral){
+     try{const jwt=await unsealWithKey(v.vault,v.uid,v.expires,v.binding,await this.keyPromise);if(!jwtExpiry(jwt,v.uid,now)||!await stageUidAllowed(v.uid,this.env))throw Error('invalid');value={uid:v.uid,expires:v.expires,jwt};}
+     catch{await tx.delete(k);status=401;return;}
+    }else value=v;
+    status=200;return;
    }
    if(op==='revoke'){await tx.delete('s:'+j.session_hash);status=204;return;}
    if(op==='revoke_uid'){await tx.put('v:'+j.uid,{at:now,expires:now+SESSION_TTL});status=204;return;}
    status=404;
   });
-  if(['start','approve_rate','approve','exchange','revoke_uid'].includes(op)&&await this.storage.getAlarm()===null)await this.storage.setAlarm(j.now+60000);
+  if(['start','approve_rate','approve','exchange','profile_rate','revoke_rate','revoke_uid'].includes(op)&&await this.storage.getAlarm()===null)await this.storage.setAlarm(j.now+60000);
   return reply(status,value??{});
  }
  async alarm(){
