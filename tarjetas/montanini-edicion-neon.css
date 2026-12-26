@@ -56,3 +56,13 @@ body.coleccion {
 @media(prefers-reduced-motion:reduce) {
  .coleccion .coleccion-cuerpo,.coleccion .qr-portal {animation:none;transition:none;}
 }
+
+/* Acciones independientes de la tarjeta: cámara RA y 3D sin cámara. */
+.coleccion .coleccion-experiencias{margin:.65rem auto 1rem;gap:.5rem .9rem;padding:0 .5rem;max-width:46rem;}
+.coleccion .coleccion-experiencias>a{min-height:44px;justify-content:center;text-align:center;}
+.coleccion .ra-r02-panel{margin:1rem 0 0;padding-top:.7rem;border-top:1px solid #9aa688;}
+.coleccion .ra-r02-view{position:relative;height:clamp(270px,54vh,510px);margin-top:.65rem;background:#172b25;border-radius:12px;overflow:hidden;}
+.coleccion .ra-r02-view model-viewer{display:block;width:100%;height:100%;touch-action:none;}
+.coleccion .ra-r02-xr{position:absolute;z-index:2;left:12px;bottom:12px;min-height:44px;padding:.6rem .9rem;background:#fcdc62;color:#172019;border:1px solid #172019;border-radius:8px;font-weight:700;}
+.coleccion .ra-r02-xr:focus-visible,.coleccion-experiencias a:focus-visible{outline:3px solid #42a6de;outline-offset:3px;}
+@media(max-width:420px){.coleccion .coleccion-experiencias>a{width:100%;}}
