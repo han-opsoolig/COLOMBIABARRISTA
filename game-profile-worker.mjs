@@ -1,6 +1,21 @@
 // Candidate only. Production switch remains OFF; secrets are Worker bindings, never browser code.
 const ORIGIN='https://colombiabarrista.com.co';
 const SUPABASE='https://cubrswxcnhvmltlnbmtg.supabase.co';
+// Production remains exact canonical apex. Preview activation requires an explicit
+// separate project ref and the exact verified preview origin supplied as bindings.
+function previewOrigin(s){try{const u=new URL(s);return typeof s==='string'&&u.origin===s&&u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&u.hostname!=='workers.dev'&&!u.port;}catch{return false;}}
+function targetConfig(env){
+ const key=env.CB_GAME_SUPABASE_PUBLISHABLE_KEY;
+ if(typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{8,256}$/.test(key))return null;
+ if(env.CB_GAME_ENV==='staging'){
+  const origin=env.CB_GAME_STAGING_ORIGIN,ref=env.CB_GAME_STAGING_PROJECT_REF,provider=env.CB_GAME_SUPABASE_URL;
+  if(!previewOrigin(origin)||typeof ref!=='string'||!(/^[a-z0-9]{20}$/.test(ref))||ref==='cubrswxcnhvmltlnbmtg'||provider!=='https://'+ref+'.supabase.co'||provider===SUPABASE)return null;
+  return {origin,provider,key,staging:true};
+ }
+ if(env.CB_GAME_ENV&&env.CB_GAME_ENV!=='production')return null;
+ if(env.CB_GAME_SUPABASE_URL!==SUPABASE)return null;
+ return {origin:ORIGIN,provider:SUPABASE,key,staging:false};
+}
 const PREFIX='/api/v1/';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const URL64=/^[A-Za-z0-9_-]{43}$/;
@@ -30,8 +45,8 @@ async function bodyOf(req,keys){
  for(;;){const {value,done}=await reader.read();if(done)break;total+=value.length;if(total>1024){await reader.cancel();return null;}s+=decoder.decode(value,{stream:true});}
  const o=JSON.parse(s+decoder.decode());return exact(o,keys)?o:null;}catch{return null;}
 }
-function enabled(env){return env.CB_GAME_GATEWAY_ENABLED==='1'&&env.CB_GAME_SUPABASE_URL===SUPABASE&&typeof env.CB_GAME_SUPABASE_PUBLISHABLE_KEY==='string'&&(/^sb_publishable_[A-Za-z0-9_-]{8,256}$/.test(env.CB_GAME_SUPABASE_PUBLISHABLE_KEY));}
-function deviceEnabled(env){return enabled(env)&&env.CB_GAME_DEVICE_ENABLED==='1'&&env.CB_GAME_DEVICE&&URL64.test(env.CB_GAME_DEVICE_ENCRYPTION_KEY||'');}
+function enabled(env){const cfg=targetConfig(env);return !!cfg&&(cfg.staging?env.CB_GAME_STAGING_ENABLED==='1':env.CB_GAME_GATEWAY_ENABLED==='1');}
+function deviceEnabled(env){return enabled(env)&&(env.CB_GAME_ENV==='staging'?env.CB_GAME_STAGING_ENABLED==='1':env.CB_GAME_DEVICE_ENABLED==='1')&&env.CB_GAME_DEVICE&&URL64.test(env.CB_GAME_DEVICE_ENCRYPTION_KEY||'');}
 function jwtExpiry(jwt,uid,now){
  try{const v=JSON.parse(textDecoder.decode(unb64(jwt.split('.')[1])));return Number.isSafeInteger(v.exp)&&v.exp*1000>now&&typeof v.sub==='string'&&v.sub.toLowerCase()===uid.toLowerCase()?v.exp*1000:null;}catch{return null;}
 }
@@ -40,7 +55,8 @@ async function seal(jwt,uid,expires,binding,env){const iv=crypto.getRandomValues
 async function unseal(v,uid,expires,binding,env){return textDecoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv),additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},await vaultKey(env),unb64(v.cipher)));}
 // External calls are fixed-origin, redirect forbidden; no secret service key; same JWT under RLS.
 async function upstream(path,token,env,fetchFn,method='GET',body){
- return fetchFn(SUPABASE+path,{method,redirect:'error',signal:AbortSignal.timeout(6000),headers:{Authorization:'Bearer '+token,apikey:env.CB_GAME_SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','accept':'application/json'},...(body===undefined?{}:{body})});
+ const target=targetConfig(env);if(!target)throw Error('configuration');
+ return fetchFn(target.provider+path,{method,redirect:'error',signal:AbortSignal.timeout(6000),headers:{Authorization:'Bearer '+token,apikey:env.CB_GAME_SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','accept':'application/json'},...(body===undefined?{}:{body})});
 }
 async function boundedJson(response,max){
  const declared=response.headers.get('content-length');if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>max))throw Error('body');
@@ -92,17 +108,19 @@ async function getSession(token,env,fetchFn,now){
 }
 export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={}){
  const u=new URL(req.url);if(!u.pathname.startsWith(PREFIX))return null;
- if(u.origin!==ORIGIN||u.search)return err(404,'not_found');
- const origin=req.headers.get('origin');if(origin!==null&&origin!==ORIGIN)return err(403,'forbidden_origin');
- const paths=['profile','device/start','device/approve','device/exchange','device/revoke'];const path=u.pathname.slice(PREFIX.length);
+ const cfg=targetConfig(env),allowedOrigin=cfg?.origin||ORIGIN;
+ if(u.origin!==allowedOrigin||u.search)return err(404,'not_found');
+ const origin=req.headers.get('origin');if(origin!==null&&origin!==allowedOrigin)return err(403,'forbidden_origin');
+ const paths=['profile','device/start','device/approve','device/exchange','device/revoke',...(cfg?.staging?['device/config']:[])];const path=u.pathname.slice(PREFIX.length);
  if(!paths.includes(path))return err(404,'not_found');
- if(req.method!==(path==='profile'?'GET':'POST'))return err(405,'method_not_allowed');
+ if(req.method!==(['profile','device/config'].includes(path)?'GET':'POST'))return err(405,'method_not_allowed');
  if(!enabled(env))return err(503,'gateway_disabled');
  if(path==='profile'){
   const s=await getSession(tokenOf(req),env,fetchFn,now);if(s.error)return s.error;
   const p=await profile(s.jwt,s.uid,env,fetchFn);return p.error||reply(200,p.value);
  }
  if(!deviceEnabled(env))return err(503,'device_disabled');
+ if(path==='device/config')return cfg?.staging?reply(200,{environment:'staging',origin:cfg.origin,supabase_url:cfg.provider,publishable_key:cfg.key}):err(404,'not_found');
  const ip=req.headers.get('CF-Connecting-IP')||'unknown',ip_hash=await h('ip/v1/'+ip);
  try{
   if(path==='device/start'){
@@ -111,10 +129,10 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
    const device_code=random(),user_code=userCode();
    const r=await registry(env,'start',{dev_hash:await h(device_code),user_hash:await h(user_code),challenge:j.code_challenge,ip_hash,now});
    if(!r.ok)return err(r.status,r.status===429?'slow_down':'device_unavailable');
-   return reply(200,{device_code,user_code,verification_uri:ORIGIN+'/#auth-section',expires_in:DEVICE_TTL/1000,interval:POLL_MS/1000});
+   return reply(200,{device_code,user_code,verification_uri:allowedOrigin+'/#auth-section',expires_in:DEVICE_TTL/1000,interval:POLL_MS/1000});
   }
   if(path==='device/approve'){
-   if(origin!==ORIGIN)return err(403,'forbidden_origin');
+   if(origin!==allowedOrigin)return err(403,'forbidden_origin');
    const j=await bodyOf(req,['user_code']);if(!j||typeof j.user_code!=='string'||!USER_CODE.test(j.user_code))return err(400,'invalid_request');
    const gate=await registry(env,'approve_rate',{ip_hash,now});if(!gate.ok)return err(gate.status,'slow_down');
    const jwt=tokenOf(req);const a=await verify(jwt,env,fetchFn,now);if(a.error)return a.error;
@@ -134,7 +152,7 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
   const token=tokenOf(req);
   if(GAME.test(token)){const r=await registry(env,'revoke',{session_hash:await h(token),now});return r.ok?reply(204,null):err(503,'device_unavailable');}
   // Explicit web logout before Supabase local signOut revokes all issued & approved game sessions for UID.
-  if(origin!==ORIGIN)return err(403,'forbidden_origin');
+  if(origin!==allowedOrigin)return err(403,'forbidden_origin');
   const a=await verify(token,env,fetchFn,now);if(a.error)return a.error;
   const r=await registry(env,'revoke_uid',{uid:a.uid,now});return r.ok?reply(204,null):err(503,'device_unavailable');
  }catch{return err(503,'device_unavailable');}

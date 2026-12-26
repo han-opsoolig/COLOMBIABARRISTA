@@ -6,6 +6,7 @@ document.addEventListener('mouseup', () => document.body.classList.remove('kicki
 const fechaLanzamiento = new Date("2026-12-15T12:00:00-05:00").getTime();
 
 function switchTab(tab) {
+    if(tab==='register'&&location.origin!=='https://colombiabarrista.com.co')tab='login';
     const btnLogin = document.getElementById('btnTabLogin');
     const btnRegister = document.getElementById('btnTabRegister');
     const formLogin = document.getElementById('formLogin');
@@ -406,6 +407,7 @@ async function submitAuth(event, mode) {
 
     try {
         const registering = mode === 'register';
+        if(registering&&location.origin!=='https://colombiabarrista.com.co')throw new Error('Registro desactivado en vista previa');
         const email = document.getElementById(registering ? 'regEmail' : 'loginEmail').value.trim();
         const password = document.getElementById(registering ? 'regPassword' : 'loginPassword').value;
         let result;
@@ -498,7 +500,21 @@ async function initializeAuth() {
     }
     try {
         if (!window.supabase) throw new Error('SDK unavailable');
-        authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+        let provider=SUPABASE_URL,key=SUPABASE_PUBLIC_KEY;
+        if(location.origin!=='https://colombiabarrista.com.co'){
+            // Preview must not fall back to production auth. Only exact isolated config
+            // from this deployed Worker, containing a publishable key (never a service key).
+            if(location.protocol!=='https:'||!location.hostname.endsWith('.workers.dev')||location.port)throw new Error('Preview origin not authorized');
+            const config=await fetch('/api/v1/device/config',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+            if(!config.ok)throw new Error('No isolated preview authentication configured');
+            const stage=await config.json(),testURL=new URL(stage.supabase_url);
+            if(stage.environment!=='staging'||stage.origin!==location.origin||testURL.origin!==stage.supabase_url||testURL.protocol!=='https:'||!(/^[a-z0-9]{20}\.supabase\.co$/.test(testURL.hostname))||testURL.origin===SUPABASE_URL||testURL.port||typeof stage.publishable_key!=='string'||!(/^sb_publishable_[A-Za-z0-9_-]{8,256}$/.test(stage.publishable_key)))throw new Error('Isolated preview configuration rejected');
+            provider=testURL.origin;key=stage.publishable_key;
+            el('btnTabRegister').hidden=true;el('formRegister').hidden=true;
+            for(const link of document.querySelectorAll('[data-auth-mode="register"]'))link.hidden=true;
+            switchTab('login');
+        }
+        authClient = window.supabase.createClient(provider,key);
         window.CBLiveChat?.mount(authClient);
         window.CBAccessPanels?.mount(authClient);
         window.CBTeamRoute?.mount(authClient);

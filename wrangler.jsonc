@@ -14,7 +14,21 @@
       "/api/v1/*"
     ]
   },
-  "previews": {},
+  "previews": {
+    "vars": {
+      "CB_GAME_ENV": "staging",
+      "CB_GAME_GATEWAY_ENABLED": "0",
+      "CB_GAME_DEVICE_ENABLED": "0"
+    },
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "CB_GAME_DEVICE",
+          "class_name": "ColombiaBarristaGameDeviceRegistry"
+        }
+      ]
+    }
+  },
   "r2_buckets": [
     {
       "binding": "CB_STADIUM_MEDIA",
@@ -26,7 +40,8 @@
     "CB_POSTHOG_REGION": "us",
     "CB_GAME_GATEWAY_ENABLED": "0",
     "CB_GAME_DEVICE_ENABLED": "0",
-    "CB_GAME_SUPABASE_URL": "https://cubrswxcnhvmltlnbmtg.supabase.co"
+    "CB_GAME_SUPABASE_URL": "https://cubrswxcnhvmltlnbmtg.supabase.co",
+    "CB_GAME_ENV": "production"
   },
   "durable_objects": {
     "bindings": [
