@@ -24,7 +24,7 @@ function setup({user,ledger,authStatus=200,rpcStatus=200,authFail=false}={}){
  const env={CB_GAME_GATEWAY_ENABLED:'1',CB_GAME_SUPABASE_URL:SBASE,CB_GAME_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_only',CB_GAME_DEVICE_ENABLED:'1',CB_GAME_DEVICE_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64url'),CB_GAME_DEVICE:{idFromName:n=>n,get:()=>({fetch:(u,o)=>doInstance.fetch(new Request(u,o))})}};
  const calls=[];
  const fetchFn=async(url,options)=>{
-  if(authFail)throw Error('upstream');assert.equal(options.redirect,'error');assert.equal(options.headers.apikey,env.CB_GAME_SUPABASE_PUBLISHABLE_KEY);
+  if(authFail)throw Error('upstream');assert.equal(options.redirect,'manual');assert.equal(options.headers.apikey,env.CB_GAME_SUPABASE_PUBLISHABLE_KEY);
   const raw=options.headers.Authorization.slice(7);assert(!raw.startsWith('cbg_'));calls.push({url,method:options.method});
   if(url===SBASE+'/auth/v1/user')return Response.json(user??{id:UID,email_confirmed_at:'2026-01-01T00:00:00Z',is_anonymous:false},{status:authStatus});
   assert.equal(url,SBASE+'/rest/v1/rpc/cb_game_profile');assert.equal(options.method,'POST');assert.equal(options.body,'{}');
@@ -100,4 +100,9 @@ test('auth/payload caps & rate cap start prevent abuse; missing DB profile canno
  const s=setup();for(let i=0;i<8;i++)await s.start();assert.equal((await s.req('device/start',{body:{code_challenge:await hash(VERIFIER),code_challenge_method:'S256'}})).status,429);
  const b=setup({ledger:{code:'28000',message:'profile not provisioned'},rpcStatus:403});const d=await b.start();assert.equal((await b.approve(d)).status,409);assert.equal((await b.exchange(d)).status,428);
  const big=setup({ledger:{player_id:UID,account:{...account,inventory:['x'.repeat(150000)]}}});assert.equal((await big.req('profile',{token:jwt()})).status,503);
+});
+
+test('manual redirects work in Cloudflare runtime without following either Auth or RPC 3xx',async()=>{
+ const a=setup({authStatus:302});assert.equal((await a.req('profile',{token:jwt()})).status,503);assert.equal(a.calls.length,1);
+ const b=setup({rpcStatus:307});assert.equal((await b.req('profile',{token:jwt()})).status,503);assert.equal(b.calls.length,2);
 });

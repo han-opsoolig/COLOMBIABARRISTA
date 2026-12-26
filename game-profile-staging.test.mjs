@@ -12,7 +12,7 @@ test('preview config exact dedicated origin and separate provider, no fallback p
 });
 test('isolated provider only; mock profile route never receives production URL; native start exposes exact preview URI',async()=>{
  const id='11111111-1111-4111-8111-111111111111';const now=Date.now();const jwt='a.'+Buffer.from(JSON.stringify({sub:id,exp:Math.floor(now/1000)+60})).toString('base64url')+'.x';const calls=[];
- const fetchFn=async(u,o)=>{calls.push(u);assert(u.startsWith(PROVIDER+'/'));assert.equal(o.redirect,'error');return Response.json(u.endsWith('/auth/v1/user')?{id,email_confirmed_at:'yes',is_anonymous:false}:{player_id:id,account:{ok:true,version:0,wallet:{earned:1,bought:0,purchase_debt:0,balance:1,pending_grams:0},bags:[],items:[],progress:{},totals:{},inventory:[]}});};
+ const fetchFn=async(u,o)=>{calls.push(u);assert(u.startsWith(PROVIDER+'/'));assert.equal(o.redirect,'manual');return Response.json(u.endsWith('/auth/v1/user')?{id,email_confirmed_at:'yes',is_anonymous:false}:{player_id:id,account:{ok:true,version:0,wallet:{earned:1,bought:0,purchase_debt:0,balance:1,pending_grams:0},bags:[],items:[],progress:{},totals:{},inventory:[]}});};
  const env={...base,CB_GAME_DEVICE:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};
  const r=await handleGameProfile(new Request(ORIGIN+'/api/v1/profile',{headers:{Authorization:'Bearer '+jwt}}),env,{fetchFn,now});assert.equal(r.status,200);assert.equal(calls.length,2);
  assert.equal((await handleGameProfile(new Request(APEX+'/api/v1/profile',{headers:{Authorization:'Bearer '+jwt}}),env,{fetchFn,now})).status,404);assert.equal(calls.length,2);

@@ -53,10 +53,10 @@ function jwtExpiry(jwt,uid,now){
 async function vaultKey(env){return crypto.subtle.importKey('raw',unb64(env.CB_GAME_DEVICE_ENCRYPTION_KEY),{name:'AES-GCM'},false,['encrypt','decrypt']);}
 async function seal(jwt,uid,expires,binding,env){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},await vaultKey(env),textEncoder.encode(jwt));return {iv:b64(iv),cipher:b64(new Uint8Array(c))};}
 async function unseal(v,uid,expires,binding,env){return textDecoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv),additionalData:textEncoder.encode('cb-game-v1/'+uid+'/'+expires+'/'+binding)},await vaultKey(env),unb64(v.cipher)));}
-// External calls are fixed-origin, redirect forbidden; no secret service key; same JWT under RLS.
+// External calls use fixed origin and manual redirect (Workers compatible); any 3xx fails closed. No service key; same JWT under RLS.
 async function upstream(path,token,env,fetchFn,method='GET',body){
  const target=targetConfig(env);if(!target)throw Error('configuration');
- return fetchFn(target.provider+path,{method,redirect:'error',signal:AbortSignal.timeout(6000),headers:{Authorization:'Bearer '+token,apikey:env.CB_GAME_SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','accept':'application/json'},...(body===undefined?{}:{body})});
+ return fetchFn(target.provider+path,{method,redirect:'manual',signal:AbortSignal.timeout(6000),headers:{Authorization:'Bearer '+token,apikey:env.CB_GAME_SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','accept':'application/json'},...(body===undefined?{}:{body})});
 }
 async function boundedJson(response,max){
  const declared=response.headers.get('content-length');if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>max))throw Error('body');
