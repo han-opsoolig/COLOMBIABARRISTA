@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#102322">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Montanini en realidad aumentada | Colombia Barrista</title>
 <link rel="canonical" href="https://colombiabarrista.com.co/tarjetas/montanini-ar">
-<link rel="stylesheet" href="./montanini-ar-piloto.css">
-<script type="module" src="./montanini-ar-piloto.js?v=r02-2"></script>
+<link rel="stylesheet" href="./montanini-ar-piloto.css?v=3">
+<script type="module" src="./montanini-ar-piloto.js?v=r02-4"></script>
+<link rel="stylesheet" href="./montanini-card-ar.css?v=2">
+<script type="module" src="./montanini-card-ar.mjs?v=2"></script>
 </head>
 <body><main>
 <header><p class="brand">COLOMBIA BARRISTA <span>· ESTADIOS</span></p>
@@ -16,12 +19,22 @@
 <p>Estadio Américo Montanini · Bucaramanga<br><strong>Piloto 3D R02</strong> · reconstrucción visual, no réplica certificada.</p></header>
 <section aria-labelledby="ra-title" id="ra">
 <h2 id="ra-title">Realidad aumentada</h2>
+<div class="card-ar-entry" id="escaneo">
+  <p class="card-ar-kicker">Experiencia anclada a tu tarjeta física</p>
+  <h3>El estadio aparece encima de tu tarjeta</h3>
+  <p>Ya escaneaste el QR. Pulsa el botón, permite la cámara posterior y apunta a la <strong>cara completa impresa</strong> que contiene el logo y el estadio. La cara completa es el marcador; el QR sólo abre esta página. Cuando se reconozca, podrás mover, girar y ampliar el estadio sobre la tarjeta.</p>
+  <button type="button" class="primary card-ar-primary" id="card-ar-start" aria-controls="card-ar-dialog">Escanear tarjeta con cámara</button>
+  <p id="card-ar-status" role="status" aria-live="polite">La cámara no se ha abierto.</p>
+  <p class="help">Si no se reconoce la imagen, prueba el <a href="/tarjetas/montanini-qr-anclado">modo QR central</a>. No se graba ni transmite tu cámara.</p>
+</div>
+<h3>Alternativas sin reconocimiento de tarjeta</h3>
 <p id="platform">En Android, abre en Chrome. En iPhone, usa Safari.</p>
 <p id="fallback" hidden role="status">La cámara puede no estar disponible aquí. Abre Chrome o Safari fuera de otras aplicaciones y revisa la compatibilidad del teléfono. También puedes ver el estadio sin cámara.</p>
 <div class="actions">
 <a class="primary" id="android" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-ar-r02.glb&amp;mode=ar_only&amp;title=Estadio%20Am%C3%A9rico%20Montanini%20R02#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-ar%3Fra%3Dno-disponible%23ra;end">Abrir cámara · Android</a>
 <a class="primary" id="apple" aria-label="Abrir cámara · iPhone o iPad" rel="ar" href="./montanini-ar-r02.usdz"><img src="./montanini-ar-r02.jpg" width="56" height="42" alt=""></a>
 <button id="preview" type="button">Girar el estadio en 3D</button>
+<button id="xr-preview" type="button" hidden>Preparar cámara · WebXR</button>
 </div>
 <ol><li>Toca «Abrir cámara» o «Ver en mi espacio» y permite la cámara si te lo pide.</li><li>Mueve despacio el teléfono apuntando a una mesa o al piso con buena luz.</li><li>Toca la superficie para colocar el estadio. No tiene que estar encima del QR.</li></ol>
 <p class="help">El QR abre esta página desde una tarjeta impresa o una pantalla. No inicia la cámara por sí solo. Si estás aquí, no necesitas escanear otra vez.</p>
@@ -29,10 +42,29 @@
 </section>
 <figure id="figure">
 <img id="cover" src="./montanini-ar-r02.jpg" width="1450" height="1100" alt="Maqueta del Montanini con la cubierta occidental y las graderías tricolor" fetchpriority="high">
-<div id="viewer" hidden><button id="close" aria-label="Cerrar la pantalla completa" type="button">✕ Cerrar</button></div>
+<div id="viewer" hidden><button id="close" aria-label="Cerrar la pantalla completa" type="button">✕ Cerrar</button><p id="viewer-status" aria-hidden="true" hidden></p><canvas id="r02-canvas" hidden role="img" aria-label="Modelo R02 interactivo, gira y acerca la maqueta"></canvas><div id="r02-tools" role="group" aria-label="Controles del modelo R02" hidden><button type="button" data-r02="left" aria-label="Girar a la izquierda">←</button><button type="button" data-r02="right" aria-label="Girar a la derecha">→</button><button type="button" data-r02="in" aria-label="Acercar">+</button><button type="button" data-r02="out" aria-label="Alejar">−</button><button type="button" data-r02="reset">Restaurar</button></div></div>
 <figcaption>Modelo navegable R02. Cupo, fachada y dimensiones no certificados.</figcaption>
 </figure>
 <p id="status" role="status" aria-live="polite"></p>
 <footer><a href="./montanini-ar-activa.png">Guardar tarjeta con QR</a> · <a href="./montanini">Ver ficha del estadio</a> · <a href="./montanini-ar-fuentes.html">Fuentes y compatibilidad</a></footer>
-</main></body>
+</main>
+<dialog id="card-ar-dialog" aria-modal="true" aria-label="Realidad aumentada anclada a la tarjeta Montanini">
+ <div id="card-ar-stage" role="region" tabindex="0" aria-label="Vista de cámara interactiva; flechas mueven, Q y E giran, más y menos amplían"></div><div class="card-ar-guide" aria-hidden="true"></div>
+ <header class="card-ar-bar"><strong>Montanini · RA en tarjeta</strong><button type="button" id="card-ar-close" aria-label="Cerrar cámara">× Cerrar cámara</button></header>
+ <div class="card-ar-hud">
+ <p id="card-ar-live" role="status" aria-live="polite">Preparando…</p>
+ <div id="card-ar-controls" role="group" hidden aria-label="Controles de la maqueta">
+  <div class="card-ar-modes" role="group" aria-label="Modo de arrastre"><button type="button" id="card-ar-move-mode" aria-pressed="true">✥ Mover</button><button type="button" id="card-ar-rotate-mode" aria-pressed="false">↻ Girar</button></div>
+  <p id="card-ar-gesture-hint">Arrastra para mover · dos dedos para acercar</p>
+  <div class="card-ar-buttons">
+   <button type="button" id="card-ar-left" aria-label="Girar a la izquierda">↶</button><button type="button" id="card-ar-right" aria-label="Girar a la derecha">↷</button>
+   <button type="button" id="card-ar-smaller" aria-label="Reducir">−</button><button type="button" id="card-ar-larger" aria-label="Ampliar">+</button>
+   <button type="button" id="card-ar-center" aria-label="Centrar y restaurar maqueta">Centrar</button>
+  </div>
+  <button type="button" id="card-ar-recalibrate">Recalibrar tarjeta</button>
+ </div>
+ <a id="card-ar-qr-fallback" href="/tarjetas/montanini-qr-anclado">Modo QR central (alternativo)</a>
+ </div>
+</dialog>
+</body>
 </html>
