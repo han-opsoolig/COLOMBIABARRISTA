@@ -12,13 +12,8 @@
       "CB_GAME_ENV": "staging",
       "CB_GAME_GATEWAY_ENABLED": "0",
       "CB_GAME_DEVICE_ENABLED": "0",
-      "CB_GAME_STAGING_ENABLED": "1",
-      "CB_GAME_STAGING_EPHEMERAL_VAULT": "1",
-      "CB_GAME_STAGING_ORIGIN": "https://codex-p0-sso-device-candidate-20261225-colombiabarrista.promotoresdeculturabga.workers.dev",
-      "CB_GAME_STAGING_PROJECT_REF": "gltchebgbopeppejhevi",
-      "CB_GAME_SUPABASE_URL": "https://gltchebgbopeppejhevi.supabase.co",
-      "CB_GAME_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr",
-      "CB_GAME_STAGING_ALLOWED_UID_HASHES": "gsB4fNIIKD-gnoprlnX9d4SogSFFycHK4736w6T9b5Y,yZztXJAhEVq4WlwZSO0vpr59HU0xU3ZeZST-jMD6vYs"
+      "CB_GAME_STAGING_ENABLED": "0",
+      "CB_GAME_STAGING_EPHEMERAL_VAULT": "0"
     },
     "durable_objects": {
       "bindings": [
