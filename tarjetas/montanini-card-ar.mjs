@@ -1,6 +1,7 @@
 // MindAR 1.2.5 pinned WebAR. Same-origin assets, rear video only, user gesture only.
 // The adapter owns the MediaStream because the upstream stop() assumes a fully initialized
 // controller; it also stops late-granted tracks on dismissal or tab exit.
+import {installModelGestures} from './montanini-card-gestures.mjs?v=1';
 export const TARGET='/tarjetas/montanini-card-r02.mind';
 export const TARGET_SHA='917aae5a58be7bc36e98b5992f8adce7c4a4c9665f7c29842ff83a7ea7775d94';
 export const MODEL='/tarjetas/montanini-ar-r02.glb';
@@ -68,6 +69,8 @@ function cleanup(ctx,force=false){
  if(!ctx.abort.signal.aborted)ctx.abort.abort();
  const engine=ctx.engine;try{engine?.renderer?.setAnimationLoop(null);}catch{}
  if(ctx.anchor){ctx.anchor.group.visible=false;ctx.anchor.onTargetFound=null;ctx.anchor.onTargetLost=null;ctx.anchor.onTargetUpdate=null;}
+ if(ctx.gestures){ctx.gestures.dispose();ctx.gestures=null;}
+ if(ctx.pose)ctx.pose.visible=false;
  if(ctx.model)ctx.model.visible=false;
  // Always stop camera even if upstream stop cannot run (pending consent or initialization).
  for(const stream of new Set([ctx.stream,ctx.video?.srcObject,engine?.video?.srcObject]))stopTracks(stream);ctx.stream=null;
@@ -93,11 +96,12 @@ export function installCardAR(doc=document,{loadRuntime=()=>import('./webar-vend
  const $=id=>doc.getElementById(id),start=$('card-ar-start'),dialog=$('card-ar-dialog'),stage=$('card-ar-stage'),outside=$('card-ar-status'),inside=$('card-ar-live'),close=$('card-ar-close'),fallback=$('card-ar-qr-fallback');
  if(!start||!dialog||!stage||!outside||!inside||!close)return;
  let current=null,starting=false,generation=0;
+ const controls=$('card-ar-controls');
  const say=(text,state)=>{outside.textContent=text;inside.textContent=text;dialog.dataset.cardState=state;};
  const show=()=>{if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');doc.body.classList.add('cb-card-ar-open');close.focus();};
  const conceal=()=>{if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');doc.body.classList.remove('cb-card-ar-open');};
  function end(message='Cámara cerrada. El modelo 3D permanece disponible.',restoreFocus=true){
-  generation++;const ctx=current;current=null;cleanup(ctx);stage.replaceChildren();conceal();say(message,'stopped');if(!starting)start.disabled=false;
+  generation++;const ctx=current;current=null;cleanup(ctx);if(controls)controls.hidden=true;stage.replaceChildren();conceal();say(message,'stopped');if(!starting)start.disabled=false;
   if(restoreFocus)start.focus({preventScroll:true});
  }
  function errorMessage(err){
@@ -127,22 +131,34 @@ export function installCardAR(doc=document,{loadRuntime=()=>import('./webar-vend
    engine.renderer.setPixelRatio(Math.min(1.5,globalThis.devicePixelRatio||1));
    const anchor=engine.addAnchor(0);ctx.anchor=anchor;
    const model=await loadModel(runtime,modelBytes);if(!active()){releaseModel(model);throw ABORT();}ctx.model=model;
-   // R02 is Y-up. Tilt onto XY target plane; positive model height rises above the card.
-   model.rotation.x=Math.PI/2;model.scale.setScalar(.8);model.position.set(0,-.12,.012);model.visible=false;anchor.group.add(model);
+   // MindAR clears the tracker anchor on loss. A separate scene group retains only the last
+   // verified matrix; never present a lost/frozen pose as live tracking.
+   const pose=new runtime.THREE.Group();pose.matrixAutoUpdate=false;pose.visible=false;ctx.pose=pose;ctx.hasPose=false;
+   const placement=new runtime.THREE.Group();pose.add(placement);engine.scene.add(pose);
+   model.rotation.x=Math.PI/2;model.position.set(0,0,.012);model.visible=true;placement.add(model);
+   function apply(p){placement.position.set(p.x,p.y,0);placement.rotation.z=p.angle;placement.scale.setScalar(p.scale);}
+   function syncPose(){if(!active()||!anchor.visible)return;pose.matrix.copy(anchor.group.matrix);pose.matrixWorldNeedsUpdate=true;pose.visible=true;ctx.hasPose=true;}
+   function recalibrate(){pose.visible=false;ctx.hasPose=false;say('Recalibrando… encuadra toda la cara impresa, no sólo el QR.','searching');
+     if(anchor.visible){syncPose();say('Tarjeta reconocida · arrastra, gira o acerca el estadio.','found');}
+   }
+   function enableGestures(){if(ctx.gestures)return;
+     ctx.gestures=installModelGestures({doc,stage,controls,engine,pose,placement,THREE:runtime.THREE,isReady:()=>active()&&ctx.hasPose,apply,recalibrate});
+   }
    const light=new runtime.THREE.HemisphereLight(0xffffff,0x54634e,2.1),sun=new runtime.THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-2,3,4);engine.scene.add(light,sun);
-   anchor.onTargetFound=()=>{if(active()){model.visible=true;say('Tarjeta reconocida · estadio R02 anclado. Inclina el teléfono para ver las tribunas.','found');}};
-   anchor.onTargetLost=()=>{model.visible=false;if(active())say('Tarjeta fuera de vista. Vuelve a encuadrar la imagen completa.','lost');};
+   anchor.onTargetFound=()=>{if(active()){syncPose();enableGestures();say('Tarjeta reconocida · arrastra, gira o acerca el estadio.','found');}};
+   anchor.onTargetUpdate=()=>{if(active()&&anchor.visible){syncPose();if(dialog.dataset.cardState!=='found'){enableGestures();say('Tarjeta reconocida · arrastra, gira o acerca el estadio.','found');}}};
+   anchor.onTargetLost=()=>{if(active()){say('Tarjeta fuera de vista · última posición fija, sin seguimiento. Vuelve a encuadrar toda la tarjeta.','lost');}};
    say('Permite la cámara posterior. Después apunta a la cara completa de la tarjeta, no sólo al QR.','permission');
    // Pinned 1.2.5 wrapper calls _startVideo then its genuine image tracker _startAR.
    // Own the camera phase so denied/late permissions can be cleaned deterministically.
    await requestRearCamera(ctx,engine,stage,{media,doc});if(!active())throw ABORT(); 
    engine._startVideo=async()=>{}; // Already obtained the one stream above; avoid double request.
-   say('Buscando la tarjeta impresa… encuadra el logo y el estadio completos.','searching');
+   say('Busca toda la cara impresa dentro del marco. No centres sólo el QR.','searching');
    ctx.initializing=true;engineTask=engine.start();
    engineTask.then(()=>{ctx.initializing=false;if(!active())cleanup(ctx,true);},()=>{ctx.initializing=false;if(!active())cleanup(ctx,true);});
    await withTimeout(engineTask,20000,ctx.abort.signal);if(!active())throw ABORT();
    engine.renderer.setAnimationLoop(()=>{if(active())try{engine.renderer.render(engine.scene,engine.camera);}catch{end('El renderizado RA se interrumpió; la cámara se cerró. Prueba el modo QR central.');}});
-   if(dialog.dataset.cardState!=='found')say('Buscando la tarjeta impresa… mantén la cara completa en el encuadre.','searching');
+   if(dialog.dataset.cardState!=='found')say('Busca toda la cara impresa dentro del marco. Mantén buena luz y evita reflejos.','searching');
   }catch(err){if(active())end(errorMessage(err));else cleanup(ctx);}
   finally{starting=false;start.disabled=!!current;}
  });

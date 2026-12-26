@@ -32,3 +32,23 @@ test('assets exact, image tracking begins only by gesture, native & QR fallback 
  assert.match(j,/pagehide/);assert.match(j,/visibilitychange/);assert.match(j,/model\.visible=false/);
  assert.doesNotMatch(j,/https?:\/\//);
 });
+
+import {initialPlacement,adjustPlacement} from './tarjetas/montanini-card-gestures.mjs';
+test('gesture transformations are finite, bounded and reset exactly',()=>{
+ let p=initialPlacement();const orig={...p};
+ p=adjustPlacement(p,'move',.2,-.3);assert.equal(p.x,.2);assert.equal(p.y,-.3);
+ p=adjustPlacement(p,'rotate',Math.PI/2);assert.ok(Math.abs(p.angle-Math.PI/2)<1e-12);
+ p=adjustPlacement(p,'zoom',2);assert.equal(p.scale,1.9);
+ p=adjustPlacement(p,'move',10,-10);assert.equal(p.x,1.1);assert.equal(p.y,-1.1);
+ p=adjustPlacement(p,'zoom',.001);assert.equal(p.scale,.4);
+ assert.deepEqual(adjustPlacement(p,'move',Infinity,0),p);
+ assert.deepEqual(adjustPlacement(p,'reset'),orig);
+});
+test('full card pose holds only last verified transform and can recalibrate; controls are explicit',()=>{
+ const h=fs.readFileSync('tarjetas/montanini-ar.html','utf8'),j=fs.readFileSync('tarjetas/montanini-card-ar.mjs','utf8'),g=fs.readFileSync('tarjetas/montanini-card-gestures.mjs','utf8');
+ for(const id of ['controls','move-mode','rotate-mode','left','right','smaller','larger','center','recalibrate'])assert.match(h,new RegExp('id="card-ar-'+id+'"'));
+ assert.match(j,/pose\.matrix\.copy\(anchor\.group\.matrix\)/);assert.match(j,/if\(!active\(\)\|\|!anchor\.visible\)return/);
+ assert.match(j,/última posición fija, sin seguimiento/);assert.match(j,/function recalibrate\(\)\{pose\.visible=false/);
+ assert.match(g,/pointerdown/);assert.match(g,/pointercancel/);assert.match(g,/ray\.ray\.intersectPlane/);
+ assert.match(g,/now\.dist\/previous\.dist/);assert.doesNotMatch(g,/getUserMedia|fetch\(/);
+});
