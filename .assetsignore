@@ -28,3 +28,6 @@ test-stadium-catalog.cjs
 tarjetas/README.md
 test-textured-glb.mjs
 test-montanini-ra.cjs
+
+dj-pro-engine.test.cjs
+DJ-PRO-CABINA.md
