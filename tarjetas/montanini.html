@@ -16,14 +16,14 @@
   <link rel="stylesheet" href="/montanini-visor.css">
   <script type="module" src="/montanini-visor.js?v=r01-2"></script>
   <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
-  <script type="module" src="/tarjetas/montanini-ra.js"></script>
+  <script type="module" src="/tarjetas/montanini-ra.js?v=r02-2"></script>
   <script type="module" src="/tarjetas/montanini-qr-entrada.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-vertical.css">
   <script type="module" src="/tarjetas/montanini-coleccion.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-qr-portal.css">
   <script type="module" src="/tarjetas/montanini-qr-portal.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-edicion-tribuna.css?v=2">
-  <link rel="stylesheet" href="/tarjetas/montanini-edicion-neon.css?v=1">
+  <link rel="stylesheet" href="/tarjetas/montanini-edicion-neon.css?v=3">
 </head>
 <body class="coleccion">
 <a class="skip" href="#contenido">Ir a la tarjeta</a>
@@ -80,6 +80,10 @@
       </button>
   </div>
   <p class="coleccion-estado" id="coleccion-estado" role="status">Cara de datos · 01 / 02</p>
+  <nav class="coleccion-pie coleccion-experiencias" aria-label="Experiencias del estadio">
+    <a class="primario" id="ra-directo" href="#ra">Ver estadio en mi espacio · RA</a>
+    <a id="visor-directo" href="#visor">Ver maqueta 3D sin cámara</a>
+  </nav>
   <nav class="coleccion-pie" aria-label="Colombia Barrista">
     <a class="primario" href="/#auth-section">Entrar a Colombia Barrista</a>
     <a href="/tarjetas/montanini-vertical-a4.pdf" download>Imprimir la tarjeta</a>
@@ -89,7 +93,9 @@
       <div><p class="qr-portal-dialog__serie">PORTAL ESTADIO · 001</p><h2 id="qr-portal-titulo">Cargar QR</h2></div>
       <button class="qr-portal-dialog__cerrar" id="qr-portal-cerrar" aria-label="Cerrar lector QR" type="button" autofocus>×</button>
     </header>
-    <p>Carga una foto o captura del QR central del Montanini. La cámara solo se usará si luego abres el estadio en tu espacio.</p>
+    <p>Si ya estás en esta tarjeta, no necesitas escanear el QR para ver el estadio en realidad aumentada.</p>
+    <p><a class="primario" id="qr-directo-ra" href="/tarjetas/montanini-ar">Ir a realidad aumentada sin cargar QR</a></p>
+    <p>Alternativamente, carga una foto o captura del QR central del Montanini. La imagen se lee en tu dispositivo.</p>
     <div class="qr-load" id="qr-load" hidden>
       <input class="solo-lector" id="qr-file" type="file" accept="image/*" aria-describedby="qr-status">
       <label class="qr-portal-dialog__archivo" for="qr-file">Elegir foto o captura del QR</label>
@@ -126,15 +132,16 @@
   </section>
 
   <section class="ra" id="ra" aria-labelledby="ra-titulo">
-      <h2 id="ra-titulo" tabindex="-1">Ver la maqueta en realidad aumentada</h2>
+      <h2 id="ra-titulo" tabindex="-1">Ver el estadio en mi espacio · Realidad aumentada</h2>
       <p>Coloca una maqueta aproximada del Montanini en una superficie plana. No está a escala real. La cámara solo se usa cuando la solicitas desde la experiencia de realidad aumentada.</p>
-      <p id="ra-fallback" role="status" hidden>Este intento no abrió la realidad aumentada. Puedes seguir con la maqueta 3D en esta página sin usar la cámara.</p>
+      <p id="ra-fallback" role="status" hidden>La realidad aumentada puede no estar disponible aquí. Abre esta tarjeta en Chrome (Android) o Safari (iPhone); si tu dispositivo no es compatible, sigue con la maqueta 3D sin cámara.</p>
+      <p id="ra-platform">Usa un celular compatible con RA. El modelo R02 se coloca en una superficie plana; no es una maqueta a escala real.</p>
       <div id="ra-android" hidden>
         <p>En Android, abre esta tarjeta en Chrome y toca el botón. Se necesita un teléfono compatible con ARCore y Servicios de Google Play para RA al día.</p>
-        <a class="ra-link" id="ra-android-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-mesa.glb&amp;mode=ar_only&amp;title=Estadio+Am%C3%A9rico+Montanini#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%3Fra%3Dno-disponible%23ra;end;">Abrir realidad aumentada en Android</a>
+        <a class="ra-link" id="ra-android-link" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini-ar-r02.glb&amp;mode=ar_only&amp;title=Estadio+Am%C3%A9rico+Montanini#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fcolombiabarrista.com.co%2Ftarjetas%2Fmontanini%3Fra%3Dno-disponible%23ra;end;">Abrir cámara · Android</a>
         <details id="ra-android-recovery">
           <summary>¿El enlace está abierto dentro de otra app?</summary>
-          <p>Si llegaste desde WhatsApp, ChatGPT u otra aplicación, busca «Abrir en el navegador» en su menú. Si no ves esa opción, copia este enlace y ábrelo en Chrome. Luego toca «Abrir realidad aumentada en Android».</p>
+          <p>Si llegaste desde WhatsApp, ChatGPT u otra aplicación, busca «Abrir en el navegador» en su menú. Si no ves esa opción, copia este enlace y ábrelo en Chrome. Luego toca «Abrir cámara · Android».</p>
           <label for="ra-address">Enlace HTTPS de esta tarjeta</label>
           <input id="ra-address" type="url" readonly value="https://colombiabarrista.com.co/tarjetas/montanini#ra">
           <button type="button" id="ra-copy" hidden>Copiar enlace para abrir en Chrome</button>
@@ -143,10 +150,18 @@
       </div>
       <a href="#visor" id="ra-viewer-link">Abrir el visor 3D sin cámara</a>
       <div data-montanini-quicklook hidden>
-        <p id="montanini-quicklook-label">Ver en tu espacio con iPhone o iPad</p>
-        <a rel="ar" class="ra-quicklook" href="/tarjetas/montanini-mesa.usdz" aria-labelledby="montanini-quicklook-label">
-          <img src="/montanini-r01-560.webp" width="560" height="357" loading="lazy" alt="Abrir la maqueta del Montanini en Quick Look">
+        <p id="montanini-quicklook-label">Abrir cámara · iPhone o iPad</p>
+        <a rel="ar" class="ra-quicklook" href="/tarjetas/montanini-ar-r02.usdz" aria-labelledby="montanini-quicklook-label">
+          <img src="/tarjetas/montanini-ar-r02.jpg" width="1450" height="1100" loading="lazy" alt="Abrir cámara · iPhone o iPad">
         </a>
+      </div>
+      <p id="ra-web-help">Si estás en otra aplicación, abre el menú y elige «Abrir en Chrome» o «Abrir en Safari». <a href="/tarjetas/montanini-ar">Abrir la experiencia RA del QR</a>.</p>
+      <div class="ra-r02-panel">
+        <h3>Modelo R02 interactivo</h3>
+        <p>Gira la misma maqueta que se usa en RA. Con un navegador compatible, el botón del visor permite abrir WebXR con la cámara.</p>
+        <button type="button" class="ra-link" id="ra-r02-start" aria-controls="ra-r02-view">Abrir modelo R02 en 3D / WebXR</button>
+        <div class="ra-r02-view" id="ra-r02-view" hidden><img id="ra-r02-poster" src="/tarjetas/montanini-ar-r02.jpg" width="1450" height="1100" loading="lazy" alt="Vista de la maqueta R02 sin cámara"></div>
+        <p id="ra-r02-status" role="status" aria-live="polite"></p>
       </div>
   </section>
 

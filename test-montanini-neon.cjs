@@ -4,7 +4,7 @@ const html=fs.readFileSync('tarjetas/montanini.html','utf8');
 const css=fs.readFileSync('tarjetas/montanini-edicion-neon.css','utf8');
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 test('new art uses exact logo asset on both faces and keeps all functional layers',()=>{
- assert.match(html,/montanini-edicion-neon\.css\?v=1/);
+ assert.match(html,/montanini-edicion-neon\.css\?v=3/);
  assert.equal((html.match(/colombia-barrista-escudo\.webp/g)||[]).length,2);
  for(const file of ['montanini-neon-frente.svg','montanini-neon-reverso.svg']){
   assert.ok(html.includes('/tarjetas/'+file));const art=fs.readFileSync('tarjetas/'+file,'utf8');
