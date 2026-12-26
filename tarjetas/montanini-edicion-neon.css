@@ -69,3 +69,5 @@ body.coleccion {
 
 .coleccion .ra-r02-view>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:#172b25;}
 .coleccion .ra-r02-view>img[hidden]{display:none!important;}
+
+.coleccion #ra-xr-start{margin-left:.35rem;}

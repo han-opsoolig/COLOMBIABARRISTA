@@ -14,16 +14,16 @@
   <meta property="og:image" content="https://colombiabarrista.com.co/tarjetas/montanini-vertical-dron.webp">
   <link rel="stylesheet" href="/tarjetas/montanini.css">
   <link rel="stylesheet" href="/montanini-visor.css">
-  <script type="module" src="/montanini-visor.js?v=r01-2"></script>
+  <script type="module" src="/montanini-visor.js?v=r02-3"></script>
   <script type="module" src="/tarjetas/montanini-quicklook.js"></script>
-  <script type="module" src="/tarjetas/montanini-ra.js?v=r02-2"></script>
+  <script type="module" src="/tarjetas/montanini-ra.js?v=r02-3"></script>
   <script type="module" src="/tarjetas/montanini-qr-entrada.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-vertical.css">
   <script type="module" src="/tarjetas/montanini-coleccion.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-qr-portal.css">
   <script type="module" src="/tarjetas/montanini-qr-portal.js"></script>
   <link rel="stylesheet" href="/tarjetas/montanini-edicion-tribuna.css?v=2">
-  <link rel="stylesheet" href="/tarjetas/montanini-edicion-neon.css?v=3">
+  <link rel="stylesheet" href="/tarjetas/montanini-edicion-neon.css?v=4">
 </head>
 <body class="coleccion">
 <a class="skip" href="#contenido">Ir a la tarjeta</a>
@@ -111,14 +111,14 @@
     <p>Acércate a las tribunas, la cancha y la cubierta occidental. Es una maqueta de desarrollo, no un levantamiento exacto ni una partida del juego.</p>
   <figure class="mont-figure">
     <div class="mont-stage" id="mont-stage">
-      <picture id="mont-foto"><source media="(max-width: 620px)" srcset="/montanini-r01-560.webp"><img src="/montanini-r01-1080.webp" width="1080" height="688" loading="lazy" decoding="async" alt="Vista aérea de la maqueta del Montanini: cancha verde al centro, graderías de colores, cubierta occidental y torres de iluminación."></picture>
-      <canvas id="mont-canvas" role="img" aria-label="Modelo tridimensional del estadio Montanini. Cancha al centro, graderías alrededor y cubierta occidental." hidden></canvas>
+      <picture id="mont-foto"><img src="/tarjetas/montanini-ar-r02.jpg" width="1450" height="1100" loading="lazy" decoding="async" alt="Vista aérea del modelo R02: cancha verde, graderías y cubierta occidental."></picture>
+      <canvas id="mont-canvas" data-mont-model="r02" role="img" aria-label="Modelo tridimensional del estadio Montanini. Cancha al centro, graderías alrededor y cubierta occidental." hidden></canvas>
     </div>
-    <figcaption>Imagen del modelo del proyecto. Las proporciones representan una maqueta de desarrollo.</figcaption>
+    <figcaption>Modelo R02 de la tarjeta y la realidad aumentada; maqueta de desarrollo, no réplica métrica.</figcaption>
   </figure>
   <div class="mont-actions" id="mont-actions" hidden>
     <button type="button" class="mont-primary" id="mont-start" aria-controls="mont-stage mont-tools">Abrir vista 3D</button>
-    <span id="mont-hint">Carga el modelo al pulsar (aprox. 650 kB).</span>
+    <span id="mont-hint">Carga el mismo modelo R02 de realidad aumentada al pulsar (aprox. 6 MB).</span>
   </div>
   <div class="mont-tools" id="mont-tools" role="group" aria-label="Controles de la maqueta 3D" hidden>
     <button type="button" data-mont-action="left">Girar izquierda</button>
@@ -158,8 +158,9 @@
       <p id="ra-web-help">Si estás en otra aplicación, abre el menú y elige «Abrir en Chrome» o «Abrir en Safari». <a href="/tarjetas/montanini-ar">Abrir la experiencia RA del QR</a>.</p>
       <div class="ra-r02-panel">
         <h3>Modelo R02 interactivo</h3>
-        <p>Gira la misma maqueta que se usa en RA. Con un navegador compatible, el botón del visor permite abrir WebXR con la cámara.</p>
-        <button type="button" class="ra-link" id="ra-r02-start" aria-controls="ra-r02-view">Abrir modelo R02 en 3D / WebXR</button>
+        <p>Gira la misma maqueta que se usa en RA, incluso en un navegador sin WebGL mediante el modo de compatibilidad. WebXR utiliza la cámara sólo si tu dispositivo lo admite.</p>
+        <button type="button" class="ra-link" id="ra-r02-start" aria-controls="visor">Abrir modelo R02 en 3D</button>
+        <button type="button" class="ra-link" id="ra-xr-start" aria-controls="ra-r02-view" hidden>Preparar cámara · WebXR</button>
         <div class="ra-r02-view" id="ra-r02-view" hidden><img id="ra-r02-poster" src="/tarjetas/montanini-ar-r02.jpg" width="1450" height="1100" loading="lazy" alt="Vista de la maqueta R02 sin cámara"></div>
         <p id="ra-r02-status" role="status" aria-live="polite"></p>
       </div>

@@ -22,7 +22,7 @@ viewerLink?.addEventListener('click',event=>{
   if(location.hash!=='#visor')history.replaceState(history.state,'','#visor');
   get('visor')?.scrollIntoView({block:'start',behavior:'instant'});
   viewerStart.focus({preventScroll:true});
-  viewerStart.click();
+  if(get('mont-canvas')?.hidden!==false)viewerStart.click();
 });
 const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
 if(android&&recovery){
@@ -47,7 +47,7 @@ if(platform){
  else if(ios)platform.textContent='iPhone o iPad: abre en Safari y toca la maqueta de Quick Look si está disponible.';
  else platform.textContent='Para usar la cámara de RA, usa un teléfono compatible. En esta pantalla puedes ver el estadio en 3D sin cámara.';
 }
-const r02Btn=get('ra-r02-start'),r02Host=get('ra-r02-view'),r02Status=get('ra-r02-status'),r02Poster=get('ra-r02-poster');
+const r02Btn=get('ra-r02-start'),xrBtn=get('ra-xr-start'),r02Host=get('ra-r02-view'),r02Status=get('ra-r02-status'),r02Poster=get('ra-r02-poster');
 function supportsWebGL2(){
  let context;
  try{context=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:false});return !!context;}
@@ -57,12 +57,21 @@ function supportsWebGL2(){
 
 let r02View=null,r02Loading=false;
 const r02Message=message=>{if(r02Status)r02Status.textContent=message;};
-r02Btn?.addEventListener('click',async()=>{
+r02Btn?.addEventListener('click',()=>{
+ if(viewerStart?.closest('.mont-actions')?.hidden===false){
+   get('visor')?.scrollIntoView({block:'start'});
+   r02Message('El visor de esta tarjeta utiliza el mismo modelo R02, sin cámara.');
+   if(get('mont-canvas')?.hidden!==false)viewerStart.click();
+   else viewerStart.focus({preventScroll:true});
+ }else{r02Message('El visor no está listo. Abre el enlace de la experiencia RA del QR para ver el mismo modelo.');}
+});
+if(xrBtn&&navigator.xr?.isSessionSupported){navigator.xr.isSessionSupported('immersive-ar').then(ok=>{xrBtn.hidden=!(ok&&supportsWebGL2());}).catch(()=>{});}
+xrBtn?.addEventListener('click',async()=>{
  if(r02Loading||!r02Host)return;
  if(r02View){r02Host.scrollIntoView({block:'nearest'});return;}
  r02Host.hidden=false;if(r02Poster)r02Poster.hidden=false;
  if(!supportsWebGL2()){r02Message('El visor 3D WebGL no está disponible en este navegador. Ves la imagen del R02; usa un dispositivo compatible o las opciones RA de arriba.');return;}
- r02Loading=true;r02Btn.disabled=true;
+ r02Loading=true;xrBtn.disabled=true;
  r02Message('Cargando el modelo R02…');
  try{
    await import('/tarjetas/model-viewer-4.4.0.min.js');
@@ -77,5 +86,5 @@ r02Btn?.addEventListener('click',async()=>{
    r02View.src='/tarjetas/montanini-ar-r02.glb';
  }catch{
    r02View?.remove();r02View=null;if(r02Poster)r02Poster.hidden=false;r02Message('El visor no está disponible en este navegador. Ves su imagen; usa la experiencia RA del QR o el visor 3D original.');
- }finally{r02Loading=false;r02Btn.disabled=false;}
+ }finally{r02Loading=false;xrBtn.disabled=false;}
 });
