@@ -98,7 +98,8 @@ jobs:
           node --check contacto.js
           node --check ayuda.js
           node --check cabina.js
-          node --test test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs
+          node --check dj-pro-engine.js
+          node --test test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-pro-engine.test.cjs
       - name: Verificar el contrato mínimo de Pedir contacto sin red
         shell: bash
         run: |

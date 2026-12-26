@@ -568,7 +568,7 @@
           </div>
           <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
             <a class="cb-action" href="#dj-programar">Programar la emisora</a>
-            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a>
+            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a><a class="cb-action pro-dj-link--secondary" href="#dj-rehearsal">Mesa de mezclas</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat y moderación</a>
           </nav>
         </header>
         <section class="panel" id="dj-programar" aria-labelledby="dj-programar-title">
@@ -751,17 +751,31 @@
     <template id="dj-template">
       <div class="pro-dj">
         <header class="pro-dj-console-head">
-          <div><p class="pro-dj-kicker">ESTUDIO LOCAL / 2 DECKS</p><h3>Consola de mezcla</h3></div>
+          <div><p class="pro-dj-kicker">ESTUDIO LOCAL / 2 DECKS · NO ESTÁ AL AIRE</p><h3>Mesa Colombia Barrista · PRO</h3></div>
           <button class="cb-action" id="enable" type="button">Activar audio</button>
         </header>
         <p id="message" class="pro-dj-status" role="status"></p>
+        <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Web DJ · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
+        <p id="dj-console-station" class="pro-dj-note">Estado de señal no confirmado.</p><p class="pro-dj-note">Las acciones al aire y AutoDJ conservan los permisos de AzuraCast. Esta mesa es de mezcla local: no inicia transmisión.</p>
         <div class="mix pro-dj-decks" aria-label="Dos decks y mezclador">
           <section class="panel deck pro-dj-deck" id="deckA" aria-label="Deck A"></section>
           <section class="panel mixer pro-dj-mixer" aria-labelledby="pro-dj-mixer-title">
             <h3 id="pro-dj-mixer-title">Mixer</h3>
             <label for="meter">Nivel de salida</label><meter id="meter" min="0" max="1" low="0.3" high="0.75" optimum="0.5" value="0">0</meter>
             <label for="cross">Crossfader <span class="pro-dj-cross-labels" aria-hidden="true"><b>A</b><b>B</b></span><input id="cross" type="range" min="0" max="100" value="50"></label>
+            <label for="cross-curve">Curva crossfader<select id="cross-curve"><option value="smooth">Mezcla suave · potencia constante</option><option value="cut">Corte rápido · scratch</option></select></label>
+            <label class="pro-dj-check"><input id="cross-reverse" type="checkbox"> Invertir crossfader</label>
             <label for="master">Volumen principal<input id="master" type="range" min="0" max="100" value="70"></label>
+            <fieldset class="pro-dj-mastering"><legend>Masterización local</legend>
+              <label>Graves master <input id="master-low" type="range" min="-12" max="6" value="0"></label>
+              <label>Medios master <input id="master-mid" type="range" min="-12" max="6" value="0"></label>
+              <label>Agudos master <input id="master-high" type="range" min="-12" max="6" value="0"></label>
+              <label>Umbral compresor (dB)<input id="comp-threshold" type="range" min="-40" max="-3" value="-12"></label>
+              <label>Ratio compresor<input id="comp-ratio" type="range" min="1" max="20" value="8"></label>
+              <button type="button" id="master-reset">Restablecer master</button>
+              <output id="master-readout">Pico — · Reducción —</output><p class="pro-dj-note" id="latency-status">Latencia: activa audio.</p>
+              <p class="pro-dj-note">Compresión y saturación de seguridad antes de salida. No certifica sonoridad de emisión.</p>
+            </fieldset>
             <fieldset class="pro-dj-monitor">
               <legend>Salidas y CUE</legend>
               <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button></div>
@@ -772,11 +786,23 @@
           </section>
           <section class="panel deck pro-dj-deck" id="deckB" aria-label="Deck B"></section>
         </div>
+        <section class="panel pro-dj-instruments" aria-labelledby="pro-dj-instruments-title">
+          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">INSTRUMENTOS ORIGINALES / ENSAYO</p><h3 id="pro-dj-instruments-title">Pads, teclado y muestras</h3></div><label>Nivel de instrumentos<input id="instrument-level" type="range" min="0" max="100" value="38"></label></div>
+          <div class="pro-dj-pads" aria-label="Pads de percusión"><button type="button" data-pad="kick">Bombo</button><button type="button" data-pad="snare">Caja</button><button type="button" data-pad="hat">Hi-hat</button><button type="button" data-pad="tom">Tom</button></div>
+          <div id="dj-keys" class="pro-dj-keys" role="group" aria-label="Teclado virtual de una octava"></div>
+          <p class="pro-dj-note">Toca una nota o un pad. Sonidos aislados sintetizados, sin melodías precargadas.</p>
+          <div class="pro-dj-actions"><label>Tu muestra A, máx. 10s / 2 MiB<input id="sample-a" type="file" accept="audio/*"></label><button id="sample-play-a" type="button" disabled>Disparar muestra A</button><label>Tu muestra B, máx. 10s / 2 MiB<input id="sample-b" type="file" accept="audio/*"></label><button id="sample-play-b" type="button" disabled>Disparar muestra B</button></div>
+        </section>
+        <section class="panel pro-dj-rec" aria-labelledby="pro-dj-rec-title">
+          <h3 id="pro-dj-rec-title">Grabación privada de mezcla local</h3><p class="pro-dj-note">Solo bus master de esta cabina. Micrófono desactivado mientras se graba. Máximo 10 minutos; no se sube ni transmite.</p>
+          <div class="pro-dj-actions"><button id="record-start" type="button">Iniciar grabación</button><button id="record-stop" type="button" disabled>Detener grabación</button><button id="record-download" type="button" disabled>Descargar grabación</button><output id="record-clock">0:00</output></div><p id="record-status" role="status">Sin grabación.</p>
+        </section>
         <section class="panel pro-dj-voice" aria-labelledby="pro-dj-voice-title">
           <h3 id="pro-dj-voice-title">Micrófono de ensayo</h3>
           <div class="pro-dj-actions"><button id="mic" type="button">Activar micrófono</button> <button id="mute" type="button" disabled>Hablar</button></div>
           <label for="micgain">Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label>
           <label class="pro-dj-check"><input id="duck" type="checkbox" checked> Bajar música al hablar</label>
+          <fieldset><legend>Grabar saludo propio · voz local</legend><p class="pro-dj-note">Activa el micrófono con consentimiento; durante la grabación la voz no se envía al master. Detener libera el micrófono. Máximo 60 segundos.</p><div class="pro-dj-actions"><button id="voice-record" type="button" disabled>Grabar voz</button><button id="voice-stop" type="button" disabled>Detener voz</button><button id="voice-download" type="button" disabled>Descargar voz</button><button id="voice-to-pad" type="button" disabled>Usar saludo corto en muestra A</button></div><audio id="voice-preview" controls preload="none"></audio><p id="voice-record-status" role="status">Sin grabación de voz.</p></fieldset>
         </section>
         <section class="panel pro-dj-library" aria-labelledby="pro-dj-library-title">
           <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">PISTAS / LISTAS PRIVADAS</p><h3 id="pro-dj-library-title">Biblioteca de ensayo</h3></div></div>
@@ -791,7 +817,7 @@
              <button id="queueplay" type="button">Reproducir lista en A</button>
              <button id="queuestop" type="button">Detener lista</button>
           </div>
-          <ol id="queue" class="pro-dj-queue" aria-label="Pistas preparadas"></ol>
+          <label>Buscar en pistas preparadas<input id="queue-search" type="search" maxlength="120" placeholder="Nombre de pista"></label><output id="queue-count"></output><ol id="queue" class="pro-dj-queue" aria-label="Pistas preparadas"></ol><fieldset><legend>Historial de esta sesión (local)</legend><ol id="deck-history" aria-label="Historial de cargas"></ol></fieldset>
           <div class="pro-dj-saved-grid">
             <fieldset><legend>Guardar lista privada</legend>
               <label for="listname">Nombre de lista<input id="listname" maxlength="100"></label>
@@ -815,6 +841,7 @@
     <script src="./supabase-js-2.120.1.js"></script>
 
     <!-- FUNCIONALIDAD DE LA PORTADA -->
+    <script src="./dj-pro-engine.js"></script>
     <script src="./cabina.js"></script>
     <script src="./dj-cloud-panel.js"></script>
     <script src="./live-chat.js"></script>

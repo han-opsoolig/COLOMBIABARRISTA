@@ -66,3 +66,24 @@
 .pro-dj-cloud ul{display:grid;gap:.65rem;margin:0;padding-inline-start:1.25rem}
 .pro-dj-cloud li>.cb-action{margin-inline-start:.5rem;margin-block:.25rem;white-space:normal}
 .pro-dj-cloud li>strong,.pro-dj-cloud li>span{overflow-wrap:anywhere}
+
+/* Mesa CB PRO: diseño original, controles para mouse/pantalla táctil. */
+#cabina-dj .pro-dj{background:linear-gradient(135deg,#0b121e 0%,#15293a 52%,#0b121e 100%);border-radius:0 0 .95rem .95rem}
+#cabina-dj .pro-dj-console-head{border-bottom:1px solid var(--dj-line);padding-bottom:.6rem}
+#cabina-dj .pro-dj-platter{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1fr);align-items:center;gap:.55rem}
+#cabina-dj .pro-dj .jog{width:100%;max-width:10rem;aspect-ratio:1;border-radius:50%;min-height:0;touch-action:none;cursor:ew-resize;box-shadow:inset 0 0 0 6px #1d3544,0 4px 12px #0009}
+#cabina-dj .pro-dj .jog:active:not(:disabled){box-shadow:0 0 0 3px var(--deck-tone),inset 0 0 0 6px #13272e}
+#cabina-dj .pro-dj .scratch-state{display:block;font-size:.74rem;line-height:1.35;color:var(--dj-muted);margin:.35rem 0}
+#cabina-dj .pro-dj .waveform{width:100%;height:64px;background:#0b1220;border:1px solid var(--dj-line);border-radius:.35rem;margin:.65rem 0;cursor:crosshair}
+#cabina-dj .pro-dj-mastering output{display:block;font-size:.79rem;margin:.6rem 0;color:var(--dj-lime);font-variant-numeric:tabular-nums}
+#cabina-dj .pro-dj-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.6rem 0}
+#cabina-dj .pro-dj-pads button{background:linear-gradient(180deg,#284258,#142533);border-color:#71d8ff;min-height:56px;box-shadow:inset 0 -4px #07101b}
+#cabina-dj .pro-dj-pads button:active{background:#71d8ff;color:#111827}
+#cabina-dj .pro-dj-keys{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin:.8rem 0;touch-action:none}
+#cabina-dj .pro-dj-keys button{min-height:80px;padding:.3rem .1rem;border-radius:.2rem .2rem .45rem .45rem;font-size:.74rem;touch-action:none}
+#cabina-dj .pro-dj-keys .white-key{background:#e8ecf3;color:#142033;border:1px solid #98a7bd}
+#cabina-dj .pro-dj-keys .black-key{background:#0c1421;color:#eef3ff;min-height:58px;align-self:start}
+#cabina-dj .pro-dj-keys button[aria-pressed=true]{background:#dcff70;color:#142033}
+#cabina-dj .pro-dj-rec,#cabina-dj .pro-dj-instruments{margin-block:.8rem}
+#cabina-dj #deck-history{max-height:8rem;overflow:auto;font-size:.82rem;color:var(--dj-muted)}
+@media(max-width:39rem){#cabina-dj .pro-dj-keys{grid-template-columns:repeat(7,minmax(0,1fr))}#cabina-dj .pro-dj-keys button{min-height:52px}#cabina-dj .pro-dj-pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
