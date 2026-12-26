@@ -250,6 +250,16 @@
                 <h2 id="account-title" tabindex="-1">Mi cuenta</h2>
                 <p id="sessionEmail"></p>
                 <p id="account-role-status" role="status"></p>
+                <section id="game-device-panel" aria-labelledby="game-device-title">
+                    <h3 id="game-device-title">Vincular el videojuego</h3>
+                    <p>Introduce únicamente el código que aparece en tu propio juego. Al autorizar, ese dispositivo tendrá acceso temporal a tu perfil. Al cerrar la sesión web se revocan las sesiones del juego de esta cuenta.</p>
+                    <form id="game-device-form">
+                        <label for="game-device-code">Código de 10 caracteres</label>
+                        <input id="game-device-code" name="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="11" required pattern="[A-HJ-NP-Z2-9]{5}-?[A-HJ-NP-Z2-9]{5}">
+                        <button type="submit" class="cb-action">Autorizar mi dispositivo</button>
+                    </form>
+                    <p id="game-device-result" role="status" aria-live="polite"></p>
+                </section>
                 <button id="account-role-retry" type="button" class="cb-action" hidden>Volver a comprobar el acceso</button>
                 <section id="account-listener" class="cb-view" hidden aria-labelledby="listener-title">
                     <p class="cb-kicker">Colombia Barrista · Oyente</p>

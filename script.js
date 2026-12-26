@@ -317,6 +317,8 @@ function renderSession(session,force=false){
     el('authTabs').style.display=signedIn?'none':'';
     el('sessionEmail').textContent=signedIn?'Sesión iniciada: '+user.email:'';
     if(!signedIn){
+        if(el('game-device-code'))el('game-device-code').value='';
+        if(el('game-device-result'))el('game-device-result').textContent='';
         currentAccount=null;currentRole=null;++roleSeq;useForcedView=false;clearRole();
         el('account-radio-status').textContent='';
         el('account-radio-player').hidden=true;
@@ -328,6 +330,8 @@ function renderSession(session,force=false){
     el('formRegister').style.display='none';
     useForcedView ||= force;
     if(user.id!==currentAccount){
+        if(el('game-device-code'))el('game-device-code').value='';
+        if(el('game-device-result'))el('game-device-result').textContent='';
         clearRole();currentRole=null;currentAccount=user.id;
         el('account-role-status').textContent='Comprobando el tipo de cuenta…';
     }
@@ -453,14 +457,39 @@ async function handleLogout() {
     const button = document.getElementById('logoutButton');
     button.disabled = true;
     try {
+        // Best-effort revoke game access before ending the web session; never log the token.
+        const {data:gameSession}=await authClient.auth.getSession();
+        let gameRevokeConfirmed=false;
+        if(gameSession?.session?.access_token){
+            try{const response=await fetch('/api/v1/device/revoke',{method:'POST',headers:{Authorization:'Bearer '+gameSession.session.access_token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});gameRevokeConfirmed=response.status===204;}catch{/* Short expiry is the fallback; web logout must proceed. */}
+        }
         const { error } = await authClient.auth.signOut({ scope: 'local' });
         if (error) throw error;
         renderSession(null);
-        showAuthMessage('Sesión cerrada.');
+        showAuthMessage(gameRevokeConfirmed?'Sesión cerrada. Accesos del juego revocados.':'Sesión cerrada. Si había un dispositivo vinculado, su acceso temporal puede durar hasta su vencimiento.');
     } catch (error) { showAuthMessage(authError(error)); }
     finally { button.disabled = false; }
 }
 
+el('game-device-form')?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!authClient||!currentAccount)return;
+    const button=event.currentTarget.querySelector('button'),field=el('game-device-code'),status=el('game-device-result');
+    const user_code=field.value.trim().toUpperCase().replace(/-/g,'');
+    if(!/^[A-HJ-NP-Z2-9]{10}$/.test(user_code)){status.textContent='Comprueba los 10 caracteres del juego.';return;}
+    button.disabled=true;status.textContent='Comprobando tu dispositivo…';
+    const owner=currentAccount;
+    try{
+        const {data,error}=await authClient.auth.getSession();
+        if(error||!data?.session?.access_token||data.session.user.id!==owner||currentAccount!==owner)throw new Error();
+        const response=await fetch('/api/v1/device/approve',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({user_code}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+        if(currentAccount!==owner)return;
+        if(response.ok){status.textContent='Dispositivo autorizado. Continúa en el juego.';field.value='';}
+        else if(response.status===503){status.textContent='La vinculación no está disponible todavía.';}
+        else{status.textContent='No se pudo autorizar. Comprueba el código en tu juego y vuelve a intentarlo.';}
+    }catch{if(currentAccount===owner)status.textContent='No se pudo comprobar tu sesión.';}
+    finally{button.disabled=false;}
+});
 async function initializeAuth() {
     const local = location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     if (location.protocol !== 'https:' && !local) {
