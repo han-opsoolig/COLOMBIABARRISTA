@@ -87,3 +87,11 @@
 #cabina-dj .pro-dj-rec,#cabina-dj .pro-dj-instruments{margin-block:.8rem}
 #cabina-dj #deck-history{max-height:8rem;overflow:auto;font-size:.82rem;color:var(--dj-muted)}
 @media(max-width:39rem){#cabina-dj .pro-dj-keys{grid-template-columns:repeat(7,minmax(0,1fr))}#cabina-dj .pro-dj-keys button{min-height:52px}#cabina-dj .pro-dj-pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Preserve hardware-inspired surface shapes above generic account button styling. */
+#cabina-dj .pro-dj button.disc.jog:not(.cb-action){border-radius:50%;border-color:var(--deck-tone);background:radial-gradient(circle,var(--deck-tone) 0 7%,#111e30 8% 20%,transparent 21%),repeating-radial-gradient(circle,#0a1323 0 3px,#2e415d 4px 5px);color:#f5f7ff}
+#cabina-dj .pro-dj button.disc.jog:not(.cb-action):hover:not(:disabled){background:radial-gradient(circle,var(--deck-tone) 0 7%,#111e30 8% 20%,transparent 21%),repeating-radial-gradient(circle,#101e30 0 3px,#425b78 4px 5px)}
+#cabina-dj .pro-dj .pro-dj-pads button:not(.cb-action){background:linear-gradient(180deg,#284258,#142533);border-color:#71d8ff;min-height:56px}
+#cabina-dj .pro-dj .pro-dj-pads button:not(.cb-action):active{background:#71d8ff;color:#101827}
+#cabina-dj .pro-dj .pro-dj-keys button.white-key:not(.cb-action){background:#e8ecf3;color:#142033;border-color:#98a7bd;border-radius:.2rem .2rem .45rem .45rem}
+#cabina-dj .pro-dj .pro-dj-keys button.black-key:not(.cb-action){background:#0c1421;color:#eef3ff;border-radius:.2rem .2rem .45rem .45rem}
+#cabina-dj .pro-dj .pro-dj-keys button[aria-pressed=true]:not(.cb-action){background:#dcff70;color:#142033}
