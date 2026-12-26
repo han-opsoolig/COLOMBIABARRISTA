@@ -1,3 +1,5 @@
+import {handleGameProfile,handleStageOnlyRequest} from './game-profile-worker.mjs';
+export {ColombiaBarristaGameDeviceRegistry} from './game-profile-worker.mjs';
 import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
 
@@ -139,6 +141,9 @@ export class ColombiaBarristaHourlyCounter{
   }
 }
 export default {async fetch(request,env) {
+  if(env.CB_GAME_ENV==='staging')return handleStageOnlyRequest(request,env);
+  const game=await handleGameProfile(request,env);
+  if(game)return game;
   const stadium=await handleStadiumMedia(request,env.CB_STADIUM_MEDIA);
   if(stadium)return stadium;
   const response=await collector(request,env);

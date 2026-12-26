@@ -28,3 +28,18 @@ test-stadium-catalog.cjs
 tarjetas/README.md
 test-textured-glb.mjs
 test-montanini-ra.cjs
+
+# Game gateway candidate server-only
+game-profile-worker.mjs
+game-profile-worker.test.mjs
+SSO-CANDIDATE-QA.md
+
+game-profile-staging.test.mjs
+.dev.vars*
+.env*
+
+game-stage-lab.mjs
+game-profile-ephemeral.test.mjs
+
+game-stage-policy.mjs
+game-profile-stage-fixture.mjs

@@ -1,0 +1,2 @@
+// Temporary staging policy: exact two synthetic account hashes; not credentials.
+export const STAGE_POLICY=Object.freeze({"origin":"https://codex-p0-sso-device-candidate-20261225-colombiabarrista.promotoresdeculturabga.workers.dev","ref":"gltchebgbopeppejhevi","provider":"https://gltchebgbopeppejhevi.supabase.co","allowed":["gsB4fNIIKD-gnoprlnX9d4SogSFFycHK4736w6T9b5Y","yZztXJAhEVq4WlwZSO0vpr59HU0xU3ZeZST-jMD6vYs"]});
