@@ -20,12 +20,12 @@ function supportsWebGL2(){
  catch{return false;}
  finally{try{context?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}
 }
-const setStatus=text=>{$('status').textContent=text;};
+const setStatus=text=>{$('status').textContent=text;const notice=$('viewer-status');if(notice){notice.textContent=text;notice.hidden=$('viewer').hidden||!text;}};
 const exit=()=>{document.body.classList.remove('full');$('preview').focus();};
 $('close').addEventListener('click',exit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full'))exit();});
 const reveal=()=>{
- $('figure').scrollIntoView({block:'start'});$('viewer').hidden=false;
+ $('figure').scrollIntoView({block:'start'});$('viewer').hidden=false;setStatus($('status').textContent);
  if(matchMedia('(max-width: 800px), (pointer: coarse)').matches){
   document.body.classList.add('full');$('close').focus();
  }

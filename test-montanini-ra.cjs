@@ -97,3 +97,11 @@ test('same R02 on card and QR, optional WebXR only on compatible device',()=>{
  assert.doesNotMatch(code+pilot,/getUserMedia|requestSession|activateAR\(/);
  assert.match(pilot,/threeD\.draw\(\)!==true/);
 });
+
+test('full screen status is above orbit controls, visible and avoids duplicate live announcements',()=>{
+ const h=fs.readFileSync('tarjetas/montanini-ar.html','utf8'),s=fs.readFileSync('tarjetas/montanini-ar-piloto.js','utf8'),c=fs.readFileSync('tarjetas/montanini-ar-piloto.css','utf8'),card=fs.readFileSync('tarjetas/montanini-edicion-neon.css','utf8');
+ assert.match(h,/id="viewer-status" aria-hidden="true" hidden/);
+ assert.match(s,/notice\.hidden=\$\('viewer'\)\.hidden\|\|!text/);
+ assert.match(c,/body\.full #viewer-status\{top:/);
+ assert.match(card,/\.coleccion \.coleccion-visor \.cb-stadium-dialog \.mont-status\{\s*inset:max\(3\.4rem/);
+});

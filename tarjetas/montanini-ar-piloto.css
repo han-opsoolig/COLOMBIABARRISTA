@@ -5,3 +5,6 @@
 #r02-tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;z-index:2;}
 #r02-tools button{min-width:44px;min-height:44px;background:#13231e;color:#ffdf94;padding:.4rem .7rem;}
 #viewer model-viewer[hidden],#r02-tools[hidden],#r02-canvas[hidden]{display:none!important;}
+
+#viewer-status{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;margin:0 auto;max-width:32rem;padding:.35rem .6rem;color:#f8faf2;background:rgba(16,34,26,.86);border-radius:.45rem;line-height:1.35;font-size:.92rem;pointer-events:none;text-align:center;}
+body.full #viewer-status{top:max(64px,calc(env(safe-area-inset-top) + 64px));}
