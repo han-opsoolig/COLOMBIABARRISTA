@@ -52,3 +52,17 @@ test('full card pose holds only last verified transform and can recalibrate; con
  assert.match(g,/pointerdown/);assert.match(g,/pointercancel/);assert.match(g,/ray\.ray\.intersectPlane/);
  assert.match(g,/now\.dist\/previous\.dist/);assert.doesNotMatch(g,/getUserMedia|fetch\(/);
 });
+
+import {defaultManipulation,boundedManipulation,manipulate,dragPlane,projectMatrix} from './tarjetas/montanini-qr-pose.mjs';
+test('QR fallback frozen controls alter only local transform and reset exactly',()=>{
+ const pose=projectMatrix([[170,250],[310,250],[310,390],[170,390]],480,800);assert.ok(pose);
+ const base=new Float32Array(pose.matrix);assert.ok(manipulate(base,defaultManipulation()).every((v,i)=>Math.abs(v-base[i])<1e-7));
+ const t=dragPlane(base,defaultManipulation(),30,-20,480,800);assert.ok(Math.abs(t.x)+Math.abs(t.z)>0);
+ assert.notDeepEqual(manipulate(base,{...t,yaw:.3,scale:1.3}),base);
+ assert.deepEqual(base,pose.matrix);
+ assert.equal(boundedManipulation({x:10,z:-10,yaw:0,scale:999}).scale,2.5);
+ assert.equal(boundedManipulation({x:10,z:-10,yaw:0,scale:999}).x,.8);
+ const h=fs.readFileSync('tarjetas/montanini-qr-anclado.html','utf8'),j=fs.readFileSync('tarjetas/montanini-qr-anclado.mjs','utf8');
+ assert.match(h,/Fijar vista para interactuar/);assert.match(j,/Vista fijada: no sigue la tarjeta ni el teléfono/);
+ assert.match(j,/if\(!pose\)\{hide\(\)/);assert.match(j,/pointercancel/);
+});

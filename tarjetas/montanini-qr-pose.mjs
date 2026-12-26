@@ -27,3 +27,10 @@ export function projectMatrix(corners,w,h){
 }
 export function fromDetection(result,w,h){if(result?.data!==QR_URL)return null;const l=result.location;if(!l)return null;return projectMatrix([l.topLeftCorner,l.topRightCorner,l.bottomRightCorner,l.bottomLeftCorner].map(p=>[p.x,p.y]),w,h)}
 export function project(m,x,y,z,w,h){const q=[x,y,z,1],v=[0,1,2,3].map(i=>q.reduce((n,a,j)=>n+a*m[j*4+i],0));return [(1+v[0]/v[3])*w/2,(1-v[1]/v[3])*h/2,v[2]/v[3]];}
+
+// User transform is on the estimated plane only; base marker pose remains unchanged.
+export const defaultManipulation=()=>({x:0,z:0,yaw:0,scale:1});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function boundedManipulation(v){return {x:clamp(Number.isFinite(v.x)?v.x:0,-.8,.8),z:clamp(Number.isFinite(v.z)?v.z:0,-.8,.8),yaw:Math.atan2(Math.sin(Number.isFinite(v.yaw)?v.yaw:0),Math.cos(Number.isFinite(v.yaw)?v.yaw:0)),scale:clamp(Number.isFinite(v.scale)?v.scale:1,.5,2.5)}}
+export function manipulate(base,raw){const {x,z,yaw,scale}=boundedManipulation(raw),c=Math.cos(yaw)*scale,s=Math.sin(yaw)*scale;const transform=[c,0,-s,0,0,scale,0,0,s,0,c,0,x,0,z,1],out=new Float32Array(16);for(let col=0;col<4;col++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)out[col*4+row]+=base[k*4+row]*transform[col*4+k];return out;}
+export function dragPlane(base,raw,dx,dy,w,h){const v=boundedManipulation(raw),step=.04,p=project(base,v.x,0,v.z,w,h),px=project(base,v.x+step,0,v.z,w,h),pz=project(base,v.x,0,v.z+step,w,h),a=(px[0]-p[0])/step,b=(pz[0]-p[0])/step,c=(px[1]-p[1])/step,d=(pz[1]-p[1])/step,det=a*d-b*c;if(!Number.isFinite(det)||Math.abs(det)<5)return v;return boundedManipulation({...v,x:v.x+(d*dx-b*dy)/det,z:v.z+(-c*dx+a*dy)/det});}
