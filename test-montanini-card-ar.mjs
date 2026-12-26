@@ -25,6 +25,7 @@ test('assets exact, image tracking begins only by gesture, native & QR fallback 
  assert.match(h,/id="card-ar-start"[^>]*>Escanear tarjeta con cámara/);
  assert.match(h,/id="card-ar-qr-fallback" href="\/tarjetas\/montanini-qr-anclado"/);
  assert.match(h,/connect-src 'self' blob:/);assert.match(h,/worker-src 'self' blob:/);
+ const headers=fs.readFileSync('_headers','utf8');assert.equal((headers.match(/Permissions-Policy: camera=\(self\), microphone=\(\), geolocation=\(\)/g)||[]).length,3);
  assert.match(j,/start\.addEventListener\('click',async/);assert.match(j,/engine\.addAnchor\(0\)/);
  assert.match(j,/anchor\.onTargetFound=/);assert.match(j,/anchor\.onTargetLost=/);
  assert.match(j,/engine\._startVideo=async\(\)=>\{\}/);
