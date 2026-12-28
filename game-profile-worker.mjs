@@ -64,9 +64,9 @@ const safeN=n=>Number.isSafeInteger(n)&&n>=0&&n<=2147483647;
 function validAccount(a){
  return isObject(a)&&a.ok===true&&Number.isSafeInteger(a.version)&&a.version>=0&&isObject(a.wallet)&&['earned','bought','purchase_debt','balance','pending_grams'].every(k=>safeN(a.wallet[k]))&&a.wallet.balance===(a.wallet.purchase_debt===0?a.wallet.earned+a.wallet.bought:a.wallet.earned)&&['bags','items','inventory'].every(k=>Array.isArray(a[k]))&&isObject(a.progress)&&isObject(a.totals);
 }
-async function profile(jwt,uid,env,fetchFn){
+async function profile(jwt,uid,env,fetchFn,ensure=false){
  try{
-  const r=await upstream('/rest/v1/rpc/cb_game_profile',jwt,env,fetchFn,'POST','{}');
+  const r=await upstream(ensure?'/rest/v1/rpc/cb_game_ensure_profile':'/rest/v1/rpc/cb_game_profile',jwt,env,fetchFn,'POST','{}');
   if(!r.ok){
    const reason=await boundedJson(r,16384).catch(()=>null);
    if(reason?.code==='28000'&&reason?.message==='profile not provisioned')return {error:err(409,'profile_unavailable')};
@@ -79,7 +79,10 @@ async function profile(jwt,uid,env,fetchFn){
   if(!isObject(p)||!UUID.test(p.player_id||'')||p.player_id.toLowerCase()!==uid||!validAccount(p.account))return {error:err(503,'invalid_profile')};
   // Server is authoritative: never add balances, identity or unverified fields from client.
   const a=p.account,w=a.wallet;
-  return {value:{player_id:uid,account:{ok:true,version:a.version,wallet:{earned:w.earned,bought:w.bought,purchase_debt:w.purchase_debt,balance:w.balance,pending_grams:w.pending_grams},bags:a.bags,items:a.items,progress:a.progress,totals:a.totals,inventory:a.inventory}}};
+  const pref=a.profile;
+  if(pref!==undefined&&(!isObject(pref)||!['equipo_favorito','barra_oficial'].every(k=>pref[k]===null||(typeof pref[k]==='string'&&pref[k].length<=128))||typeof pref.radio_interes!=='boolean'))return {error:err(503,'invalid_profile')};
+  const preferences=pref===undefined?{}:{profile:{equipo_favorito:pref.equipo_favorito,barra_oficial:pref.barra_oficial,radio_interes:pref.radio_interes}};
+  return {value:{player_id:uid,account:{ok:true,version:a.version,...preferences,wallet:{earned:w.earned,bought:w.bought,purchase_debt:w.purchase_debt,balance:w.balance,pending_grams:w.pending_grams},bags:a.bags,items:a.items,progress:a.progress,totals:a.totals,inventory:a.inventory}}};
  }catch{return {error:err(503,'profile_unavailable')};}
 }
 async function registry(env,op,data){const s=env.CB_GAME_DEVICE.get(env.CB_GAME_DEVICE.idFromName('cb-device-v1'));return s.fetch('https://device.internal/'+op,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});}
@@ -98,11 +101,17 @@ export async function handleGameProfile(req,env,{fetchFn=fetch,now=Date.now()}={
  const u=new URL(req.url);if(!u.pathname.startsWith(PREFIX))return null;
  if(u.origin!==ORIGIN||u.search)return err(404,'not_found');
  const origin=req.headers.get('origin');if(origin!==null&&origin!==ORIGIN)return err(403,'forbidden_origin');
- const paths=['profile','device/status','device/start','device/approve','device/exchange','device/revoke'];const path=u.pathname.slice(PREFIX.length);
+ const paths=['profile','profile/ensure','device/status','device/start','device/approve','device/exchange','device/revoke'];const path=u.pathname.slice(PREFIX.length);
  if(!paths.includes(path))return err(404,'not_found');
  if(req.method!==(['profile','device/status'].includes(path)?'GET':'POST'))return err(405,'method_not_allowed');
  if(!enabled(env))return err(503,'gateway_disabled');
  if(path==='device/status')return deviceEnabled(env)?reply(204,null):err(503,'device_disabled');
+ if(path==='profile/ensure'){
+  const limit=await preAuthRate(req,env,'profile_rate',now);if(limit)return limit;
+  if(!await bodyOf(req,[]))return err(400,'invalid_request');
+  const jwt=tokenOf(req),s=await verify(jwt,env,fetchFn,now);if(s.error)return s.error;
+  const p=await profile(jwt,s.uid,env,fetchFn,true);return p.error||reply(200,p.value);
+ }
  if(path==='profile'){
   const limit=await preAuthRate(req,env,'profile_rate',now);if(limit)return limit;
   const s=await getSession(tokenOf(req),env,fetchFn,now);if(s.error)return s.error;
@@ -208,3 +217,4 @@ export class ColombiaBarristaGameDeviceRegistry{
   if((await this.storage.list({limit:1})).size)await this.storage.setAlarm(now+60000);
  }
 }
+

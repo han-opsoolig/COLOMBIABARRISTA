@@ -27,7 +27,7 @@ function setup({user,ledger,authStatus=200,rpcStatus=200,authFail=false}={}){
   if(authFail)throw Error('upstream');assert.equal(options.redirect,'manual');assert.equal(options.headers.apikey,env.CB_GAME_SUPABASE_PUBLISHABLE_KEY);
   const raw=options.headers.Authorization.slice(7);assert(!raw.startsWith('cbg_'));calls.push({url,method:options.method});
   if(url===SBASE+'/auth/v1/user')return Response.json(user??{id:UID,email_confirmed_at:'2026-01-01T00:00:00Z',is_anonymous:false},{status:authStatus});
-  assert.equal(url,SBASE+'/rest/v1/rpc/cb_game_profile');assert.equal(options.method,'POST');assert.equal(options.body,'{}');
+  assert([SBASE+'/rest/v1/rpc/cb_game_profile',SBASE+'/rest/v1/rpc/cb_game_ensure_profile'].includes(url));assert.equal(options.method,'POST');assert.equal(options.body,'{}');
   return Response.json(ledger??{player_id:UID,account},{status:rpcStatus});
  };
  const req=async(path,{method=path==='profile'?'GET':'POST',token,origin,body,now=NOW,url,headers={}}={})=>handleGameProfile(new Request(url||ROOT+'/api/v1/'+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...(origin?{origin}:{}),...(body!==undefined?{'content-type':'application/json'}:{})},...(body!==undefined?{body:typeof body==='string'?body:JSON.stringify(body)}:{})}),env,{fetchFn,now});
@@ -131,4 +131,27 @@ test('Godot direct login uses verified web UID without a device code, even with 
  assert.equal(s.calls.length,2);
  assert.equal((await s.req('device/status',{method:'GET'})).status,503);
  assert.equal((await s.req('profile',{token:jwt(OTHER)})).status,401);
+});
+
+
+test('first direct app login ensures verified canonical profile, no invitation, no wallet supplied',async()=>{
+ const preference={equipo_favorito:'AtleticoBucaramanga',barra_oficial:'Sin barra',radio_interes:true};
+ const s=setup({ledger:{player_id:UID,account:{...account,profile:preference}}});
+ s.env.CB_GAME_DEVICE_ENABLED='0';delete s.env.CB_GAME_DEVICE_ENCRYPTION_KEY;
+ const r=await s.req('profile/ensure',{method:'POST',token:jwt(),body:{}});
+ assert.equal(r.status,200);assert.deepEqual((await r.json()).account.profile,preference);
+ assert.deepEqual(s.calls.map(x=>x.url),[SBASE+'/auth/v1/user',SBASE+'/rest/v1/rpc/cb_game_ensure_profile']);
+ const existing=await s.req('profile',{token:jwt()});assert.equal(existing.status,200);
+ assert.equal(s.calls.at(-1).url,SBASE+'/rest/v1/rpc/cb_game_profile');
+});
+test('profile bootstrap denies supplied identity or balance, unauthenticated and unconfirmed, noncanonical origin',async()=>{
+ for(const body of [{user_id:OTHER},{wallet:{earned:999}},{role:'admin'}]){
+  const s=setup();assert.equal((await s.req('profile/ensure',{method:'POST',token:jwt(),body})).status,400);assert.equal(s.calls.length,0);
+ }
+ const s=setup();assert.equal((await s.req('profile/ensure',{method:'POST',body:{}})).status,401);
+ assert.equal((await s.req('profile/ensure',{method:'GET',token:jwt()})).status,405);
+ assert.equal((await s.req('profile/ensure',{method:'POST',token:jwt(),body:{},origin:'https://other.invalid'})).status,403);
+ const u=setup({user:{id:UID,is_anonymous:true,email_confirmed_at:'x'}});assert.equal((await u.req('profile/ensure',{method:'POST',token:jwt(),body:{}})).status,403);assert.equal(u.calls.length,1);
+ const mismatch=setup({ledger:{player_id:OTHER,account}});
+ assert.equal((await mismatch.req('profile/ensure',{method:'POST',token:jwt(),body:{}})).status,503);
 });
