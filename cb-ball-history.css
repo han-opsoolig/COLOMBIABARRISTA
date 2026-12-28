@@ -1,0 +1,28 @@
+/* A living visual history, one milestone per public thematic section. */
+.cb-ball-history{position:relative;max-width:min(100%,28rem);margin:.45rem 0 .8rem;background:#eef2f8;color:#102442;border:1px solid #c9d5e5;border-left:4px solid #eac400;border-radius:.75rem;box-shadow:0 3px 9px #162d4b19;text-align:left;font:600 .86rem/1.3 system-ui;isolation:isolate}
+.cb-ball-history summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.35rem .65rem;min-height:44px;color:inherit;background:transparent}
+.cb-ball-history summary::-webkit-details-marker{display:none}.cb-ball-history summary:focus-visible{outline:3px solid #b08300;outline-offset:2px}
+.cb-ball-history summary img{width:clamp(2.7rem,7vw,4rem);height:auto;aspect-ratio:1;object-fit:contain;flex:none;transition:transform .2s ease}
+.cb-ball-history summary strong,.cb-ball-history summary small,.cb-ball-more{display:block;color:inherit;line-height:1.22}
+.cb-ball-history summary strong{font-weight:850;font-size:1rem}.cb-ball-history summary small{font-size:.7rem;color:#264b78}.cb-ball-more{font-size:.73rem;text-decoration:underline;color:#264b78;margin-top:.1rem}
+.cb-ball-facts{padding:.2rem .65rem .65rem;border-top:1px solid #c9d5e5}
+.cb-ball-facts p{color:inherit!important;line-height:1.44;margin:.4rem 0;font-size:.83rem;font-weight:600}
+.cb-ball-facts .cb-ball-note{font-size:.69rem;color:#435775!important}
+.cb-ball-facts a{display:inline-flex;min-height:44px;align-items:center;margin-right:.5rem;color:#17488d!important;text-decoration:underline;font-size:.77rem;font-weight:750}
+@media(hover:hover) and (pointer:fine){.cb-ball-history summary:hover img{transform:rotate(-12deg) scale(1.08)}.cb-ball-history summary:hover{background:#f9eab0}}
+.cb-ball-history summary:active img{transform:scale(.94)}
+[data-cb-theme=dark] .cb-ball-history{background:#202e45;color:#f4f7fd;border-color:#526682;border-left-color:#f6ce1a}
+[data-cb-theme=dark] .cb-ball-history :is(small,.cb-ball-more,.cb-ball-note,.cb-ball-facts a){color:#b9d4ff!important}
+.cb-home-carousel .cb-ball-home{position:absolute;right:.6rem;top:.6rem;z-index:6;max-width:11rem;margin:0;background:#f8fafcf5;border-left:3px solid #eac400}
+.cb-home-carousel .cb-ball-home summary{padding:.3rem .45rem;gap:.35rem}
+.cb-home-carousel .cb-ball-home summary img{width:2.7rem;height:2.7rem}
+.cb-home-carousel .cb-ball-home summary strong{font-size:.86rem}.cb-home-carousel .cb-ball-home summary small,.cb-home-carousel .cb-ball-more{font-size:.63rem}
+.cb-home-carousel .cb-ball-home[open]{max-width:min(88%,22rem);box-shadow:0 8px 22px #0d203d55}
+.cb-home-carousel .cb-ball-home[open] summary img{width:3.1rem;height:3.1rem}
+.cb-home-carousel .cb-ball-home[open] .cb-ball-facts p{font-size:.78rem}
+@media(max-width:49rem){.cb-home-carousel .cb-ball-home{right:.35rem;top:.3rem;max-width:5.5rem}.cb-home-carousel .cb-ball-home summary{flex-direction:column;gap:0;text-align:center;padding:.12rem .23rem}.cb-home-carousel .cb-ball-home summary img{width:2.3rem;height:2.3rem}.cb-home-carousel .cb-ball-home:not([open]) summary small{font-size:.55rem}.cb-home-carousel .cb-ball-home:not([open]) summary strong{font-size:.66rem}.cb-home-carousel .cb-ball-home:not([open]) .cb-ball-more{font-size:.56rem}.cb-home-carousel .cb-ball-home[open]{max-width:92%}.cb-home-carousel .cb-ball-home[open] summary{flex-direction:row;text-align:left}}
+@media(prefers-reduced-motion:reduce){.cb-ball-history summary img{transition:none}}
+.cb-return-strip{position:sticky;top:.3rem;z-index:16;margin:.4rem 0 .75rem;display:flex;justify-content:flex-start;pointer-events:none}
+.cb-return-strip a,.cb-detail-back{pointer-events:auto;display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;width:auto!important;padding:.4rem .9rem!important;border-radius:999px;background:#f6ce1a;color:#101929!important;text-decoration:none!important;font:800 .85rem/1.15 system-ui;border:1px solid #b89400;box-shadow:0 3px 10px #0b19332a;margin:.35rem 0}
+.cb-return-strip a:focus-visible,.cb-detail-back:focus-visible{outline:3px solid #1c519b;outline-offset:2px}
+.cb-public-detail>.cb-detail-back{position:sticky;top:.3rem;z-index:25;margin-left:max(.5rem,calc((100vw - 76rem)/2))}

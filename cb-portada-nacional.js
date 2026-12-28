@@ -43,7 +43,7 @@
   // A swipe is navigation; a tap on the banner is the existing destination link.
   let gesture = null, suppressUntil = 0;
   root.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button')) return;
+    if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button, .cb-ball-history')) return;
     gesture = { id:e.pointerId, x:e.clientX, y:e.clientY };
   });
   root.addEventListener('pointercancel', () => { gesture = null; });
@@ -57,7 +57,7 @@
     }
   });
   root.addEventListener('click', e => {
-    if(Date.now()<suppressUntil && !e.target.closest('button')) {
+    if(Date.now()<suppressUntil && !e.target.closest('button, .cb-ball-history')) {
       e.preventDefault();e.stopPropagation();suppressUntil=0;
     }
   }, true);
