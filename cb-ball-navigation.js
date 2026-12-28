@@ -40,23 +40,25 @@ const make=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cl
 const nav=make('nav','cb-ball-nav');nav.setAttribute('aria-label','Recorrido cronológico de balones y secciones');nav.hidden=true;
 const rail=make('div','cb-ball-nav-rail');
 const prev=make('a','cb-ball-nav-arrow','‹'),next=make('a','cb-ball-nav-arrow','›');
-const center=make('button','cb-ball-nav-center');center.type='button';center.setAttribute('aria-expanded','false');
+const center=make('button','cb-ball-nav-center');center.type='button';
 const img=make('img','cb-ball-nav-image');img.alt='';img.width=52;img.height=52;img.draggable=false;
 const text=make('span','cb-ball-nav-text'),title=make('strong'),num=make('small');text.append(title,num);center.append(img,text);
 rail.append(prev,center,next);nav.append(rail);
-const info=make('div','cb-ball-nav-facts');info.hidden=true;info.id='cb-ball-ficha';info.setAttribute('role','region');info.setAttribute('aria-label','Ficha histórica del balón');center.setAttribute('aria-controls',info.id);
+const info=make('div','cb-ball-nav-facts');info.hidden=true;info.id='cb-ball-ficha';info.setAttribute('role','dialog');info.setAttribute('aria-label','Ficha histórica del balón');info.setAttribute('aria-modal','false');
 const cardHeader=make('div','cb-ball-card-head'),cardImg=make('img');cardImg.alt='';cardImg.width=58;cardImg.height=58;
 const cardText=make('div'),cardName=make('h3'),cardDate=make('small');cardText.append(cardName,cardDate);const close=make('button','cb-ball-card-close','×');close.type='button';close.setAttribute('aria-label','Cerrar ficha histórica');cardHeader.append(cardImg,cardText,close);
 const host=make('p','cb-ball-host'),champion=make('p','cb-ball-champion'),result=make('p','cb-ball-result'),desc=make('p'),note=make('small',null,'Ilustración del proyecto, no fotografía del original.'),source=make('a',null,'Historia del balón ↗'),champSource=make('a',null,'Resultados oficiales FIFA ↗');
 for(const a of [source,champSource]){a.target='_blank';a.rel='noopener noreferrer';}
-info.append(cardHeader,host,champion,result,desc,note,source,champSource);nav.append(info);doc.body.append(nav);doc.body.classList.add('cb-ball-nav-ready');
-function closeFacts(){info.hidden=true;center.setAttribute('aria-expanded','false');}
+info.append(cardHeader,host,champion,result,desc,note,source,champSource);doc.body.append(nav,info);doc.body.classList.add('cb-ball-nav-ready');
+let factTrigger=null;
+function closeFacts(restore=false){info.hidden=true;if(factTrigger){factTrigger.setAttribute('aria-expanded','false');if(restore)factTrigger.focus?.({preventScroll:true});factTrigger=null;}}
 function fillFacts(b){
  cardImg.src=b.image;cardName.textContent=b.name;cardDate.textContent=b.date;host.textContent=b.host?'Sede: '+b.host:'Época anterior al Mundial';
  champion.textContent=b.champion?'🏆 Campeón: '+b.champion:'Sin campeón mundial — anterior a 1930';result.textContent=b.result;desc.textContent=b.info;source.href=b.source;champSource.hidden=!b.championSource;if(b.championSource)champSource.href=b.championSource;else champSource.removeAttribute('href');
 }
-function openFacts(b){fillFacts(b);info.hidden=false;center.setAttribute('aria-expanded','true');}
-close.addEventListener('click',closeFacts);
+function openFacts(b,trigger){closeFacts();fillFacts(b);info.hidden=false;factTrigger=trigger;trigger.setAttribute('aria-expanded','true');close.focus?.({preventScroll:true});}
+close.addEventListener('click',()=>closeFacts(true));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!info.hidden)closeFacts(true);});
 function updatePanel(){
  const status=doc.getElementById('cb-ball-admin-status'),list=doc.getElementById('cb-ball-admin-list');if(!status||!list)return;
  status.textContent=routes.length+' secciones · '+balls.length+' balones · '+Math.ceil(routes.length/balls.length)+' ciclo(s).';
@@ -66,16 +68,16 @@ function render(){
  at=activeIndex(routes,location,doc);const isPublic=!intro||(!intro.hidden&&intro.dataset.cbView!=='auth');nav.hidden=at<0||!isPublic;doc.body.classList.toggle('cb-ball-nav-visible',!nav.hidden);closeFacts();updatePanel();if(nav.hidden)return;
  const b=withBall(routes,at),p=routes[mod(at-1,routes.length)],n=routes[mod(at+1,routes.length)];
  img.src=b.image;title.textContent=b.name;num.textContent=b.date;
- center.setAttribute('aria-label','Historia del balón: '+b.name+'; desliza para navegar');prev.href=p.href;next.href=n.href;
+ center.setAttribute('aria-label','Siguiente sección: '+n.label+' · '+b.name+' · '+b.date);prev.href=p.href;next.href=n.href;
  prev.setAttribute('aria-label','Sección anterior: '+p.label);next.setAttribute('aria-label','Siguiente sección: '+n.label);
- fillFacts(b);
+
 }
 const go=direction=>{if(at<0||nav.hidden)return;location.assign(routes[mod(at+direction,routes.length)].href);};
-center.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();return;}if(info.hidden)openFacts(withBall(routes,at));else closeFacts();});
+center.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();return;}go(1);});
 rail.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.pointerType==='mouse'||e.target.closest('a'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
 window.addEventListener('pointercancel',()=>gesture=null);
 window.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>=36&&Math.abs(dx)>1.35*Math.abs(dy)){suppress=Date.now()+500;go(dx<0?1:-1);}});
-nav.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1);}else if(e.key==='Escape')closeFacts();});
+nav.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1);}else if(e.key==='Escape')closeFacts(true);});
 function refresh(){routes=mergeRoutes(doc);render();}
 window.addEventListener('hashchange',render);window.addEventListener('pageshow',render);
 if(intro){new MutationObserver(render).observe(intro,{attributes:true,attributeFilter:['hidden','data-cb-view']});const d=doc.querySelector('[data-cb-detail]');if(d)new MutationObserver(refresh).observe(d,{childList:true});}
@@ -84,9 +86,9 @@ doc.getElementById('cb-ball-admin-refresh')?.addEventListener('click',refresh);
 // The Balones históricos collection opens its facts in place. Arrows alone navigate the site.
 for(const a of doc.querySelectorAll('.cb-history-route [data-cb-ball-index]')){
  const k=Number(a.dataset.cbBallIndex);if(!Number.isInteger(k)||k<0||k>=balls.length)continue;
- a.setAttribute('role','button');a.setAttribute('aria-label','Ficha histórica: '+balls[k].name);a.setAttribute('aria-controls',info.id);
- a.addEventListener('click',e=>{e.preventDefault();openFacts(balls[k]);});
- a.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();openFacts(balls[k]);}});
+ a.setAttribute('role','button');a.setAttribute('aria-label','Ficha histórica: '+balls[k].name);a.setAttribute('aria-controls',info.id);a.setAttribute('aria-expanded','false');
+ a.addEventListener('click',e=>{e.preventDefault();openFacts(balls[k],a);});
+ a.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();openFacts(balls[k],a);}});
 }
 
 render();
