@@ -119,3 +119,16 @@ test('production profile/revoke IP abuse caps before upstream, no reliance on br
  const g=setup();for(let i=0;i<30;i++)assert.equal((await g.req('device/revoke',{token:'bad',origin:ROOT,headers:{'CF-Connecting-IP':'192.0.2.2'}})).status,401);
  assert.equal((await g.req('device/revoke',{token:jwt(),origin:ROOT,headers:{'CF-Connecting-IP':'192.0.2.2'}})).status,429);assert.equal(g.calls.length,0);
 });
+
+
+test('Godot direct login uses verified web UID without a device code, even with device flow off',async()=>{
+ const s=setup();
+ s.env.CB_GAME_DEVICE_ENABLED='0';
+ delete s.env.CB_GAME_DEVICE_ENCRYPTION_KEY;
+ const r=await s.req('profile',{token:jwt()});
+ assert.equal(r.status,200);
+ assert.equal((await r.json()).player_id,UID);
+ assert.equal(s.calls.length,2);
+ assert.equal((await s.req('device/status',{method:'GET'})).status,503);
+ assert.equal((await s.req('profile',{token:jwt(OTHER)})).status,401);
+});

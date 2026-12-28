@@ -29,7 +29,7 @@ function mount(root,{client,studio,userId}){
    const tracks=body.tracks.slice(0,60).filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim());
    if(!tracks.length){state.textContent='No hay pistas aprobadas para cargar.';return;}
    state.textContent='Elige un disco para cargar una pista; no se reproduce automáticamente.';
-   const list=document.createElement('ul');
+   const list=document.createElement('ul'),filter=document.createElement('input'),count=e('output','');filter.type='search';filter.maxLength=120;filter.placeholder='Buscar título o artista';filter.setAttribute('aria-label','Buscar pistas privadas aprobadas');const rows=[];root.append(filter,count);
    for(const track of tracks){
     const row=document.createElement('li');row.append(e('strong',track.title.slice(0,120)));
     if(typeof track.artist==='string'&&track.artist.trim())row.append(e('span',' · '+track.artist.slice(0,100)));
@@ -54,9 +54,9 @@ function mount(root,{client,studio,userId}){
       });
       row.append(b);
     }
-    list.append(row);
+    list.append(row);rows.push({node:row,text:(track.title+' '+(typeof track.artist==='string'?track.artist:'')).toLowerCase()});
    }
-   root.append(list);
+   root.append(list);const apply=()=>{if(!active||gen!==epoch)return;const q=String(filter.value||'').toLowerCase().trim();let shown=0;for(const item of rows){item.node.hidden=!!q&&!item.text.includes(q);if(!item.node.hidden)shown++;}count.textContent=shown+' / '+rows.length+' pistas aprobadas';};filter.addEventListener('input',apply);apply();
   }catch{
    if(active&&gen===epoch&&!catalog.signal.aborted)state.textContent='Biblioteca privada aún no disponible desde la cabina.';
   }finally{pending.delete(catalog);}

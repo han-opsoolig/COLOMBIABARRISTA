@@ -33,3 +33,8 @@ test-montanini-ra.cjs
 game-profile-worker.mjs
 game-profile-worker.test.mjs
 SSO-CANDIDATE-QA.md
+dj-pro-engine.test.cjs
+DJ-PRO-CABINA.md
+
+
+aggregate-worker.test.mjs
