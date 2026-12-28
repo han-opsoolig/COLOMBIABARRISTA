@@ -13,8 +13,8 @@
     themeToggle.setAttribute('aria-pressed', String(dark));
     themeToggle.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro');
   };
-  let theme = 'light';
-  try { if (localStorage.getItem(themeKey) === 'dark') theme = 'dark'; } catch (_) {}
+  let theme = 'dark';
+  try { if (localStorage.getItem(themeKey) === 'light') theme = 'light'; } catch (_) {}
   applyTheme(theme);
   themeToggle.addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';

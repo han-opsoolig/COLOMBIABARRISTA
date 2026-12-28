@@ -48,3 +48,10 @@ cb-patrocinadores.sql
 cb-portal-content.sql
 
 qa/portal/
+
+# Server-only gated collection; never static assets
+ball-collection-worker.mjs
+ball-collection-worker.test.mjs
+ball-collection-private.json
+integration-ball-collection/
+CB-MAX-Revision-Local/
