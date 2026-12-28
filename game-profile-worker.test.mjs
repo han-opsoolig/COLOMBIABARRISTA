@@ -155,3 +155,9 @@ test('profile bootstrap denies supplied identity or balance, unauthenticated and
  const mismatch=setup({ledger:{player_id:OTHER,account}});
  assert.equal((await mismatch.req('profile/ensure',{method:'POST',token:jwt(),body:{}})).status,503);
 });
+
+test('daily global profile budget rejects further backend activity even from another IP',async()=>{
+ const s=setup();await s.storage.put('g:profile_rate',{count:3000,expires:NOW+3600});
+ const r=await s.req('profile/ensure',{method:'POST',token:jwt(),body:{},headers:{'CF-Connecting-IP':'192.0.2.1'}});
+ assert.equal(r.status,429);assert.equal(s.calls.length,0);
+});

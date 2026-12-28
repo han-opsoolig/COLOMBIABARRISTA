@@ -30,7 +30,7 @@
   "vars": {
     "CB_POSTHOG_ENABLED": "1",
     "CB_POSTHOG_REGION": "us",
-    "CB_GAME_GATEWAY_ENABLED": "0",
+    "CB_GAME_GATEWAY_ENABLED": "1",
     "CB_GAME_DEVICE_ENABLED": "0",
     "CB_GAME_SUPABASE_URL": "https://cubrswxcnhvmltlnbmtg.supabase.co",
     "CB_GAME_ENV": "production",

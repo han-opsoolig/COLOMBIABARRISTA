@@ -168,6 +168,13 @@ export class ColombiaBarristaGameDeviceRegistry{
     const rate='r:'+op+':'+(op==='approve'?j.uid:j.ip_hash),old=await tx.get(rate);
     const count=old&&old.expires>now?old.count:0;
     if(count>=({start:8,approve:8,approve_rate:12,exchange:50,profile_rate:180,revoke_rate:30})[op]){status=429;return;}
+    // Initial controlled rollout: cap total profile work across IPs before contacting Supabase.
+    if(op==='profile_rate'){
+     const day=86400000,start=Math.floor(now/day)*day,key='g:profile_rate',v=await tx.get(key);
+     const n=v&&v.expires>now?v.count:0;
+     if(n>=3000){status=429;return;}
+     await tx.put(key,{count:n+1,expires:start+day});
+    }
     await tx.put(rate,{count:count+1,expires:old&&old.expires>now?old.expires:now+60000});
    }
    if(['approve_rate','profile_rate','revoke_rate'].includes(op)){status=200;return;}
