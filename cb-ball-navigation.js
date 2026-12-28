@@ -42,10 +42,10 @@ const rail=make('div','cb-ball-nav-rail');
 const prev=make('a','cb-ball-nav-arrow','‹'),next=make('a','cb-ball-nav-arrow','›');
 const center=make('button','cb-ball-nav-center');center.type='button';center.setAttribute('aria-expanded','false');
 const img=make('img','cb-ball-nav-image');img.alt='';img.width=52;img.height=52;img.draggable=false;
-const text=make('span','cb-ball-nav-text'),title=make('strong'),num=make('small');text.append(title,num);center.append(img,text);
+const text=make('span','cb-ball-nav-text'),title=make('strong'),num=make('small'),more=make('span','cb-ball-nav-more','Ver historia +');text.append(title,num,more);center.append(img,text);
 rail.append(prev,center,next);nav.append(rail);
 const info=make('div','cb-ball-nav-facts');info.hidden=true;const desc=make('p'),note=make('small',null,'Ilustración del proyecto, no fotografía del original.'),source=make('a',null,'Fuente histórica ↗');source.target='_blank';source.rel='noopener noreferrer';info.append(desc,note,source);nav.append(info);doc.body.append(nav);doc.body.classList.add('cb-ball-nav-ready');
-function closeFacts(){info.hidden=true;center.setAttribute('aria-expanded','false');}
+function closeFacts(){info.hidden=true;center.setAttribute('aria-expanded','false');more.textContent='Ver historia +';}
 function updatePanel(){
  const status=doc.getElementById('cb-ball-admin-status'),list=doc.getElementById('cb-ball-admin-list');if(!status||!list)return;
  status.textContent=routes.length+' secciones · '+balls.length+' balones · '+Math.ceil(routes.length/balls.length)+' ciclo(s).';
@@ -60,7 +60,7 @@ function render(){
  desc.textContent=b.info;source.href=b.source;
 }
 const go=direction=>{if(at<0||nav.hidden)return;location.assign(routes[mod(at+direction,routes.length)].href);};
-center.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();return;}info.hidden=!info.hidden;center.setAttribute('aria-expanded',String(!info.hidden));});
+center.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();return;}info.hidden=!info.hidden;center.setAttribute('aria-expanded',String(!info.hidden));more.textContent=info.hidden?'Ver historia +':'Cerrar historia −';});
 rail.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.pointerType==='mouse'||e.target.closest('a'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
 window.addEventListener('pointercancel',()=>gesture=null);
 window.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>=36&&Math.abs(dx)>1.35*Math.abs(dy)){suppress=Date.now()+500;go(dx<0?1:-1);}});
