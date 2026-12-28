@@ -117,20 +117,20 @@
   const intro=document.querySelector('#public-intro');
   const detail=intro?.querySelector?.('[data-cb-detail]');
   if(detail){
-    const sections=[...detail.querySelectorAll(':scope > section, :scope > aside')];
+    const sections=()=>[...detail.querySelectorAll(':scope > section, :scope > aside')];
     const navLinks=[...intro.querySelectorAll('.cb-bottom-nav a')];
     const resolveSection=hash=>{
       if(!hash||hash==='#contenido-principal')return null;
       const id=hash.slice(1);
       const node=document.getElementById(id);
-      return sections.find(section=>section===node||section.contains(node))||null;
+      return sections().find(section=>section===node||section.contains(node))||null;
     };
     const route=(scroll=false)=>{
       const hash=window.location.hash;
       const section=resolveSection(hash);
       const auth=hash==='#auth-section';
       intro.dataset.cbView=section?'detail':auth?'auth':'home';
-      sections.forEach(item=>item.toggleAttribute('data-cb-current',item===section));
+      sections().forEach(item=>item.toggleAttribute('data-cb-current',item===section));
       navLinks.forEach(link=>{
         const href=link.getAttribute('href');
         const current=section ? resolveSection(href)===section : auth ? href==='#auth-section' : href==='#contenido-principal';
