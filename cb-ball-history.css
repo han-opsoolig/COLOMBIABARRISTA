@@ -73,3 +73,8 @@ body.cb-ball-nav-visible #public-intro[data-cb-view=detail]{padding-bottom:4.5re
 @media(max-width:49rem){.cb-ball-nav{inset-inline-end:.45rem;bottom:calc(4.15rem + env(safe-area-inset-bottom))}.cb-ball-nav-image{width:2.65rem;height:2.65rem}.cb-ball-nav-center{max-width:8.6rem}.cb-ball-nav-text strong{font-size:.65rem}.cb-ball-nav-text small{font-size:.56rem}}
 @media(prefers-reduced-motion:reduce){.cb-ball-nav-image{transition:none}}
 #cb-ball-admin fieldset{padding:.75rem;max-width:100%}#cb-ball-admin output{display:block;margin:.5rem 0}#cb-ball-admin-list{max-height:12rem;overflow:auto;padding-left:1.2rem;font-size:.83rem}#cb-ball-admin-list li{margin:.32rem 0}
+/* The ball itself, not just the rail, stays at an invariant coordinate per viewport. */
+.cb-ball-nav-rail{display:grid;grid-template-columns:44px 10rem 44px;height:3.55rem;align-items:center}
+.cb-ball-nav-center{width:10rem;height:3.55rem;justify-content:flex-start;overflow:hidden}
+.cb-ball-nav-text strong,.cb-ball-nav-text small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:49rem){.cb-ball-nav-rail{grid-template-columns:44px 8.6rem 44px;height:3.15rem}.cb-ball-nav-center{width:8.6rem;height:3.15rem}}
