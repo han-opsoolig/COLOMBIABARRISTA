@@ -100,6 +100,15 @@ jobs:
           node --check cabina.js
           node --check dj-pro-engine.js
           node --test cb-portada-nacional.test.cjs test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-pro-engine.test.cjs game-profile-worker.test.mjs aggregate-worker.test.mjs stadium-media-worker.test.mjs
+      - name: Probar editor y patrocinadores con base y usuarios sintéticos
+        shell: bash
+        working-directory: qa/portal
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node sponsor-sql.mjs
+          node editorial-sql.mjs
+          node sponsor-ui.mjs
+          node editorial-ui.mjs
       - name: Verificar el contrato mínimo de Pedir contacto sin red
         shell: bash
         run: |

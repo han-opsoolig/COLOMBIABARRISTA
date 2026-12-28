@@ -74,7 +74,7 @@
     </style>
     <link rel="stylesheet" href="./cb-portada-nacional.css">
     <link rel="stylesheet" href="/cb-ball-history.css"><link rel="stylesheet" href="/cb-public-unified.css">
-    <script defer src="./cb-portada-nacional.js"></script><script defer src="/cb-vitrina.js"></script><link rel="stylesheet" href="/cb-patrocinadores.css">
+    <script defer src="./cb-portada-nacional.js"></script><script defer src="/cb-vitrina.js"></script><link rel="stylesheet" href="/cb-patrocinadores.css"><link rel="stylesheet" href="/cb-portal-content.css">
 </head>
 <body class="club club--light">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -779,7 +779,8 @@
         </section>
     </section>
     <section class="container cb-staff" id="panel-admin" hidden aria-labelledby="admin-title">
-        <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2><details id="cb-sponsor-editor" class="cb-team-route" hidden><summary>Patrocinadores de la portada</summary>
+        <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2><details id="cb-content-editor" class="cb-team-route" hidden><summary>Contenidos y portada dinámica</summary><p>Los borradores no son públicos. Aprobar, programar, publicar o archivar requieren el segundo factor de administración. <a href="/seguridad-administracion">Seguridad de administración</a>.</p><label>Contenido existente<select id="cb-editor-entries"></select></label><button id="cb-editor-reload" type="button" disabled>Consultar</button><button id="cb-editor-new" type="button" disabled>Nuevo borrador</button><form id="cb-editor-form" method="post" autocomplete="off"><fieldset id="cb-editor-fields" disabled><legend>Edición del contenido</legend><label>Categoría<select id="cb-editor-category"><option value="carousel">Portada dinámica</option><option value="noticias">Noticias barristas</option><option value="memoria">Memoria histórica</option><option value="agenda">Agenda nacional</option><option value="emprendimientos">Emprendimientos</option><option value="participacion">Participación ciudadana</option><option value="redes">Contenido de redes</option></select></label><label>Título<input id="cb-editor-title" maxlength="100" required></label><label>Descripción<textarea id="cb-editor-summary" maxlength="1200" rows="5" required></textarea></label><label>Enlace aprobado<select id="cb-editor-link"><option value="none">Sin enlace</option><option value="game">Videojuego</option><option value="stadium">Estadio</option><option value="cards">Tarjetas</option><option value="radio">Radio</option><option value="social">Barrismo social</option><option value="memory">Memoria</option><option value="community">Comunidad</option><option value="agenda">Agenda nacional</option><option value="news">Noticias</option><option value="entrepreneurship">Emprendimientos</option><option value="participation">Participación ciudadana</option><option value="legal">Ayuda jurídica</option><option value="ecosystem">Ecosistema</option><option value="networks">Redes</option><option value="youtube">YouTube oficial</option><option value="instagram">Instagram oficial</option><option value="tiktok">TikTok oficial</option><option value="facebook">Facebook oficial</option></select></label><label>Imagen del proyecto<select id="cb-editor-media"><option value="none">Sin imagen</option><option value="game">Ilustración del juego</option><option value="stadium">Estadio</option><option value="hincha">Personaje oficial</option><option value="console">Consola</option><option value="identity">Logo original</option></select></label></fieldset><button id="cb-editor-save" type="submit" disabled>Guardar borrador</button></form><button id="cb-editor-approve" type="button" disabled>Aprobar borrador</button><label for="cb-editor-schedule">Programar (hora local del dispositivo; vacío para publicar ahora)</label><input id="cb-editor-schedule" type="datetime-local" disabled><button id="cb-editor-publish" type="button" disabled>Publicar o programar</button><button id="cb-editor-archive" type="button" disabled>Archivar sin borrar</button><p id="cb-editor-status" role="status" aria-live="polite"></p></details>
+<details id="cb-sponsor-editor" class="cb-team-route" hidden><summary>Patrocinadores de la portada</summary>
 <p>Administra los banners patrocinados sin sustituir las secciones editoriales. Crea un borrador, aprueba, programa, pausa o archiva. No se activa ninguna campaña por defecto.</p>
 <p>Usa imágenes PNG/JPG/WebP o MP4 propios/autorizados (máximo 3 MB). Los archivos permanecerán privados hasta la publicación aprobada. <a href="/seguridad-administracion">Segundo factor de administración</a>.</p>
 <label for="cb-sponsor-entries">Campañas existentes</label><select id="cb-sponsor-entries" disabled><option value="">Nueva campaña</option></select><button type="button" id="cb-sponsor-reload" disabled>Consultar</button><button type="button" id="cb-sponsor-new" disabled>Nuevo borrador</button>
@@ -993,7 +994,7 @@
     <script src="./cb-club-crests.js"></script>
     <script src="./stadium-catalog.js"></script>
     <script src="./cards-profile.js"></script>
-    <script src="/cb-patrocinadores.js"></script><script src="./script.js"></script>
+    <script src="/cb-portal-content.js"></script><script src="/cb-patrocinadores.js"></script><script src="./script.js"></script>
 </body>
 </html>
 

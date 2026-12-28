@@ -44,3 +44,7 @@ cb-portada-nacional.test.cjs
 
 # SQL for editorial sponsor security is not a public asset
 cb-patrocinadores.sql
+
+cb-portal-content.sql
+
+qa/portal/

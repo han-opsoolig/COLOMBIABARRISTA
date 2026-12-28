@@ -42,11 +42,13 @@
   dots.forEach((dot,i) => dot.addEventListener('click', () => show(i)));
   show(0);
   // Approved sponsor insertions never replace the original public editorial slides.
-  if(typeof window==='object')window.CBSponsorCarousel=Object.freeze({setSponsors(items){
+  let sponsorItems=[],editorialItems=[],sponsorKey='',editorialKey='';
+  function rebuildDynamic(){
+    const items=sponsorItems;
     const rail=root.querySelector?.('.cb-home-slides'),dotRail=root.querySelector?.('.cb-home-dots'),picker=root.querySelector?.('#cb-vitrina-select');
     if(!rail||!dotRail||!picker||!Array.isArray(items))return;
     const old=slides[active];
-    rail.querySelectorAll('[data-sponsored]').forEach(node=>{
+    rail.querySelectorAll('[data-sponsored],[data-editorial-slide]').forEach(node=>{
       const media=node.querySelector('[data-sponsor-media]');
       if(media?.dataset.objectUrl)URL.revokeObjectURL(media.dataset.objectUrl);
       node.remove();
@@ -65,6 +67,13 @@
       const link=document.createElement('a');link.className='cb-home-cta';link.href=safeUrl(item.href);link.target='_blank';link.rel='sponsored noopener noreferrer';link.textContent='Conocer patrocinador ↗';copy.append(title,desc,link);a.append(copy);
       const after=editorial[Math.min(editorial.length-1,2+i*3)];after?.after(a);
     });
+    for(const entry of editorialItems.slice(0,6)){
+      if(typeof entry.title!=='string'||entry.title.length>100||typeof entry.summary!=='string'||entry.summary.length>1200)continue;
+      const a=document.createElement('article');a.className='cb-home-slide';a.dataset.editorialSlide='true';a.dataset.slide='0';a.dataset.cbTopic='editorial';a.hidden=true;
+      if(typeof entry.image==='string'&&/^\.\/[\w.-]+\.webp$/.test(entry.image)){const img=document.createElement('img');img.src=entry.image;img.alt='Recurso editorial de Colombia Barrista';img.loading='lazy';a.append(img);}
+      const copy=document.createElement('div');copy.className='cb-home-copy';const title=document.createElement('h2');title.textContent=entry.title;const desc=document.createElement('p');desc.textContent=entry.summary;copy.append(title,desc);
+      if(typeof entry.url==='string'&&(/^(\/(?!\/)|#)/.test(entry.url)||/^https:\/\/(www\.)?(youtube\.com|instagram\.com|tiktok\.com|facebook\.com)\//.test(entry.url))){const link=document.createElement('a');link.href=entry.url;link.className='cb-home-cta';link.textContent='Conoce más';if(entry.url.startsWith('https://')){link.target='_blank';link.rel='noopener noreferrer';}copy.append(link);}a.append(copy);rail.append(a);
+    }
     slides=[...rail.querySelectorAll('[data-slide]')];dotRail.replaceChildren();picker.replaceChildren();
     slides.forEach((slide,i)=>{
       slide.dataset.slide=String(i);
@@ -73,7 +82,11 @@
       const opt=document.createElement('option');opt.value=String(i);opt.textContent=(slide.dataset.sponsored?'Patrocinado · ':'')+title;picker.append(opt);
       const dot=document.createElement('button');dot.type='button';dot.dataset.cbSlideDot=String(i);dot.setAttribute('aria-label',opt.textContent);dot.addEventListener('click',()=>show(i));dotRail.append(dot);
     });dots=[...dotRail.querySelectorAll('[data-cb-slide-dot]')];show(Math.max(0,slides.indexOf(old)));
-  }});
+  }
+  if(typeof window==='object'){
+    window.CBSponsorCarousel=Object.freeze({setSponsors(items){if(!Array.isArray(items))return;const k=JSON.stringify(items);if(k===sponsorKey)return;sponsorKey=k;sponsorItems=items;rebuildDynamic();}});
+    window.CBPublicCarousel=Object.freeze({setEditorial(items){if(!Array.isArray(items))return;const k=JSON.stringify(items);if(k===editorialKey)return;editorialKey=k;editorialItems=items;rebuildDynamic();}});
+  }
   // A swipe is navigation; a tap on the banner is the existing destination link.
   let gesture = null, suppressUntil = 0;
   root.addEventListener('pointerdown', e => {

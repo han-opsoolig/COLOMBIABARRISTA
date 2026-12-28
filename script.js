@@ -175,6 +175,7 @@ function clearRole(){
     window.CBAccessPanels?.setAccount(null,null);
     window.CBAdminStation?.setAccess(false);
     window.CBPortalSponsors?.setAccount(null,false);
+    window.CBPortalContent?.setAccount(null,false);
     window.CBTeamRoute?.setAccount(null,false);
     window.CBRouteAdmin?.setAccount(null,false);
     weeklyTravel?.setAccess(false);
@@ -287,6 +288,7 @@ function showAccountRole(role,move){
     window.CBAccessPanels?.setAccount(dj||admin?currentAccountUser:null,role);
     window.CBAdminStation?.setAccess(admin);
     window.CBPortalSponsors?.setAccount(currentAccountUser,admin);
+    window.CBPortalContent?.setAccount(currentAccountUser,admin);
     window.CBTeamRoute?.setAccount(currentAccountUser,listener);
     window.CBRouteAdmin?.setAccount(currentAccountUser,admin);
     weeklyTravel?.setAccess(listener);
@@ -516,6 +518,7 @@ async function initializeAuth() {
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         window.CBLiveChat?.mount(authClient);
         window.CBPortalSponsors?.mount(authClient);
+        window.CBPortalContent?.mount(authClient);
         window.CBAccessPanels?.mount(authClient);
         window.CBTeamRoute?.mount(authClient);
         window.CBRouteAdmin?.mount(authClient);
