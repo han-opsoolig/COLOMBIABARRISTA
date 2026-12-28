@@ -106,3 +106,17 @@ body.cb-ball-nav-visible #public-intro[data-cb-view=detail]{padding-bottom:1.5re
 [data-cb-theme=dark] .cb-ball-nav-facts p,[data-cb-theme=dark] .cb-ball-nav-facts small{color:#f4f7fd!important}
 @media(max-width:49rem){.cb-ball-nav{inset-inline-start:50vw;inset-inline-end:auto;top:env(safe-area-inset-top);bottom:auto}.cb-ball-nav-rail{grid-template-columns:44px minmax(0,1fr) 44px;height:5.25rem;width:min(100%,20rem)}.cb-ball-nav-center{width:100%;max-width:none;height:5.15rem}.cb-ball-nav-image{width:2.5rem;height:2.5rem}.cb-ball-nav-text strong{font-size:.8rem}.cb-ball-nav-text small{font-size:.68rem}}
 @media(max-width:320px){.cb-ball-nav-text strong{font-size:.74rem}.cb-ball-nav-text small{font-size:.65rem}}
+/* Only name and era in the navigation control; the tap reveals the historical record. */
+body.cb-ball-nav-visible{padding-top:calc(4.65rem + env(safe-area-inset-top))!important}
+.cb-ball-nav,.cb-ball-nav-rail{height:4.65rem}
+.cb-ball-nav-center{height:4.6rem}
+.cb-ball-nav-facts{max-height:min(65dvh,28rem);text-align:left}
+.cb-ball-card-head{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:.45rem;align-items:center;border-bottom:1px solid #d0dbe9;padding-bottom:.45rem;margin-bottom:.45rem}
+.cb-ball-card-head img{width:58px;height:58px;object-fit:contain}
+.cb-ball-card-head h3{font:850 1rem/1.2 system-ui!important;margin:0;color:inherit!important}
+.cb-ball-card-close{min-width:44px;min-height:44px;background:transparent;border:0;color:inherit;font:800 1.55rem system-ui;cursor:pointer}
+.cb-ball-nav-facts .cb-ball-champion{font-weight:850;color:#154483!important}
+.cb-ball-nav-facts a[hidden]{display:none!important}
+.cb-ball-nav-facts a{display:flex;min-height:44px}
+[data-cb-theme=dark] .cb-ball-nav-facts .cb-ball-champion{color:#f6d339!important}
+@media(max-width:49rem){.cb-ball-nav-rail,.cb-ball-nav{height:4.65rem}.cb-ball-nav-center{height:4.6rem}}

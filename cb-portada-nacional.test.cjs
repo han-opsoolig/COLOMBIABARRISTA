@@ -57,3 +57,10 @@ test('navegación global: 20 hitos, mismas rutas y ciclo ilimitado al crecer',()
  const doc={querySelector:()=>({children}),querySelectorAll:()=>[]};const r=b.mergeRoutes(doc);assert.equal(r.length,67);assert.equal(r[20].href,'/#seccion-nueva-0');assert.equal(b.withBall(r,20).name,'Cuju');assert.equal(b.withBall(r,39).name,b.balls[19].name);assert.equal(b.withBall(r,40).name,'Cuju');assert.equal(b.withBall(r,66).name,b.balls[6].name);assert.equal(b.activeIndex(r,{pathname:'/',hash:'#seccion-nueva-0'},doc),20);assert.equal(b.activeIndex(r,{pathname:'/tarjetas/montanini.html',hash:''},doc),4);assert.equal(b.activeIndex(r,{pathname:'/',hash:'#auth-section'},doc),-1);
  const h=fs.readFileSync('index.html','utf8');assert.match(h,/id="panel-admin"[\s\S]*id="cb-ball-admin"/);assert.match(h,/id="cb-ball-admin-refresh"/);assert.match(h,/Automática · cronológica · circular/);
 });
+
+test('fichas históricas: 18 campeones acreditados, dos antecedentes sin Mundial',()=>{
+ const b=require('./cb-ball-navigation.js');assert.equal(b.balls.filter(x=>x.champion).length,18);assert.equal(b.balls[0].champion,null);assert.equal(b.balls[1].champion,null);
+ assert.deepEqual(b.balls.slice(2).map(x=>x.champion),['Uruguay','Italia','Italia','Uruguay','Alemania Federal','Brasil','Brasil','Argentina','Italia','Argentina','Alemania Federal','Brasil','Francia','Brasil','Italia','Francia','Argentina','España']);
+ for(const v of b.balls.slice(2)){assert.ok(v.host&&v.result);assert.match(v.championSource,/^https:\/\/www\.fifa\.com\//);}
+ const html=fs.readFileSync('index.html','utf8');assert.deepEqual([...html.matchAll(/data-cb-ball-index="(\d+)"/g)].map(x=>Number(x[1])),Array.from({length:20},(_,i)=>i));
+});
