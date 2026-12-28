@@ -5,3 +5,35 @@ function load(saved){const theme=element(),menu=element(),nav=element(),header=e
 test('tema claro por defecto, persistencia y estado accesible',()=>{let x=load();assert.equal(x.body.dataset.cbTheme,'light');x.theme.click();assert.equal(x.body.dataset.cbTheme,'dark');assert.equal(x.theme.getAttribute('aria-pressed'),'true');assert.equal(x.storage.get('cb-public-theme-v1'),'dark');x=load('dark');assert.equal(x.body.dataset.cbTheme,'dark');x.theme.click();assert.equal(x.body.dataset.cbTheme,'light')});
 test('menú móvil abre, Escape devuelve foco y enlaces lo cierran',()=>{const x=load();x.menu.click();assert.equal(x.nav.dataset.expanded,'true');x.header.handlers.keydown({key:'Escape'});assert.equal(x.nav.dataset.expanded,'false');assert.equal(x.menu.focused,true);x.menu.click();x.a.click();assert.equal(x.menu.getAttribute('aria-expanded'),'false')});
 test('carrusel avanza/retrocede, selección directa y sin rotación automática',()=>{const x=load();assert.deepEqual(x.slides.map(y=>y.hidden),[false,true,true]);x.steps[0].click();assert.deepEqual(x.slides.map(y=>y.hidden),[true,true,false]);x.steps[1].click();assert.deepEqual(x.slides.map(y=>y.hidden),[false,true,true]);x.dots[1].click();assert.deepEqual(x.slides.map(y=>y.hidden),[true,false,true]);assert.equal(x.dots[1].getAttribute('aria-current'),'true');assert.equal(x.dots[0].getAttribute('aria-current'),undefined)});
+test('deslizamiento horizontal táctil, vertical libre, teclado y cancelación de tap accidental',()=>{
+ const x=load(),target={closest:()=>null};
+ const event=(x,y)=>({isPrimary:true,pointerType:'touch',pointerId:1,clientX:x,clientY:y,target});
+ x.root.handlers.pointerdown(event(210,70));x.root.handlers.pointerup(event(80,75));
+ assert.deepEqual(x.slides.map(y=>y.hidden),[true,false,true]);
+ let prevented=false;x.root.handlers.click({target,preventDefault(){prevented=true},stopPropagation(){}});assert.equal(prevented,true);
+ x.root.handlers.pointerdown(event(130,100));x.root.handlers.pointerup(event(120,220));assert.deepEqual(x.slides.map(y=>y.hidden),[true,false,true]);
+ x.root.handlers.pointerdown(event(80,70));x.root.handlers.pointercancel();x.root.handlers.pointerup(event(210,75));assert.deepEqual(x.slides.map(y=>y.hidden),[true,false,true]);
+ x.root.handlers.keydown({key:'ArrowRight',preventDefault(){}});assert.deepEqual(x.slides.map(y=>y.hidden),[true,true,false]);
+ x.root.handlers.pointerdown(event(80,70));x.root.handlers.pointerup(event(210,75));assert.deepEqual(x.slides.map(y=>y.hidden),[true,false,true]);
+});
+test('portada y secciones exclusivas conservan enlaces profundos, regreso y acceso',()=>{
+ const theme=element(),menu=element(),nav=element(),header=element(),root=element(),body=element(),intro=element(),detail=element(),auth=element(),home=element();
+ const radio=element(),history=element(),heading=element(),inside=element();
+ [radio,history].forEach(x=>{x.contains=n=>x===radio&&n===inside;x.querySelector=()=>heading;x.toggleAttribute=(k,v)=>v?x.setAttribute(k,''):x.removeAttribute(k)});
+ const links=['#contenido-principal','#guia-radio','#lanzamiento','#auth-section'].map(h=>{const a=element();a.setAttribute('href',h);return a});
+ header.querySelector=s=>({'.cb-theme-toggle':theme,'.cb-nav-toggle':menu,'#cb-public-nav':nav}[s]);nav.querySelectorAll=()=>[];
+ const slides=[element(),element()],dots=[element(),element()];
+ root.querySelectorAll=s=>({'[data-slide]':slides,'[data-cb-slide-dot]':dots,'[data-cb-slide-step]':[]}[s]);
+ intro.querySelector=s=>s==='[data-cb-detail]'?detail:null;intro.querySelectorAll=()=>links;detail.querySelectorAll=()=>[radio,history];
+ const ids={'guia-radio':radio,'inicio':history,'guide-title':inside,'auth-section':auth};
+ const w={location:{hash:''},handlers:{},addEventListener(k,f){this.handlers[k]=f},scrollTo(){}};
+ auth.scrollIntoView=()=>{auth.scrolled=true};
+ const doc={body,querySelector:s=>({'#public-header':header,'#public-intro .cb-home-carousel':root,'#public-intro':intro}[s]),getElementById:i=>ids[i]};
+ vm.runInNewContext(fs.readFileSync('cb-portada-nacional.js','utf8'),{document:doc,window:w,MutationObserver:class{observe(){}},localStorage:{getItem(){return null}}});
+ assert.equal(intro.dataset.cbView,'home');
+ w.location.hash='#guia-radio';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'detail');assert.equal(radio.getAttribute('data-cb-current'),'');assert.equal(history.getAttribute('data-cb-current'),undefined);assert.equal(heading.focused,true);
+ w.location.hash='#guide-title';w.handlers.hashchange();assert.equal(radio.getAttribute('data-cb-current'),'');
+ w.location.hash='#inicio';w.handlers.hashchange();assert.equal(history.getAttribute('data-cb-current'),'');
+ w.location.hash='#auth-section';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'auth');assert.equal(auth.scrolled,true);
+ w.location.hash='#contenido-principal';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'home');assert.equal(history.getAttribute('data-cb-current'),undefined);
+});

@@ -40,6 +40,69 @@
   root.querySelectorAll('[data-cb-slide-step]').forEach(btn => btn.addEventListener('click', () => show(active + Number(btn.dataset.cbSlideStep))));
   dots.forEach((dot,i) => dot.addEventListener('click', () => show(i)));
   show(0);
+  // A swipe is navigation; a tap on the banner is the existing destination link.
+  let gesture = null, suppressUntil = 0;
+  root.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button')) return;
+    gesture = { id:e.pointerId, x:e.clientX, y:e.clientY };
+  });
+  root.addEventListener('pointercancel', () => { gesture = null; });
+  root.addEventListener('pointerup', e => {
+    if (!gesture || gesture.id !== e.pointerId) return;
+    const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
+    gesture=null;
+    if (Math.abs(dx)>=40 && Math.abs(dx)>Math.abs(dy)*1.35) {
+      show(active+(dx<0?1:-1));
+      suppressUntil=Date.now()+450;
+    }
+  });
+  root.addEventListener('click', e => {
+    if(Date.now()<suppressUntil && !e.target.closest('button')) {
+      e.preventDefault();e.stopPropagation();suppressUntil=0;
+    }
+  }, true);
+  root.addEventListener('keydown', e => {
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
+      e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1));
+    }
+  });
+  // Public navigation uses real existing hash destinations, never role or auth state.
+  const intro=document.querySelector('#public-intro');
+  const detail=intro?.querySelector?.('[data-cb-detail]');
+  if(detail){
+    const sections=[...detail.querySelectorAll(':scope > section, :scope > aside')];
+    const navLinks=[...intro.querySelectorAll('.cb-bottom-nav a')];
+    const resolveSection=hash=>{
+      if(!hash||hash==='#contenido-principal'||hash==='#noticias-barristas')return null;
+      const id=hash.slice(1);
+      const node=document.getElementById(id);
+      return sections.find(section=>section===node||section.contains(node))||null;
+    };
+    const route=(scroll=false)=>{
+      const hash=window.location.hash;
+      const section=resolveSection(hash);
+      const auth=hash==='#auth-section';
+      intro.dataset.cbView=section?'detail':auth?'auth':'home';
+      sections.forEach(item=>item.toggleAttribute('data-cb-current',item===section));
+      navLinks.forEach(link=>{
+        const href=link.getAttribute('href');
+        const current=section ? resolveSection(href)===section : auth ? href==='#auth-section' : href==='#contenido-principal';
+        if(current)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+      });
+      if(scroll&&!intro.hidden && !auth){
+        window.scrollTo({top:0,left:0,behavior:'instant'});
+        if(section){
+          const heading=section.querySelector('h2,h3');
+          if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+        }
+      }
+      if(scroll&&!intro.hidden&&auth)document.getElementById('auth-section')?.scrollIntoView({block:'start'});
+    };
+    window.addEventListener('hashchange',()=>route(true));
+    // Existing session code uses replaceState on logout; update only public layout.
+    new MutationObserver(()=>{if(!intro.hidden)route(false);}).observe(intro,{attributes:true,attributeFilter:['hidden']});
+    route(false);
+  }
   const searchToggle=header.querySelector('.cb-search-toggle');
   if(searchToggle){
     const panel=header.querySelector('#cb-search-panel'), input=header.querySelector('#cb-content-search'), results=header.querySelector('#cb-search-results');
