@@ -250,3 +250,7 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
 .cb-home-carousel .cb-home-carousel-controls>button[data-cb-slide-step="-1"]{left:.25rem;right:auto}
 .cb-home-carousel .cb-home-carousel-controls>button[data-cb-slide-step="1"]{right:.25rem;left:auto}
 @media(max-width:49rem){.cb-home-carousel .cb-home-carousel-controls>button[data-cb-slide-step="-1"]{left:0}.cb-home-carousel .cb-home-carousel-controls>button[data-cb-slide-step="1"]{right:0}}
+/* Distinguish the archived published/original source from the current playable product. */
+#public-intro .cb-home-copy .cb-home-kicker{color:#163867;letter-spacing:.065em}
+@media(max-width:49rem){#public-intro .cb-home-copy .cb-home-kicker{display:block!important;font-size:.6rem;margin:0 0 .25rem;max-width:24ch;line-height:1.1}.cb-home-carousel .cb-home-copy{padding-top:.5rem}}
+.cb-published-source{grid-column:1/-1;margin-top:.7rem}.cb-published-source a{min-height:44px;display:inline-flex;align-items:center;line-height:1.25;white-space:normal}
