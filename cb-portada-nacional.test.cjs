@@ -37,10 +37,12 @@ test('portada y secciones exclusivas conservan enlaces profundos, regreso y acce
  w.location.hash='#auth-section';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'auth');assert.equal(auth.scrolled,true);
  w.location.hash='#contenido-principal';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'home');assert.equal(history.getAttribute('data-cb-current'),undefined);
 });
-test('dieciséis balones distribuidos en secciones públicas, sin sección exclusiva y con retorno',()=>{
+test('veinte balones distribuidos en secciones públicas, sin sección exclusiva y con retorno',()=>{
  const pages=['index.html','juego-de-barrismo.html','barrismo-social.html','ayuda-juridica.html','violencia-en-el-futbol.html','tarjetas/estadio.html','tarjetas/montanini.html'];
  const all=[];for(const p of pages){const html=fs.readFileSync(p,'utf8');all.push(...[...html.matchAll(/data-ball-order="(\d+)"/g)].map(x=>Number(x[1])));assert.match(html,/cb-ball-history\.css/);if(p!=='index.html')assert.match(html,/class="cb-return-strip"[^>]*><a href="\/#contenido-principal"/)}
- assert.deepEqual(all.sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i+1));
- const home=fs.readFileSync('index.html','utf8');assert.match(home,/cb-ball-home" data-ball-order="1"/);assert.doesNotMatch(home,/>Balones históricos</);assert.match(home,/data-ball-order="16"/);
- const assets=[...pages.flatMap(p=>[...fs.readFileSync(p,'utf8').matchAll(/src="\/(ball-[^"]+\.svg)"/g)].map(x=>x[1]))];assert.equal(new Set(assets).size,16);for(const a of assets)assert.ok(fs.existsSync(a),a);
+ assert.deepEqual(all.sort((a,b)=>a-b),Array.from({length:20},(_,i)=>i+1));
+ const home=fs.readFileSync('index.html','utf8');assert.match(home,/cb-ball-home" data-ball-order="1"/);assert.doesNotMatch(home,/>Balones históricos</);assert.match(home,/data-ball-order="20"/);
+ const assets=[...pages.flatMap(p=>[...fs.readFileSync(p,'utf8').matchAll(/src="\/(ball-[^"]+\.svg)"/g)].map(x=>x[1]))];assert.equal(new Set(assets).size,20);for(const a of assets)assert.ok(fs.existsSync(a),a);
 });
+
+test('vitrina: cada clip tiene destino de sección, carga diferida y archivo local',()=>{const html=fs.readFileSync('index.html','utf8');const slides=[...html.matchAll(/<article class="cb-home-slide" data-slide="(\d+)" data-cb-topic="([^"]+)"[\s\S]*?<\/article>/g)];assert.equal(slides.length,19);for(const s of slides){assert.match(s[0],/data-video-src="\/cb-vitrina\/[^"]+\.mp4"/);assert.match(s[0],/class="cb-home-cta" href="[^"]+"/);assert.match(s[0],/preload="none"/);assert.ok(fs.existsSync("cb-vitrina/"+s[2]+".mp4"));assert.doesNotMatch(s[0],/<video[^>]*\ssrc=/)}for(const id of ['noticias-barristas','agenda-nacional','emprendimientos-barristas','participacion-ciudadana'])assert.match(html,new RegExp('<section id="'+id+'"'));});

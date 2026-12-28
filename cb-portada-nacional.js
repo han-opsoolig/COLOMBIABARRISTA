@@ -36,6 +36,7 @@
     active = (index + slides.length) % slides.length;
     slides.forEach((slide,i) => slide.hidden = i !== active);
     dots.forEach((dot,i) => i === active ? dot.setAttribute('aria-current','true') : dot.removeAttribute('aria-current'));
+    if(typeof CustomEvent === 'function')root.dispatchEvent?.(new CustomEvent('cb-vitrina-change',{detail:{active}}));
   };
   root.querySelectorAll('[data-cb-slide-step]').forEach(btn => btn.addEventListener('click', () => show(active + Number(btn.dataset.cbSlideStep))));
   dots.forEach((dot,i) => dot.addEventListener('click', () => show(i)));
@@ -43,7 +44,7 @@
   // A swipe is navigation; a tap on the banner is the existing destination link.
   let gesture = null, suppressUntil = 0;
   root.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button, .cb-ball-history')) return;
+    if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button, select, .cb-ball-history')) return;
     gesture = { id:e.pointerId, x:e.clientX, y:e.clientY };
   });
   root.addEventListener('pointercancel', () => { gesture = null; });
@@ -57,7 +58,7 @@
     }
   });
   root.addEventListener('click', e => {
-    if(Date.now()<suppressUntil && !e.target.closest('button, .cb-ball-history')) {
+    if(Date.now()<suppressUntil && !e.target.closest('button, select, .cb-ball-history')) {
       e.preventDefault();e.stopPropagation();suppressUntil=0;
     }
   }, true);
@@ -73,7 +74,7 @@
     const sections=[...detail.querySelectorAll(':scope > section, :scope > aside')];
     const navLinks=[...intro.querySelectorAll('.cb-bottom-nav a')];
     const resolveSection=hash=>{
-      if(!hash||hash==='#contenido-principal'||hash==='#noticias-barristas')return null;
+      if(!hash||hash==='#contenido-principal')return null;
       const id=hash.slice(1);
       const node=document.getElementById(id);
       return sections.find(section=>section===node||section.contains(node))||null;

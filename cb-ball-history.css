@@ -26,3 +26,21 @@
 .cb-return-strip a,.cb-detail-back{pointer-events:auto;display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;width:auto!important;padding:.4rem .9rem!important;border-radius:999px;background:#f6ce1a;color:#101929!important;text-decoration:none!important;font:800 .85rem/1.15 system-ui;border:1px solid #b89400;box-shadow:0 3px 10px #0b19332a;margin:.35rem 0}
 .cb-return-strip a:focus-visible,.cb-detail-back:focus-visible{outline:3px solid #1c519b;outline-offset:2px}
 .cb-public-detail>.cb-detail-back{position:sticky;top:.3rem;z-index:25;margin-left:max(.5rem,calc((100vw - 76rem)/2))}
+
+/* Ball as a quiet, unboxed design detail. Only the expanded facts use a readable panel. */
+.cb-ball-history,.cb-home-carousel .cb-ball-home,[data-cb-theme=dark] .cb-ball-history{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;color:inherit;max-width:13rem}
+.cb-ball-history summary,.cb-ball-history summary:hover{background:transparent!important;padding:.1rem .25rem;gap:.35rem}
+.cb-ball-history summary img{width:clamp(2.1rem,5vw,3.1rem);filter:drop-shadow(0 2px 2px #08172f24)}
+.cb-ball-history summary small{font-size:.63rem}.cb-ball-history summary strong{font-size:.78rem}.cb-ball-history .cb-ball-more{font-size:.63rem;text-underline-offset:2px}
+.cb-ball-history[open] .cb-ball-facts{background:#f8fafc;color:#102442;border:1px solid #c9d5e5;padding:.65rem;border-radius:.55rem;box-shadow:0 5px 14px #10244228}
+[data-cb-theme=dark] .cb-ball-history[open] .cb-ball-facts{background:#19243a;color:#f4f7fd}
+.cb-home-carousel .cb-ball-home{right:.85rem;top:.35rem;max-width:5.2rem;z-index:5;color:#14223b;filter:none}
+.cb-home-carousel .cb-ball-home summary{display:grid;justify-items:center;gap:.05rem;text-align:center;padding:0;min-height:44px}
+.cb-home-carousel .cb-ball-home summary img{width:2.75rem;height:2.75rem}
+.cb-home-carousel .cb-ball-home summary :is(small,.cb-ball-more){display:none}
+.cb-home-carousel .cb-ball-home summary strong{font-size:.73rem;line-height:1.1;background:none;color:#fff;text-shadow:0 1px 2px #102442,0 0 4px #102442}
+.cb-home-carousel .cb-ball-home[open]{max-width:min(82%,20rem)}
+.cb-home-carousel .cb-ball-home[open] summary :is(small,.cb-ball-more){display:block;color:#fff;text-shadow:0 1px 2px #102442,0 0 5px #102442}
+.cb-home-carousel .cb-ball-home[open] .cb-ball-facts{font-size:.75rem;max-width:18rem}
+#public-intro .club-section>.cb-ball-history,#public-intro .club-hero>.cb-ball-history{float:right;margin:.3rem 0 .4rem 1rem;align-self:flex-start}
+@media(max-width:49rem){.cb-home-carousel .cb-ball-home{top:.3rem;right:.4rem;max-width:3.2rem}.cb-home-carousel .cb-ball-home summary img{width:2.2rem;height:2.2rem}.cb-home-carousel .cb-ball-home summary strong{font-size:.59rem}.cb-ball-history summary img{width:2.3rem}}
