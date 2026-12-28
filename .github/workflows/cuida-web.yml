@@ -99,7 +99,18 @@ jobs:
           node --check ayuda.js
           node --check cabina.js
           node --check dj-pro-engine.js
-          node --test test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-pro-engine.test.cjs game-profile-worker.test.mjs aggregate-worker.test.mjs stadium-media-worker.test.mjs
+          node --test cb-portada-nacional.test.cjs test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-pro-engine.test.cjs game-profile-worker.test.mjs aggregate-worker.test.mjs stadium-media-worker.test.mjs ball-collection-worker.test.mjs
+      - name: Probar editor y patrocinadores con base y usuarios sintéticos
+        shell: bash
+        working-directory: qa/portal
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node sponsor-sql.mjs
+          bash sponsor-concurrency.sh
+          node editorial-sql.mjs
+          node sponsor-ui.mjs
+          node editorial-ui.mjs
+          node ball-ui.mjs
       - name: Verificar el contrato mínimo de Pedir contacto sin red
         shell: bash
         run: |
@@ -132,3 +143,58 @@ jobs:
           assert.match(js, /rpc\('cb_contacto_solicitar',\{p_request_id:id,p_policy_version:POLICY\}\)/);
           NODE
 
+
+  portada-capturas:
+    if: github.event_name == 'pull_request' && github.head_ref == 'vivianita/portada-nacional-20261228'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Capturar la portada antes y después sin servicios externos
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git show "$BASE_SHA:index.html" > "$RUNNER_TEMP/cb-before.html"
+          mkdir -p "$RUNNER_TEMP/cb-capturas"
+          cat > "$RUNNER_TEMP/cb-capture-server.py" <<'PY'
+          import http.server, os, pathlib
+          class H(http.server.SimpleHTTPRequestHandler):
+              def do_GET(self):
+                  if self.path == '/before':
+                      data=pathlib.Path(os.environ['RUNNER_TEMP'],'cb-before.html').read_bytes()
+                      self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.end_headers();self.wfile.write(data)
+                  else: super().do_GET()
+          http.server.ThreadingHTTPServer(('127.0.0.1',8765),H).serve_forever()
+          PY
+          python3 "$RUNNER_TEMP/cb-capture-server.py" > "$RUNNER_TEMP/cb-capture.log" 2>&1 &
+          server=$!; trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do curl --silent --fail http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          for spec in '360,800' '768,1024' '1440,900'; do
+            width="${spec%%,*}"
+            for state in before after; do
+              path=/; if [[ "$state" == before ]]; then path=/before; fi
+              google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --hide-scrollbars --mute-audio \
+                --disable-background-networking --host-resolver-rules='MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' \
+                --user-data-dir="$RUNNER_TEMP/cb-${state}-${width}" --window-size="$spec" --force-device-scale-factor=1 \
+                --virtual-time-budget=1500 --screenshot="$RUNNER_TEMP/cb-capturas/${state}-${width}.png" "http://127.0.0.1:8765$path" >/dev/null 2>&1
+              test -s "$RUNNER_TEMP/cb-capturas/${state}-${width}.png"
+            done
+          done
+          python3 - <<'PY'
+          import os, pathlib, struct
+          root=pathlib.Path(os.environ['RUNNER_TEMP'],'cb-capturas')
+          for p in sorted(root.glob('*.png')):
+              h=p.read_bytes()[:24]; assert h[:8] == b'\x89PNG\r\n\x1a\n'; print(p.name, struct.unpack('>II',h[16:24]),p.stat().st_size)
+          assert len(list(root.glob('*.png')))==6
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cb-capturas-portada
+          path: ${{ runner.temp }}/cb-capturas/*.png
+          retention-days: 3
+          if-no-files-found: error

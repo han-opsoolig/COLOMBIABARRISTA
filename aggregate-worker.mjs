@@ -1,4 +1,5 @@
 import {handleGameProfile} from './game-profile-worker.mjs';
+import {handleBallCollection} from './ball-collection-worker.mjs';
 export {ColombiaBarristaGameDeviceRegistry} from './game-profile-worker.mjs';
 import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
@@ -141,6 +142,8 @@ export class ColombiaBarristaHourlyCounter{
   }
 }
 export default {async fetch(request,env) {
+  const balls=await handleBallCollection(request,env);
+  if(balls)return balls;
   const game=await handleGameProfile(request,env);
   if(game)return game;
   const stadium=await handleStadiumMedia(request,env.CB_STADIUM_MEDIA);

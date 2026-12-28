@@ -38,3 +38,20 @@ DJ-PRO-CABINA.md
 
 
 aggregate-worker.test.mjs
+
+# Public home regression test, not a served asset
+cb-portada-nacional.test.cjs
+
+# SQL for editorial sponsor security is not a public asset
+cb-patrocinadores.sql
+
+cb-portal-content.sql
+
+qa/portal/
+
+# Server-only gated collection; never static assets
+ball-collection-worker.mjs
+ball-collection-worker.test.mjs
+ball-collection-private.json
+integration-ball-collection/
+CB-MAX-Revision-Local/

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';import {handleBallCollection} from './ball-collection-worker.mjs';
+const record={name:'Balón de prueba',date:'1930',info:'Fixture sintético',model:'/max-caiman/balls/ball-1930.glb',champion:'Uruguay',source:null,championSource:null};const data=Object.fromEntries(Array.from({length:24},(_,i)=>['fixture'+i,{}]));data['1930']=record;
+const env={CB_BALL_COLLECTION_ENABLED:'1',CB_GAME_SUPABASE_URL:'https://cubrswxcnhvmltlnbmtg.supabase.co',CB_GAME_SUPABASE_PUBLISHABLE_KEY:'fixture-key'};
+const url='https://colombiabarrista.com.co/api/ball-collection/';
+const req=(id='1930',token='abc.def.ghi')=>new Request(url+id,{headers:token?{Authorization:'Bearer '+token}:{}});
+const user={id:'9a1c1c30-98be-4d13-ad67-04918d99f790',is_anonymous:false,email_confirmed_at:'2026-12-28'};
+const ok=async()=>Response.json(user),readFacts=async()=>data;
+test('other paths fall through safely',async()=>assert.equal(await handleBallCollection(new Request('https://colombiabarrista.com.co/'),env),null));
+test('disabled fail closed',async()=>assert.equal((await handleBallCollection(req(),{})).status,503));
+test('anonymous request no token denied before R2',async()=>assert.equal((await handleBallCollection(req('1930',''),env,{readFacts:()=>{throw Error('must not call R2')}})).status,401));
+test('forged token rejected by upstream auth fixture',async()=>assert.equal((await handleBallCollection(req(),env,{fetchFn:async()=>new Response(null,{status:401})})).status,401));
+test('anonymous identity denied',async()=>assert.equal((await handleBallCollection(req(),env,{fetchFn:async()=>Response.json({...user,is_anonymous:true})})).status,403));
+test('unconfirmed email denied',async()=>assert.equal((await handleBallCollection(req(),env,{fetchFn:async()=>Response.json({...user,email_confirmed_at:null})})).status,403));
+test('verified fixture user reads only whitelisted fact no cache',async()=>{const r=await handleBallCollection(req(),env,{fetchFn:ok,readFacts});assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal((await r.json()).item.champion,'Uruguay')});
+test('unknown key denied',async()=>assert.equal((await handleBallCollection(req('constructor'),env,{fetchFn:ok,readFacts})).status,404));
+test('missing storage disabled',async()=>assert.equal((await handleBallCollection(req(),env,{fetchFn:ok})).status,503));
+test('staging test mode explicit only',async()=>{let stg={...env,CB_GAME_SUPABASE_URL:'https://gltchebgbopeppejhevi.supabase.co'};assert.equal((await handleBallCollection(req(),stg,{fetchFn:ok,readFacts})).status,503);assert.equal((await handleBallCollection(req('session'),stg,{stagingTest:true,fetchFn:async(u)=>{assert.match(u,/gltchebgbopeppejhevi/);return Response.json(user)},readFacts})).status,200)});
