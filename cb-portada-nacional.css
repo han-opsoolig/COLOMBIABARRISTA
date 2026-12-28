@@ -140,3 +140,13 @@ body:has(#public-intro[data-cb-view=home]:not([hidden])) .club-footer{display:no
 #public-header #cb-public-nav[data-expanded=true]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem}
 #public-header #cb-public-nav a{display:flex;align-items:center;min-height:44px;padding:.4rem;border-radius:.45rem;text-decoration:none;color:var(--cb-ink)}
 #public-header #cb-public-nav a:hover,#public-header #cb-public-nav a:focus-visible{background:#e9bc0b;color:#101929}
+/* En móvil el CTA y los mandos ocupan zonas distintas del banner. */
+@media(max-width:49rem){
+ .cb-home-carousel .cb-home-slide{align-items:flex-start}
+ .cb-home-carousel .cb-home-copy{padding-top:.55rem;padding-bottom:.4rem}
+ .cb-home-carousel .cb-home-copy h1,.cb-home-carousel .cb-home-copy h2{font-size:clamp(1.9rem,7.6vw,3.1rem)}
+ .cb-home-carousel .cb-home-carousel-controls{left:auto;right:.25rem;transform:none;bottom:.32rem}
+ .cb-home-carousel .cb-home-carousel-controls>button{min-width:44px}
+ .cb-home-carousel .cb-home-dots button{min-width:20px}
+ .cb-home-carousel .cb-home-copy .cb-home-cta{margin-top:0}
+}
