@@ -254,3 +254,12 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
 #public-intro .cb-home-copy .cb-home-kicker{color:#163867;letter-spacing:.065em}
 @media(max-width:49rem){#public-intro .cb-home-copy .cb-home-kicker{display:block!important;font-size:.6rem;margin:0 0 .25rem;max-width:24ch;line-height:1.1}.cb-home-carousel .cb-home-copy{padding-top:.5rem}}
 .cb-published-source{grid-column:1/-1;margin-top:.7rem}.cb-published-source a{min-height:44px;display:inline-flex;align-items:center;line-height:1.25;white-space:normal}
+/* Source credit stays discrete and CTA remains above the selector on narrow screens. */
+@media(max-width:49rem){
+ #public-intro .cb-home-carousel .cb-home-copy .cb-home-kicker{font-size:10px!important;line-height:1.1!important;letter-spacing:.035em!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin:0 0 .25rem!important}
+ #public-intro .cb-home-carousel .cb-home-copy h1,#public-intro .cb-home-carousel .cb-home-copy h2{font-size:clamp(23px,7vw,33px)!important;margin:0 0 .2rem!important}
+ #public-intro .cb-home-carousel .cb-home-copy p{font-size:12px!important;line-height:1.14!important;margin:.15rem 0 .35rem!important;max-width:23ch}
+ #public-intro .cb-home-carousel .cb-home-copy{padding-top:.55rem!important;max-width:73%}
+ .cb-home-carousel .cb-vitrina-control{left:auto;right:.3rem;transform:none;max-width:65%;bottom:.18rem}
+ .cb-home-carousel .cb-vitrina-control select{max-width:44vw;min-height:38px}
+}
