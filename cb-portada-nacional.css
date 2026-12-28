@@ -225,3 +225,13 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
  .cb-home-carousel .cb-home-copy{max-width:76%}
  .cb-home-carousel .cb-home-copy p{max-width:22ch}
 }
+/* Final compact scale: preserve all CTA space and use brush accents per line. */
+#public-intro .cb-home-carousel .cb-home-copy h1 em,#public-intro .cb-home-carousel .cb-home-copy h2 em{display:inline;padding:0 .08em;background:linear-gradient(transparent 34%,#f6ce1a 34% 88%,transparent 88%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:49rem){
+ #public-intro .cb-home-carousel .cb-home-copy h1,#public-intro .cb-home-carousel .cb-home-copy h2{font-size:clamp(24px,7.2vw,34px)!important;line-height:1.06;margin:0 0 .28rem}
+ #public-intro .cb-home-carousel .cb-home-copy p{font-size:13px;line-height:1.16;margin:.25rem 0 .4rem}
+ #public-intro .cb-home-carousel .cb-home-copy{max-width:75%;padding:.7rem .4rem 2.15rem 2.3rem}
+ .cb-home-carousel .cb-home-cta{min-height:44px}
+ .cb-feature-grid h3{font-size:12px;overflow-wrap:normal;hyphens:auto}
+ .cb-feature-grid h3 svg{float:none;display:inline-block;vertical-align:middle}
+}

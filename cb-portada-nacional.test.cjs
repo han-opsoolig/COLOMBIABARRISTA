@@ -37,3 +37,10 @@ test('portada y secciones exclusivas conservan enlaces profundos, regreso y acce
  w.location.hash='#auth-section';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'auth');assert.equal(auth.scrolled,true);
  w.location.hash='#contenido-principal';w.handlers.hashchange();assert.equal(intro.dataset.cbView,'home');assert.equal(history.getAttribute('data-cb-current'),undefined);
 });
+test('dieciséis balones distribuidos en secciones públicas, sin sección exclusiva y con retorno',()=>{
+ const pages=['index.html','juego-de-barrismo.html','barrismo-social.html','ayuda-juridica.html','violencia-en-el-futbol.html','tarjetas/estadio.html','tarjetas/montanini.html'];
+ const all=[];for(const p of pages){const html=fs.readFileSync(p,'utf8');all.push(...[...html.matchAll(/data-ball-order="(\d+)"/g)].map(x=>Number(x[1])));assert.match(html,/cb-ball-history\.css/);if(p!=='index.html')assert.match(html,/class="cb-return-strip"[^>]*><a href="\/#contenido-principal"/)}
+ assert.deepEqual(all.sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i+1));
+ const home=fs.readFileSync('index.html','utf8');assert.match(home,/cb-ball-home" data-ball-order="1"/);assert.doesNotMatch(home,/>Balones históricos</);assert.match(home,/data-ball-order="16"/);
+ const assets=[...pages.flatMap(p=>[...fs.readFileSync(p,'utf8').matchAll(/src="\/(ball-[^"]+\.svg)"/g)].map(x=>x[1]))];assert.equal(new Set(assets).size,16);for(const a of assets)assert.ok(fs.existsSync(a),a);
+});
