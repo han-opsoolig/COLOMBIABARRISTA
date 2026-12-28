@@ -145,7 +145,7 @@ jobs:
 
 
   portada-capturas:
-    if: github.event_name == 'pull_request' && github.head_ref == 'vivianita/portada-nacional-20261228'
+    if: github.event_name == 'pull_request' && (github.head_ref == 'vivianita/portada-nacional-20261228' || github.head_ref == 'vivianita/ajuste-intuitivo-20261228')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
