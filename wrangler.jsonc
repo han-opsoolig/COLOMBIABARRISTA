@@ -33,7 +33,8 @@
     "CB_GAME_GATEWAY_ENABLED": "0",
     "CB_GAME_DEVICE_ENABLED": "0",
     "CB_GAME_SUPABASE_URL": "https://cubrswxcnhvmltlnbmtg.supabase.co",
-    "CB_GAME_ENV": "production"
+    "CB_GAME_ENV": "production",
+    "CB_GAME_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p"
   },
   "durable_objects": {
     "bindings": [
