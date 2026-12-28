@@ -78,3 +78,6 @@ body.cb-ball-nav-visible #public-intro[data-cb-view=detail]{padding-bottom:4.5re
 .cb-ball-nav-center{width:10rem;height:3.55rem;justify-content:flex-start;overflow:hidden}
 .cb-ball-nav-text strong,.cb-ball-nav-text small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 @media(max-width:49rem){.cb-ball-nav-rail{grid-template-columns:44px 8.6rem 44px;height:3.15rem}.cb-ball-nav-center{width:8.6rem;height:3.15rem}}
+/* Anchor to the viewport rather than the scrollable client area: a scrollbar must not move the ball. */
+.cb-ball-nav{inset-inline-start:max(.4rem,calc(100vw - 17rem));inset-inline-end:auto}
+@media(max-width:49rem){.cb-ball-nav{inset-inline-start:max(.4rem,calc(100vw - 15rem));inset-inline-end:auto}}
