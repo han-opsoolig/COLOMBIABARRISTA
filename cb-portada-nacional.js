@@ -29,8 +29,8 @@
   menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
   header.addEventListener('keydown', e => { if(e.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {setMenu(false); menuToggle.focus();} });
-  const slides = [...root.querySelectorAll('[data-slide]')];
-  const dots = [...root.querySelectorAll('[data-cb-slide-dot]')];
+  let slides = [...root.querySelectorAll('[data-slide]')];
+  let dots = [...root.querySelectorAll('[data-cb-slide-dot]')];
   let active = 0;
   const show = index => {
     active = (index + slides.length) % slides.length;
@@ -41,6 +41,39 @@
   root.querySelectorAll('[data-cb-slide-step]').forEach(btn => btn.addEventListener('click', () => show(active + Number(btn.dataset.cbSlideStep))));
   dots.forEach((dot,i) => dot.addEventListener('click', () => show(i)));
   show(0);
+  // Approved sponsor insertions never replace the original public editorial slides.
+  if(typeof window==='object')window.CBSponsorCarousel=Object.freeze({setSponsors(items){
+    const rail=root.querySelector?.('.cb-home-slides'),dotRail=root.querySelector?.('.cb-home-dots'),picker=root.querySelector?.('#cb-vitrina-select');
+    if(!rail||!dotRail||!picker||!Array.isArray(items))return;
+    const old=slides[active];
+    rail.querySelectorAll('[data-sponsored]').forEach(node=>{
+      const media=node.querySelector('[data-sponsor-media]');
+      if(media?.dataset.objectUrl)URL.revokeObjectURL(media.dataset.objectUrl);
+      node.remove();
+    });
+    const editorial=[...rail.querySelectorAll('[data-slide]')];
+    const safeUrl=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&/^(?:[a-z\d-]+\.)+[a-z]{2,63}$/i.test(u.hostname)&&!/(?:^|\.)(local|internal|localhost)$/i.test(u.hostname)?u.href:null}catch(_){return null}};
+    const ordered=items.slice(0,6).filter(x=>x&&typeof x.title==='string'&&x.title.length<=100&&typeof x.summary==='string'&&x.summary.length<=240&&typeof x.name==='string'&&x.name.length<=80&&safeUrl(x.href)&&/^assets\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp|mp4)$/.test(x.media_path)&&['image','video'].includes(x.media_type)).sort((a,b)=>a.sort_order-b.sort_order);
+    ordered.forEach((item,i)=>{
+      const a=document.createElement('article');a.className='cb-home-slide';a.dataset.sponsored='true';a.dataset.slide='0';a.dataset.cbTopic='sponsor';a.hidden=true;
+      const label=document.createElement('span');label.className='cb-sponsored-label';label.textContent='Patrocinado · '+item.name;a.append(label);
+      const medium=document.createElement(item.media_type==='video'?'video':'img');
+      medium.className=item.media_type==='video'?'cb-banner-video':'cb-sponsor-image';medium.dataset.sponsorMedia=item.media_path;medium.dataset.sponsorType=item.media_type;
+      if(item.media_type==='video'){medium.muted=true;medium.playsInline=true;medium.loop=true;medium.preload='none';medium.setAttribute('aria-hidden','true');}else medium.alt=item.name;
+      a.append(medium);
+      const copy=document.createElement('div');copy.className='cb-home-copy';const title=document.createElement('h2');title.textContent=item.title;const desc=document.createElement('p');desc.textContent=item.summary;
+      const link=document.createElement('a');link.className='cb-home-cta';link.href=safeUrl(item.href);link.target='_blank';link.rel='sponsored noopener noreferrer';link.textContent='Conocer patrocinador ↗';copy.append(title,desc,link);a.append(copy);
+      const after=editorial[Math.min(editorial.length-1,2+i*3)];after?.after(a);
+    });
+    slides=[...rail.querySelectorAll('[data-slide]')];dotRail.replaceChildren();picker.replaceChildren();
+    slides.forEach((slide,i)=>{
+      slide.dataset.slide=String(i);
+      const title=slide.querySelector('h1,h2')?.textContent?.trim()||('Banner '+(i+1));
+      slide.setAttribute('aria-label',(i+1)+' de '+slides.length+': '+title);
+      const opt=document.createElement('option');opt.value=String(i);opt.textContent=(slide.dataset.sponsored?'Patrocinado · ':'')+title;picker.append(opt);
+      const dot=document.createElement('button');dot.type='button';dot.dataset.cbSlideDot=String(i);dot.setAttribute('aria-label',opt.textContent);dot.addEventListener('click',()=>show(i));dotRail.append(dot);
+    });dots=[...dotRail.querySelectorAll('[data-cb-slide-dot]')];show(Math.max(0,slides.indexOf(old)));
+  }});
   // A swipe is navigation; a tap on the banner is the existing destination link.
   let gesture = null, suppressUntil = 0;
   root.addEventListener('pointerdown', e => {

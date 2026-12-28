@@ -74,7 +74,7 @@
     </style>
     <link rel="stylesheet" href="./cb-portada-nacional.css">
     <link rel="stylesheet" href="/cb-ball-history.css"><link rel="stylesheet" href="/cb-public-unified.css">
-    <script defer src="./cb-portada-nacional.js"></script><script defer src="/cb-vitrina.js"></script>
+    <script defer src="./cb-portada-nacional.js"></script><script defer src="/cb-vitrina.js"></script><link rel="stylesheet" href="/cb-patrocinadores.css">
 </head>
 <body class="club club--light">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -779,7 +779,20 @@
         </section>
     </section>
     <section class="container cb-staff" id="panel-admin" hidden aria-labelledby="admin-title">
-        <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2>
+        <h2 id="admin-title" tabindex="-1">Administración de Colombia Barrista</h2><details id="cb-sponsor-editor" class="cb-team-route" hidden><summary>Patrocinadores de la portada</summary>
+<p>Administra los banners patrocinados sin sustituir las secciones editoriales. Crea un borrador, aprueba, programa, pausa o archiva. No se activa ninguna campaña por defecto.</p>
+<p>Usa imágenes PNG/JPG/WebP o MP4 propios/autorizados (máximo 3 MB). Los archivos permanecerán privados hasta la publicación aprobada. <a href="/seguridad-administracion">Segundo factor de administración</a>.</p>
+<label for="cb-sponsor-entries">Campañas existentes</label><select id="cb-sponsor-entries" disabled><option value="">Nueva campaña</option></select><button type="button" id="cb-sponsor-reload" disabled>Consultar</button><button type="button" id="cb-sponsor-new" disabled>Nuevo borrador</button>
+<form id="cb-sponsor-form" method="post" autocomplete="off"><fieldset id="cb-sponsor-fields" disabled><legend>Campaña del patrocinador</legend>
+<label>Nombre comercial<input id="cb-sponsor-name" maxlength="80" required></label><label>Título del banner<input id="cb-sponsor-title" maxlength="100" required></label>
+<label>Mensaje corto<textarea id="cb-sponsor-summary" maxlength="240" rows="3" required></textarea></label><label>Enlace HTTPS del patrocinador<input id="cb-sponsor-url" type="url" maxlength="500" required placeholder="https://…"></label>
+<label>Imagen o video propio/autorizado<input id="cb-sponsor-file" type="file" accept="image/png,image/jpeg,image/webp,video/mp4"></label><p id="cb-sponsor-media-status" aria-live="polite">Sin archivo seleccionado.</p>
+<label>Inicio de campaña (hora local)<input id="cb-sponsor-start" type="datetime-local" required></label><label>Final de campaña (hora local)<input id="cb-sponsor-end" type="datetime-local" required></label>
+<label>Orden de aparición (0–100)<input id="cb-sponsor-order" type="number" min="0" max="100" value="0" required></label>
+<label><input id="cb-sponsor-rights" type="checkbox" required>Confirmo que el material está autorizado para publicación.</label>
+</fieldset><button id="cb-sponsor-save" type="submit" disabled>Guardar borrador</button></form>
+<div class="cb-sponsor-actions"><button id="cb-sponsor-approve" type="button" disabled>Aprobar</button><button id="cb-sponsor-publish" type="button" disabled>Publicar / programar</button><button id="cb-sponsor-pause" type="button" disabled>Pausar</button><button id="cb-sponsor-draft" type="button" disabled>Volver a borrador</button><button id="cb-sponsor-archive" type="button" disabled>Archivar</button></div>
+<p id="cb-sponsor-status" role="status" aria-live="polite"></p></details>
         <p>Los oyentes escuchan y participan en la tribuna. Los DJs operan la cabina. Los administradores gestionan permisos y consultan totales; el permiso de DJ se otorga por separado.</p>
 <section class="cb-admin-station" aria-labelledby="admin-programar-title">
   <h3 id="admin-programar-title">Programar la emisora · AutoDJ</h3>
@@ -980,7 +993,7 @@
     <script src="./cb-club-crests.js"></script>
     <script src="./stadium-catalog.js"></script>
     <script src="./cards-profile.js"></script>
-    <script src="./script.js"></script>
+    <script src="/cb-patrocinadores.js"></script><script src="./script.js"></script>
 </body>
 </html>
 

@@ -174,6 +174,7 @@ function clearRole(){
     window.CBLiveChat?.setAccount(null,null);
     window.CBAccessPanels?.setAccount(null,null);
     window.CBAdminStation?.setAccess(false);
+    window.CBPortalSponsors?.setAccount(null,false);
     window.CBTeamRoute?.setAccount(null,false);
     window.CBRouteAdmin?.setAccount(null,false);
     weeklyTravel?.setAccess(false);
@@ -285,6 +286,7 @@ function showAccountRole(role,move){
     window.CBLiveChat?.setAccount(valid?currentAccountUser:null,dj||admin?'dj':'listener');
     window.CBAccessPanels?.setAccount(dj||admin?currentAccountUser:null,role);
     window.CBAdminStation?.setAccess(admin);
+    window.CBPortalSponsors?.setAccount(currentAccountUser,admin);
     window.CBTeamRoute?.setAccount(currentAccountUser,listener);
     window.CBRouteAdmin?.setAccount(currentAccountUser,admin);
     weeklyTravel?.setAccess(listener);
@@ -513,6 +515,7 @@ async function initializeAuth() {
         if(location.origin!=='https://colombiabarrista.com.co'){showAuthMessage('La autenticación no está habilitada en vistas previas.');return;}
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         window.CBLiveChat?.mount(authClient);
+        window.CBPortalSponsors?.mount(authClient);
         window.CBAccessPanels?.mount(authClient);
         window.CBTeamRoute?.mount(authClient);
         window.CBRouteAdmin?.mount(authClient);
