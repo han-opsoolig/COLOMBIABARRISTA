@@ -144,3 +144,33 @@ body.cb-ball-nav-visible:not(:has(#public-intro)){padding-bottom:0}
 .cb-ball-nav-facts{position:fixed;z-index:130;top:50dvh;bottom:auto;inset-inline-start:50vw;inset-inline-end:auto;transform:translate(-50%,-50%);width:min(21rem,calc(100vw - 1.2rem));max-height:75dvh;overflow:auto;box-shadow:0 8px 30px #10244260}
 .cb-ball-nav-facts::before{display:none}
 @media(max-width:49rem){.cb-ball-nav{top:calc(50dvh - 1.35rem);width:min(9rem,calc(100vw - 1.1rem));height:auto}.cb-ball-nav-rail{height:auto;width:100%}.cb-ball-nav-center{height:auto;width:100%}.cb-ball-nav-image{width:2.7rem;height:2.7rem}}
+
+/* Carril histórico reservado: jamás superpone el acceso de una sección.
+   El balón se mantiene en y=50% del viewport; flechas de 44px y texto real. */
+body.cb-ball-nav-visible{--cb-ball-lane:4rem;--cb-ball-rail-width:3.75rem;--cb-ball-edge:.125rem}
+body.cb-ball-nav-visible #public-intro:not([hidden]){box-sizing:border-box;padding-inline-end:calc(var(--cb-ball-lane) + env(safe-area-inset-right))}
+body.cb-ball-nav-visible:not(:has(#public-intro)){box-sizing:border-box;padding-inline-end:calc(var(--cb-ball-lane) + env(safe-area-inset-right))}
+.cb-ball-nav{inset-inline-start:auto;inset-inline-end:calc(var(--cb-ball-edge) + env(safe-area-inset-right));top:calc(50dvh - 22px);bottom:auto;width:var(--cb-ball-rail-width);max-width:var(--cb-ball-rail-width);height:auto;transform:none}
+.cb-ball-nav-rail{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:auto;gap:0;margin:0;pointer-events:none}
+.cb-ball-nav-arrow{flex:none;align-self:center;margin:0;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;font-size:1.65rem!important;filter:none;pointer-events:auto}
+.cb-ball-nav-arrow:first-child{position:absolute;top:-44px;left:50%;transform:translateX(-50%)}
+.cb-ball-nav-center{display:grid;place-items:center;grid-template-rows:44px auto;gap:.08rem;width:100%;height:auto;min-height:44px;max-width:100%;padding:0;pointer-events:auto}
+.cb-ball-nav-image{width:44px;height:44px;object-fit:contain}
+.cb-ball-nav-text{box-sizing:border-box;width:100%;max-width:100%;padding:.13rem .06rem;border-radius:0;background:transparent!important;box-shadow:none;gap:.12rem}
+.cb-ball-nav-text strong,.cb-ball-nav-text small{max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.cb-ball-nav-text strong{font-size:11px;line-height:1.1}
+.cb-ball-nav-text small{font-size:10px;line-height:1.1}
+[data-cb-theme=dark] .cb-ball-nav-text{background:transparent!important}
+/* In the full 3D viewer the previous layout is restored rather than reserving a lane. */
+body.cb-ball-nav-visible.cb-stadium-scroll-lock:not(:has(#public-intro)){padding-inline-end:0}
+body.cb-stadium-scroll-lock .cb-ball-nav{display:none!important}
+@media(min-width:86rem){
+ body.cb-ball-nav-visible{--cb-ball-lane:4.5rem;--cb-ball-rail-width:4.25rem;--cb-ball-edge:.25rem}
+ /* The 76rem public home has a >=80px outer gutter at this breakpoint. */
+ body.cb-ball-nav-visible #public-intro[data-cb-view=home]:not([hidden]){padding-inline-end:0}
+ .cb-ball-nav-text strong{font-size:12px}.cb-ball-nav-text small{font-size:11px}
+}
+@media(max-height:420px){
+ .cb-ball-nav{top:50%;transform:translateY(-50%)}
+ .cb-ball-nav-arrow:first-child{position:static;transform:none}
+}
