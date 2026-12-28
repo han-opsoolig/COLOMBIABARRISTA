@@ -24,7 +24,7 @@
   function update(){
     stopTimer();
     slides=[...root.querySelectorAll('[data-slide]')];dots=[...root.querySelectorAll('[data-cb-slide-dot]')];
-    const at=current();select.value=String(at);
+    const at=current();select.value=String(at);const count=root.querySelector('.cb-vitrina-count');if(count)count.textContent=(at+1)+'/'+slides.length;
     toggle.textContent=userPaused?'▶':'Ⅱ';
     toggle.setAttribute('aria-label',userPaused?'Reproducir vitrina':'Pausar vitrina');
     toggle.setAttribute('aria-pressed',String(userPaused));
