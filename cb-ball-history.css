@@ -120,3 +120,5 @@ body.cb-ball-nav-visible{padding-top:calc(4.65rem + env(safe-area-inset-top))!im
 .cb-ball-nav-facts a{display:flex;min-height:44px}
 [data-cb-theme=dark] .cb-ball-nav-facts .cb-ball-champion{color:#f6d339!important}
 @media(max-width:49rem){.cb-ball-nav-rail,.cb-ball-nav{height:4.65rem}.cb-ball-nav-center{height:4.6rem}}
+/* Prevent earlier flex alignment from changing the actual central ball with label width. */
+.cb-ball-nav-center{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:center;align-items:center}
