@@ -334,3 +334,18 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
  .cb-social-band>div{gap:.1rem}
  .cb-social-band>div a{width:44px;height:44px}
 }
+
+/* Móvil estrecho: 44px de toque, títulos dentro de su tarjeta y una banda social. */
+@media(max-width:27rem){
+ .cb-ball-nav-visible .cb-home-shortcuts a b{max-width:100%;font-size:10px;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+ .cb-ball-nav-visible .cb-home-shortcuts a:nth-child(3) b{font-size:10px;letter-spacing:-.025em;max-width:100%;overflow-wrap:break-word;hyphens:auto}
+ .cb-ball-nav-visible .cb-home-carousel .cb-home-slide{height:clamp(13.85rem,61.8vw,15rem)}
+ #public-intro .cb-home-carousel .cb-home-copy{max-width:94%;padding-inline:2.75rem .2rem}
+ .cb-home-carousel .cb-home-carousel-controls>button{width:44px;height:44px;min-width:44px;min-height:44px}
+ .cb-home-carousel .cb-vitrina-control .cb-vitrina-toggle{width:44px;height:44px;min-width:44px}
+ .cb-vitrina-control select{min-height:44px}
+ .cb-social-band{display:flex;flex-wrap:nowrap;align-items:center;gap:.25rem;justify-content:space-between}
+ .cb-social-band-title{flex:1 1 0;min-width:0;line-height:1.13;font-size:12px;white-space:normal;overflow-wrap:break-word}
+ .cb-social-band>div{flex:0 0 auto;gap:.1rem}
+ .cb-social-band>div a{width:44px;height:44px;flex:0 0 44px}
+}

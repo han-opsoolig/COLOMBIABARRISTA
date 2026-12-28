@@ -107,7 +107,7 @@ create function cb_portal_content.sponsor_media_valid(p_path text,p_type text) r
 $$;
 -- Operation-aware policies forbid signed upload/download URLs that outlive reservation/publish state.
 -- Storage policies are limited to this new private bucket. No public access to drafts.
-create policy cb_sponsor_read_published on storage.objects for select to anon,authenticated using(bucket_id='cb-patrocinadores' and storage.allow_only_operation('storage.object.get_authenticated') and cb_portal_content.sponsor_media_public(name));
+create policy cb_sponsor_read_published on storage.objects for select to anon,authenticated using(bucket_id='cb-patrocinadores' and storage.allow_any_operation(array['storage.object.get_authenticated','object.get_authenticated_info']) and cb_portal_content.sponsor_media_public(name));
 create policy cb_sponsor_read_admin on storage.objects for select to authenticated using(bucket_id='cb-patrocinadores' and storage.allow_any_operation(array['storage.object.get_authenticated','object.get_authenticated_info','storage.object.delete_many']) and cb_portal_content.sponsor_admin_allowed());
 create policy cb_sponsor_upload_admin on storage.objects for insert to authenticated with check(bucket_id='cb-patrocinadores' and storage.allow_only_operation('storage.object.upload') and cb_portal_content.sponsor_upload_allowed(name));
 -- DELETE only via Storage API for explicitly selected, expired, never-bound orphans.
