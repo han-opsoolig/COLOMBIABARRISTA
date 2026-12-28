@@ -349,3 +349,27 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
  .cb-social-band>div{flex:0 0 auto;gap:.1rem}
  .cb-social-band>div a{width:44px;height:44px;flex:0 0 44px}
 }
+
+/* Controles explícitos para personas que visitan por primera vez. */
+.cb-home-carousel .cb-vitrina-control{display:flex;align-items:center;gap:.16rem;max-width:96%;width:max-content;z-index:4;padding:.12rem .24rem;border-radius:.65rem;background:#10233df5;color:#fff;pointer-events:auto}
+.cb-vitrina-control .cb-vitrina-label{font:800 .76rem/1.1 system-ui;color:#fff;max-width:5.6rem;display:flex;flex-direction:column;gap:.12rem;flex:0 0 auto;white-space:normal}
+.cb-vitrina-count{font:700 .68rem/1 system-ui;color:#f6ce1a}
+.cb-home-carousel .cb-vitrina-control select{min-width:0;flex:1 1 auto;max-width:clamp(6.3rem,25vw,14rem);min-height:44px;color:#10233d;background:white;font-weight:750}
+.cb-home-carousel .cb-vitrina-control .cb-vitrina-toggle{flex:0 0 44px;min-width:44px;min-height:44px;color:#fff}
+.cb-home-shortcuts .cb-home-violence{grid-column:1/-1;min-height:52px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:.6rem;padding:.25rem .45rem;background:linear-gradient(110deg,#102442,#233e68);color:#fff;border:1px solid #d4ad3a}
+.cb-home-shortcuts .cb-home-violence img{width:clamp(5.4rem,26vw,9rem);height:auto;object-fit:contain;flex:0 0 auto;max-height:50px}
+.cb-home-shortcuts .cb-home-violence b{color:white!important;font:800 clamp(.74rem,2.5vw,.9rem)/1.13 system-ui;max-width:none;white-space:normal}
+.cb-home-violence small{display:block;font-size:.75em;color:#f6ce1a;margin-top:.18rem}
+.cb-home-shortcuts .cb-home-violence::after{display:none}
+@media(max-width:27rem){.cb-home-carousel .cb-vitrina-control{bottom:.2rem;left:50%;right:auto;transform:translateX(-50%);max-width:96%}.cb-vitrina-control .cb-vitrina-label{font-size:.65rem;max-width:4.4rem}.cb-home-carousel .cb-vitrina-control select{max-width:30vw}.cb-ball-nav-visible .cb-home-shortcuts .cb-home-violence{min-height:52px;padding:.25rem .35rem}.cb-ball-nav-visible .cb-home-shortcuts .cb-home-violence b{font-size:.75rem;max-width:none;letter-spacing:0}}
+
+/* Mantener toda la portada esencial a la vista en el Moto G24 sin reducir los toques. */
+@media(max-width:27rem){
+ .cb-ball-nav-visible .cb-home-shortcuts .cb-home-violence{min-height:44px;padding-block:.15rem}
+ .cb-home-shortcuts .cb-home-violence img{max-height:40px}
+ .cb-home-editorial{padding:.35rem .42rem}
+ .cb-home-editorial h2{margin:.05rem 0 .25rem}
+ .cb-news-story img{max-height:3rem}
+ .cb-feature-grid article{min-height:4.9rem}
+ .cb-ball-nav-visible .cb-home-carousel .cb-home-slide{height:clamp(13.35rem,59.7vw,14.5rem)}
+}
