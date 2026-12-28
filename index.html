@@ -81,8 +81,8 @@
     <div id="public-header" data-visitor class="club-public">
         <header class="club-header">
             <a class="club-brand" href="#inicio" aria-label="Colombia Barrista, inicio">
-                <span class="club-brand__crest" aria-hidden="true">CB</span>
-                <span>Colombia<br><b>Barrista</b></span>
+                <img class="cb-brand-original" src="./cb-logo-oficial-340.webp" width="340" height="340" alt="">
+                <span class="cb-brand-wordmark">Colombia<br><b>Barrista</b></span>
             </a>
             <button class="cb-nav-toggle" type="button" aria-expanded="false" aria-controls="cb-public-nav" aria-label="Abrir navegación">☰</button>
             <nav id="cb-public-nav" class="club-nav" aria-label="Navegación principal">
@@ -93,17 +93,20 @@
             </nav>
             <span class="club-national" aria-hidden="true"><i></i><i></i><i></i></span>
             <button type="button" class="cb-theme-toggle" aria-pressed="false" aria-label="Activar modo oscuro"><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button>
+            <button type="button" class="cb-search-toggle" aria-expanded="false" aria-controls="cb-search-panel" aria-label="Buscar en Colombia Barrista"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>
             <a class="club-btn club-btn--ghost" href="#auth-section" data-auth-mode="login">Iniciar sesión</a>
         </header>
+        <div id="cb-search-panel" class="cb-search-panel club-wrap" hidden><label for="cb-content-search">Buscar una sección</label><input id="cb-content-search" type="search" placeholder="Videojuego, radio, noticias…" autocomplete="off"><ul id="cb-search-results" aria-live="polite"></ul></div>
     </div>
     <main id="contenido-principal" tabindex="-1">
     <div id="public-intro" data-visitor class="club-public">
+        <nav class="cb-bottom-nav" aria-label="Navegación móvil"><a href="#contenido-principal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>Inicio</a><a href="#tribuna-publica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 16 3-7 5-1-3 7z"/></svg>Explora</a><a href="#noticias-barristas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v5l2 3H4l2-3V10Zm4 11h4"/></svg>Novedades</a><a href="#auth-section" data-auth-mode="login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>Mi perfil</a></nav>
         <div class="cb-national-home club-wrap" aria-label="Portada nacional Colombia Barrista">
             <div class="cb-home-carousel" role="region" aria-roledescription="carrusel" aria-label="Descubre Colombia Barrista">
                 <div class="cb-home-slides">
                     <article class="cb-home-slide" data-slide="0" aria-label="1 de 3">
                         <img src="image_game-800.webp" srcset="image_game-480.webp 480w, image_game-800.webp 800w, image_game-web.webp 1280w" sizes="(max-width: 720px) 100vw, 72vw" width="1280" height="720" alt="Ilustración original del metaverso Colombia Barrista" decoding="async" fetchpriority="high">
-                        <div class="cb-home-copy"><p class="cb-home-kicker">Fútbol · Cultura · Pasión</p><h2>Colombia <em>Barrista</em></h2><p>Distintos colores. Una misma cancha. Descubre el videojuego en desarrollo, nuestra identidad y el barrismo social.</p><a class="cb-home-cta" href="/juego-de-barrismo" data-cb-count="game_click">Conoce el videojuego <span aria-hidden="true">↗</span></a></div>
+                        <div class="cb-home-copy"><p class="cb-home-kicker">Fútbol · Cultura · Pasión</p><h1 id="club-title">Colombia <em>Barrista</em></h1><p>Distintos colores. Una misma cancha. Descubre el videojuego en desarrollo, nuestra identidad y el barrismo social.</p><a class="cb-home-cta" href="/juego-de-barrismo" data-cb-count="game_click">Conoce el videojuego <span aria-hidden="true">↗</span></a></div>
                     </article>
                     <article class="cb-home-slide" data-slide="1" aria-label="2 de 3" hidden>
                         <img src="montanini-r01-1080.webp" width="1080" height="688" alt="Visualización del estadio Américo Montanini" loading="lazy" decoding="async">
@@ -117,22 +120,28 @@
                 <div class="cb-home-carousel-controls" aria-label="Controles del carrusel"><button type="button" data-cb-slide-step="-1" aria-label="Anterior">‹</button><span class="cb-home-dots"><button type="button" data-cb-slide-dot="0" aria-label="Ver portada nacional" aria-current="true"></button><button type="button" data-cb-slide-dot="1" aria-label="Ver estadio y tarjetas"></button><button type="button" data-cb-slide-dot="2" aria-label="Ver radio y comunidad"></button></span><button type="button" data-cb-slide-step="1" aria-label="Siguiente">›</button></div>
             </div>
             <nav class="cb-home-shortcuts" aria-label="Explorar el ecosistema">
-                <a href="/juego-de-barrismo" data-cb-count="game_click"><span aria-hidden="true">🎮</span><b>Videojuego</b></a>
-                <a href="/tarjetas/estadio.html"><span aria-hidden="true">◉</span><b>Estadios 3D</b></a>
-                <a href="/tarjetas/montanini.html"><span aria-hidden="true">▤</span><b>Tarjetas coleccionables</b></a>
-                <a href="#guia-radio"><span aria-hidden="true">♫</span><b>Radio Barrista</b></a>
-                <a href="/barrismo-social"><span aria-hidden="true">▧</span><b>Barrismo social</b></a>
-                <a href="#inicio"><span aria-hidden="true">⚽</span><b>Balones históricos</b></a>
-                <a href="#tribuna-publica"><span aria-hidden="true">♧</span><b>Comunidad</b></a>
-                <a href="#ecosistema"><span aria-hidden="true">▣</span><b>Consola y gadget</b></a>
+                <a href="/juego-de-barrismo" data-cb-count="game_click"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8c3 0 5 3 6 8l-1 3c-1 2-3 1-6-2H9c-3 3-5 4-6 2l-1-3c1-5 3-8 6-8Z"/><path d="M7 11v5m-2-2h5m6-3h.1m3 4h.1"/></svg></span><b>Videojuego</b></a>
+                <a href="/tarjetas/estadio.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="10" rx="9" ry="4"/><path d="M3 10v5c0 2 4 4 9 4s9-2 9-4v-5M8 5V2m8 3V2M7 16v2m10-2v2"/></svg></span><b>Estadios 3D</b></a>
+                <a href="/tarjetas/montanini.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="16" rx="1" transform="rotate(-12 3 4)"/><rect x="9" y="4" width="13" height="16" rx="1" transform="rotate(9 9 4)"/></svg></span><b>Tarjetas coleccionables</b></a>
+                <a href="#guia-radio"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7 18 2M6 11h12"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg></span><b>Radio Barrista</b></a>
+                <a href="/barrismo-social"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-2 6-1 9 1 3-2 5-3 9-1v15c-4-2-6-1-9 1-3-2-5-3-9-1V5Z"/><path d="M12 6v15"/></svg></span><b>Historia del barrismo</b></a>
+                <a href="#inicio"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 4h-5L8 11l4-3zm0 0V3m4 8 5-2m-6.5 6 3 4m-8-4-3 4M8 11 3 9"/></svg></span><b>Balones históricos</b></a>
+                <a href="#tribuna-publica"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 13a3 3 0 1 0 0-6m16 6a3 3 0 1 1 0-6M1 20v-2c0-2 1-4 4-4m18 6v-2c0-2-1-4-4-4"/></svg></span><b>Comunidad</b></a>
+                <a href="#ecosistema"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="7" y="8" width="10" height="8" rx="1"/><path d="M4 11v4m-2-2h4m14-2v1m0 3v1"/></svg></span><b>Consola y gadget</b></a>
             </nav>
-            <div class="cb-home-editorial"><div><p>Actualidad y cultura</p><h2>La tribuna <em>en movimiento</em></h2><p>Conoce nuestros contenidos, memoria y redes oficiales.</p></div><a href="#redes" class="cb-home-cta">Ver redes oficiales <span aria-hidden="true">↗</span></a></div>
+            <section class="cb-home-editorial" id="noticias-barristas" aria-labelledby="cb-news-title"><div class="cb-news-content"><h2 id="cb-news-title">Noticias <em>Barristas</em></h2><div class="cb-news-story"><img src="./image_game-480.webp" alt="Ilustración de la comunidad Colombia Barrista" width="480" height="270" loading="lazy" decoding="async"><div><h3>Actualidad del proyecto</h3><p>Videojuego, estadios, cultura barrista y convivencia.</p><a href="#lanzamiento" class="cb-home-cta">Ver novedades <span aria-hidden="true">›</span></a></div></div></div></section>
+            <div class="cb-feature-grid" aria-label="Participa en Colombia Barrista">
+                <article id="agenda-nacional"><img src="./montanini-r01-560.webp" alt="Escenario deportivo del proyecto" loading="lazy" decoding="async"><div><h3>Agenda <em>Nacional</em></h3><p>Consulta rutas y encuentros desde tu perfil.</p><a href="#auth-section" data-auth-mode="login">Mi agenda</a></div></article>
+                <article id="emprendimientos-barristas"><img src="./image_0-480.webp" alt="Propuesta de consola del proyecto" loading="lazy" decoding="async"><div><h3>Emprendimientos <em>Barristas</em></h3><p>Conoce el ecosistema y su propuesta de economía popular.</p><a href="#ecosistema">Explorar</a></div></article>
+                <article id="participacion-ciudadana"><img src="./hincha_mujer-320.webp" alt="Personaje original de la comunidad" loading="lazy" decoding="async"><div><h3>Participación <em>Ciudadana</em></h3><p>Convivencia, tejido social y cultura.</p><a href="/barrismo-social">Conoce los pilares</a></div></article>
+            </div>
+            <div class="cb-social-band"><a href="#redes" class="cb-social-band-title"><span aria-hidden="true">▶</span> Contenido de nuestras redes</a><div><a href="https://www.youtube.com/channel/UCEwlhy94PYO4uilfGAqUYpQ" target="_blank" rel="noopener noreferrer" aria-label="YouTube">YT</a><a href="https://www.instagram.com/colombia_barrista_metaverso/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">IG</a><a href="https://www.tiktok.com/@colombia.barrista" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TT</a><a href="https://www.facebook.com/people/Promotores-de-cultura-BGA/61575174184996/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a></div></div>
         </div>
 
-        <section class="club-hero club-wrap" id="inicio" aria-labelledby="club-title">
+        <section class="club-hero club-wrap cb-history-overview" id="inicio" aria-labelledby="cb-history-title">
             <div class="club-hero__copy">
-                <p class="club-eyebrow"><span aria-hidden="true"></span> Colombia · Cultura de tribuna</p>
-                <h1 id="club-title">Colombia<br><em>Barrista</em></h1>
+                <p class="club-eyebrow"><span aria-hidden="true"></span> Memoria · Cultura de tribuna</p>
+                <h2 id="cb-history-title">Historia del <em>balón y la tribuna</em></h2>
                 <p class="club-lead">Distintos colores. Una misma cancha.</p>
                 <p>Radio en vivo y cultura del fútbol colombiano. Conoce nuestra propuesta de barrismo social, economía popular y comunidad, y únete a la lista de espera del videojuego.</p>
                 <div class="club-actions">

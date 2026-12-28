@@ -40,4 +40,25 @@
   root.querySelectorAll('[data-cb-slide-step]').forEach(btn => btn.addEventListener('click', () => show(active + Number(btn.dataset.cbSlideStep))));
   dots.forEach((dot,i) => dot.addEventListener('click', () => show(i)));
   show(0);
+  const searchToggle=header.querySelector('.cb-search-toggle');
+  if(searchToggle){
+    const panel=header.querySelector('#cb-search-panel'), input=header.querySelector('#cb-content-search'), results=header.querySelector('#cb-search-results');
+    if(panel&&input&&results){
+      const choices=[...document.querySelectorAll('.cb-home-shortcuts a, #cb-public-nav a, .cb-feature-grid a, .cb-bottom-nav a')];
+      const normalized=s=>s.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      function render(){
+        const query=normalized(input.value.trim());results.replaceChildren();
+        const seen=new Set();let count=0;
+        for(const source of choices){const label=source.textContent.trim();const href=source.getAttribute('href');if(!href||!/^\/(?!\/)|^#/.test(href)||seen.has(href)||!normalized(label).includes(query)||count>=12)continue;seen.add(href);count++;
+          const li=document.createElement('li'), link=document.createElement('a');link.textContent=label;link.href=href;
+          if(source.dataset.authMode)link.dataset.authMode=source.dataset.authMode;
+          link.addEventListener('click',()=>{panel.hidden=true;searchToggle.setAttribute('aria-expanded','false');});li.append(link);results.append(li);
+        }
+        if(!count){const li=document.createElement('li');li.textContent='No se encontraron secciones.';results.append(li);}
+      }
+      searchToggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;searchToggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){render();input.focus();}});
+      input.addEventListener('input',render);
+      panel.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;searchToggle.setAttribute('aria-expanded','false');searchToggle.focus();}});
+    }
+  }
 })();
