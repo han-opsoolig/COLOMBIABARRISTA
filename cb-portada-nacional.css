@@ -150,3 +150,12 @@ body:has(#public-intro[data-cb-view=home]:not([hidden])) .club-footer{display:no
  .cb-home-carousel .cb-home-dots button{min-width:20px}
  .cb-home-carousel .cb-home-copy .cb-home-cta{margin-top:0}
 }
+/* Keep the entire visible CTA inside the compact phone banner. */
+@media(max-width:27rem){
+ .cb-home-carousel .cb-home-copy .cb-home-kicker{display:none}
+ .cb-home-carousel .cb-home-copy{padding-top:.75rem}
+}
+body:has(#public-intro[data-cb-view=home]:not([hidden])){background:#f8fafc}
+body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){background:#101929}
+.cb-feature-grid article>div,.cb-home-editorial .cb-news-story>div{position:static}
+.cb-feature-grid article a::after,.cb-home-editorial .cb-news-story .cb-home-cta::after{content:"";position:absolute;inset:0;z-index:3}
