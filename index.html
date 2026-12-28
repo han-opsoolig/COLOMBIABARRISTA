@@ -783,10 +783,10 @@
 <label>Imagen o video propio/autorizado<input id="cb-sponsor-file" type="file" accept="image/png,image/jpeg,image/webp,video/mp4"></label><p id="cb-sponsor-media-status" aria-live="polite">Sin archivo seleccionado.</p>
 <label>Inicio de campaña (hora local)<input id="cb-sponsor-start" type="datetime-local" required></label><label>Final de campaña (hora local)<input id="cb-sponsor-end" type="datetime-local" required></label>
 <label>Orden de aparición (0–100)<input id="cb-sponsor-order" type="number" min="0" max="100" value="0" required></label>
-<label><input id="cb-sponsor-rights" type="checkbox" required>Confirmo que el material está autorizado para publicación.</label>
+<label>Referencia privada de la autorización (ID de contrato/licencia o acta; sin datos personales ni secretos)<input id="cb-sponsor-rights-ref" minlength="8" maxlength="240" required></label><label><input id="cb-sponsor-rights" type="checkbox" required>Confirmo que el material está autorizado para publicación.</label>
 </fieldset><button id="cb-sponsor-save" type="submit" disabled>Guardar borrador</button></form>
 <div class="cb-sponsor-actions"><button id="cb-sponsor-approve" type="button" disabled>Aprobar</button><button id="cb-sponsor-publish" type="button" disabled>Publicar / programar</button><button id="cb-sponsor-pause" type="button" disabled>Pausar</button><button id="cb-sponsor-draft" type="button" disabled>Volver a borrador</button><button id="cb-sponsor-archive" type="button" disabled>Archivar</button></div>
-<p id="cb-sponsor-status" role="status" aria-live="polite"></p></details>
+<details><summary>Reservas de archivos sin asociar</summary><p>Solo recursos nunca vinculados a una campaña y con reserva vencida (30 min). No se eliminan archivos, versiones ni evidencias de campañas guardadas.</p><button id="cb-sponsor-orphans" type="button" disabled>Consultar reservas vencidas</button><label>Reserva a liberar<select id="cb-sponsor-orphan" disabled></select></label><button id="cb-sponsor-cleanup" type="button" disabled>Liberar reserva seleccionada</button></details><p id="cb-sponsor-status" role="status" aria-live="polite"></p></details>
         <p>Los oyentes escuchan y participan en la tribuna. Los DJs operan la cabina. Los administradores gestionan permisos y consultan totales; el permiso de DJ se otorga por separado.</p>
 <section class="cb-admin-station" aria-labelledby="admin-programar-title">
   <h3 id="admin-programar-title">Programar la emisora · AutoDJ</h3>
