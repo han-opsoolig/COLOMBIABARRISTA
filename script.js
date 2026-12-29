@@ -44,8 +44,35 @@ function changeAccountRadio(active){
 }
 const canDj=()=>currentRole==='dj'||currentRole==='admin-dj';
 const canAdmin=()=>currentRole==='admin'||currentRole==='admin-dj';
-const privateViews=['#cabina-dj','#account-listener','#member-tribuna','#member-chat','#radio-al-aire','#chat-en-vivo','#panel-admin','#staff-dm'];
-const accountView=()=>canAdmin()?'panel-admin':canDj()?'cabina-dj':'member-tribuna';
+const privateViews=['#cabina-dj','#account-listener','#member-tribuna','#member-chat','#radio-al-aire','#chat-en-vivo','#panel-admin','#staff-dm','#sessionPanel','#cb-member-home','#cards-profile','#team-route','#weekly-travel','#game-device-panel'];
+const accountView=()=>canAdmin()?'panel-admin':canDj()?'cabina-dj':el('cb-member-home')?.hidden===false?'cb-member-home':'auth-section';
+const listenerViews=new Set(['cb-member-home','sessionPanel','auth-section','account-listener','member-tribuna','member-chat','radio-al-aire','chat-en-vivo','cards-profile','team-route','weekly-travel','game-device-panel']);
+function setAccountLayout(publicView){
+    for(const element of document.querySelectorAll('[data-visitor]'))element.hidden=!publicView;
+    if(document.documentElement)document.documentElement.dataset.cbMemberView=publicView?'public':'account';
+}
+// Layout only. Role/account authorization remains under cb_staff_me and existing RPC/RLS.
+function isPublicAccountHash(hash){
+    if(hash==='#contenido-principal')return true;
+    const node=el(hash.slice(1)),intro=el('public-intro');
+    return !!node&&!!intro?.contains?.(node);
+}
+function syncAccountLocation(){
+    if(!currentAccount||!['listener','admin','dj','admin-dj'].includes(currentRole))return;
+    if(isPublicAccountHash(location.hash)){setAccountLayout(true);return;}
+    setAccountLayout(false);
+    if(currentRole==='listener'){
+        const id=location.hash.slice(1), target=el(id);
+        if(id&&!listenerViews.has(id)&&privateViews.includes(location.hash)){
+            history.replaceState(null,'','#cb-member-home');
+            el('cb-member-home')?.scrollIntoView({block:'start'});
+        }else if(['cards-profile','team-route'].includes(id)&&target?.hidden===false){
+            target.open=true;
+            target.scrollIntoView({block:'start'});
+        }
+    }
+}
+
 let useForcedView=false;
 // Ficha visual del oyente; solo catálogo, no escribe datos de cuenta.
 const CB_MEMBER_CLUBS = [
@@ -163,6 +190,7 @@ function renderMemberClub(user,allowed) {
 }
 
 function clearRole(){
+    window.CBMemberHome?.clear();
     renderMemberClub(null,false);
     clearRehearsalMount();
     el('dj-web-frame').replaceChildren();
@@ -242,7 +270,9 @@ function openAccountView(id,force){
     const panel=el(id);
     if(!panel||panel.hidden)return;
     history.replaceState(null,'','#'+id);
-    panel.querySelector('h2,h3')?.focus({preventScroll:true});
+    syncAccountLocation();
+    if(['cards-profile','team-route'].includes(id))panel.open=true;
+    panel.querySelector('h2,h3,summary')?.focus({preventScroll:true});
     panel.scrollIntoView({block:'start'});
 }
 function selectStaffPanel(wantCabina){
@@ -265,12 +295,14 @@ function showAccountRole(role,move){
     currentRole=role;
     const listener=role==='listener', dj=canDj(), admin=canAdmin();
     const valid=listener||dj||admin;
-    for(const element of document.querySelectorAll('[data-visitor]'))element.hidden=valid;
-    el('account-role-status').textContent=role==='error'?'No se pudo comprobar el perfil. El acceso permanece cerrado.':dj&&admin?'Administración y cabina DJ':admin?'Administración':dj?'Cabina DJ':'Interfaz de oyente';
-    el('account-title').textContent=role==='error'?'Mi cuenta':'Mi cuenta · '+(admin?'Administración':dj?'DJ':'Oyente');
+    if(valid)setAccountLayout(isPublicAccountHash(location.hash));
+    else { for(const element of document.querySelectorAll('[data-visitor]'))element.hidden=false; if(document.documentElement)delete document.documentElement.dataset.cbMemberView; }
+    el('account-role-status').textContent=role==='error'?'No se pudo comprobar el perfil. El acceso permanece cerrado.':dj&&admin?'Administración y cabina DJ':admin?'Administración':dj?'Cabina DJ':'Miembro de la comunidad';
+    el('account-title').textContent=role==='error'?'Mi cuenta':listener?'Mi Colombia Barrista':'Mi cuenta · '+(admin?'Administración':'DJ');
     el('account-listener').hidden=!listener;
     el('member-tribuna').hidden=!listener;
     renderMemberClub(currentAccountUser,listener);
+    window.CBMemberHome?.setAccount(currentAccountUser,listener);
     el('member-chat').hidden=!listener;
     el('account-chat-link').hidden=!listener;
     el('staff-moderation').hidden=!(dj||admin);
@@ -297,10 +329,19 @@ function showAccountRole(role,move){
     if(valid&&(changed||move)){
         if(admin&&dj&&(move||location.hash==='#cabina-dj')){
             selectStaffPanel(location.hash==='#cabina-dj');
+        }else if(listener){
+            if(move||!location.hash||location.hash==='#auth-section'||!isPublicAccountHash(location.hash)&&!listenerViews.has(location.hash.slice(1))){
+                openAccountView(accountView(),true);
+            }else if(!isPublicAccountHash(location.hash)){
+                const requested=location.hash.slice(1), target=el(requested);
+                if(target?.hidden===false)openAccountView(requested,true);
+                else openAccountView(accountView(),true);
+            }
         }else{
             openAccountView(accountView(),true);
         }
     }
+    if(valid)syncAccountLocation();
 }
 async function confirmRole(userId,marker,force=false){
     try{
@@ -327,6 +368,8 @@ function renderSession(session,force=false){
     const user=session?.user??null,signedIn=!!user&&!user.is_anonymous;
     currentAccountUser=signedIn?user:null;
     el('sessionPanel').hidden=!signedIn;
+    // Only a coarse presentation state for the public guide; no account identifier or token.
+    document.documentElement.dataset.cbAuthState=signedIn?'member':'guest';
     el('authTabs').style.display=signedIn?'none':'';
     el('sessionEmail').textContent=signedIn?'Sesión iniciada: '+user.email:'';
     if(!signedIn){
@@ -337,11 +380,16 @@ function renderSession(session,force=false){
         el('account-radio-status').textContent='';
         el('account-radio-player').hidden=true;
         for(const element of document.querySelectorAll('[data-visitor]'))element.hidden=false;
+        if(document.documentElement)delete document.documentElement.dataset.cbMemberView;
+        const profileLink=document.querySelector?.('#public-header > .club-header > [data-auth-mode="login"], #public-header .club-header > [data-auth-mode="login"]');
+        if(profileLink)profileLink.textContent='Iniciar sesión';
         if(privateViews.includes(location.hash))history.replaceState(null,'','#auth-section');
         switchTab('login');return;
     }
     el('formLogin').style.display='none';
     el('formRegister').style.display='none';
+    const profileLink=document.querySelector?.('#public-header .club-header > [data-auth-mode="login"]');
+    if(profileLink)profileLink.textContent='Mi perfil';
     useForcedView ||= force;
     if(user.id!==currentAccount){
         gameDeviceWasEnabled=false;
@@ -516,6 +564,7 @@ async function initializeAuth() {
         if (!window.supabase) throw new Error('SDK unavailable');
         if(location.origin!=='https://colombiabarrista.com.co'){showAuthMessage('La autenticación no está habilitada en vistas previas.');return;}
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+        window.CBMemberHome?.mount(authClient,CB_MEMBER_CLUBS);
         window.CBLiveChat?.mount(authClient);
         window.CBPortalSponsors?.mount(authClient);
         window.CBPortalContent?.mount(authClient);
@@ -545,6 +594,26 @@ for(const link of document.querySelectorAll('[data-auth-mode]')){
         requestAnimationFrame(()=>el(link.dataset.authMode==='register'?'formRegister':'formLogin')?.querySelector('input')?.focus({preventScroll:true}));
     });
 }
+window.addEventListener('hashchange',syncAccountLocation);
+for(const link of document.querySelectorAll('[data-cb-member-target]')){
+    link.addEventListener('click',event=>{
+        event.preventDefault();
+        const id=link.dataset.cbMemberTarget;
+        if(currentRole!=='listener'||!currentAccount||!listenerViews.has(id))return;
+        const target=el(id);
+        if(!target||target.hidden!==false){openAccountView(accountView(),true);return;}
+        openAccountView(id,true);
+    });
+}
+window.addEventListener('cb-max-auth-request',event=>{
+    if(currentAccount||!['login','register'].includes(event.detail))return;
+    switchTab(event.detail);
+    requestAnimationFrame(()=>el(event.detail==='register'?'formRegister':'formLogin')?.querySelector('input')?.focus({preventScroll:true}));
+});
 window.addEventListener('focus',()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);});
+window.addEventListener('pageshow',async event=>{
+    if(!event.persisted||!authClient)return;
+    try{const {data,error}=await authClient.auth.getSession();renderSession(error?null:data.session);}catch{renderSession(null);}
+});
 actualizarBarrasAsociadas();
 initializeAuth();

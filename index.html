@@ -75,6 +75,7 @@
     <link rel="stylesheet" href="./cb-portada-nacional.css">
     <link rel="stylesheet" href="/cb-ball-history.css"><link rel="stylesheet" href="/cb-public-unified.css">
     <script defer src="./cb-portada-nacional.js"></script><script defer src="/cb-vitrina.js"></script><link rel="stylesheet" href="/cb-patrocinadores.css"><link rel="stylesheet" href="/cb-portal-content.css">
+<link rel="stylesheet" href="/cb-member-home.css">
 <script defer src="/cb-ball-navigation.js"></script></head>
 <body class="club club--light" data-cb-theme="dark">
     <a class="club-skip-link" href="#contenido-principal">Saltar al contenido principal</a>
@@ -356,9 +357,56 @@
             <!-- SESIÓN ACTIVA -->
             <div id="sessionPanel" hidden>
 
-                <h2 id="account-title" tabindex="-1">Mi cuenta</h2>
-                <p id="sessionEmail"></p>
-                <p id="account-role-status" role="status"></p>
+                <header class="cb-member-masthead">
+                    <a href="#contenido-principal" data-cb-member-public="contenido-principal" aria-label="Colombia Barrista, volver a la portada"><img src="/cb-logo-oficial-340.webp" alt="" width="64" height="64" decoding="async"></a>
+                    <div><p class="cb-member-eyebrow">Fútbol · Cultura · Pasión</p><h2 id="account-title" tabindex="-1">Mi cuenta</h2><p id="sessionEmail"></p><p id="account-role-status" role="status"></p></div>
+                    <a class="cb-member-return" href="#contenido-principal" data-cb-member-public="contenido-principal">← Portada</a>
+                </header>
+                <section id="cb-member-home" class="cb-member-home" aria-labelledby="cb-member-title" hidden>
+                    <div class="cb-member-hero">
+                        <div><p class="cb-member-eyebrow">Bienvenido a tu comunidad</p><h3 id="cb-member-title" tabindex="-1">Mi Colombia <em>Barrista</em></h3><p>Tu pasión tiene un lugar. Explora el fútbol colombiano, nuestra memoria y los servicios de tu cuenta.</p><p class="cb-member-user"><img id="cb-member-avatar-preview" width="44" height="44" alt="" hidden><span id="cb-member-display-name"></span></p><p id="cb-member-summary" class="cb-member-summary"></p></div>
+                        <img src="/image_9-480.webp" alt="" width="480" height="320" decoding="async" loading="lazy">
+                    </div>
+                    <nav class="cb-member-grid" aria-label="Explorar desde mi cuenta">
+                        <a class="cb-member-tile" href="#inicio" data-cb-member-public="inicio"><img src="/ball-1970.svg" alt="" width="54" height="54" loading="lazy" decoding="async"><span><strong>Balones históricos</strong><small>Museo de la pelota</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile cb-member-listener" href="#cards-profile" data-cb-member-target="cards-profile"><img src="/montanini-r01-560.webp" alt="" width="54" height="54" loading="lazy" decoding="async"><span><strong>Tarjetas y estadios</strong><small>Catálogo y modelos disponibles</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="/juego-de-barrismo"><img src="/image_game-480.webp" alt="" width="54" height="54" loading="lazy" decoding="async"><span><strong>Videojuego</strong><small>Conoce el desarrollo</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile cb-member-listener" href="#team-route" data-cb-member-target="team-route"><span class="cb-member-symbol" aria-hidden="true">⌖</span><span><strong>Ruta de mi equipo</strong><small>Mapa y calendario</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#noticias-barristas" data-cb-member-public="noticias-barristas"><span class="cb-member-symbol" aria-hidden="true">▤</span><span><strong>Noticias</strong><small>Actualidad barrista</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#agenda-nacional" data-cb-member-public="agenda-nacional"><span class="cb-member-symbol" aria-hidden="true">▦</span><span><strong>Agenda nacional</strong><small>Fútbol y encuentros</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="/barrismo-social"><span class="cb-member-symbol" aria-hidden="true">♡</span><span><strong>Barrismo social</strong><small>Comunidad y convivencia</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="/ayuda-juridica"><span class="cb-member-symbol" aria-hidden="true">⚖</span><span><strong>Ayuda jurídica</strong><small>Orientación para tus derechos</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#ecosistema" data-cb-member-public="ecosistema"><span class="cb-member-symbol" aria-hidden="true">▣</span><span><strong>Consola y gadget</strong><small>Conoce el ecosistema</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#emprendimientos-barristas" data-cb-member-public="emprendimientos-barristas"><span class="cb-member-symbol" aria-hidden="true">◇</span><span><strong>Emprendimientos</strong><small>Economía popular</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#participacion-ciudadana" data-cb-member-public="participacion-ciudadana"><span class="cb-member-symbol" aria-hidden="true">✧</span><span><strong>Participación</strong><small>Construimos comunidad</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="/violencia-en-el-futbol#libro"><span class="cb-member-symbol" aria-hidden="true">▧</span><span><strong>Violencia en el fútbol</strong><small>Memoria y prevención</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#tribuna-publica" data-cb-member-public="tribuna-publica"><span class="cb-member-symbol" aria-hidden="true">⚑</span><span><strong>La tribuna</strong><small>Historia e hinchadas</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#explora-barrismo" data-cb-member-public="explora-barrismo"><span class="cb-member-symbol" aria-hidden="true">◈</span><span><strong>Explora el barrismo</strong><small>Identidad de la comunidad</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#cultura-tribuna" data-cb-member-public="cultura-tribuna"><span class="cb-member-symbol" aria-hidden="true">♫</span><span><strong>Cultura de tribuna</strong><small>Arte, música y memoria</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#redes" data-cb-member-public="redes"><span class="cb-member-symbol" aria-hidden="true">◎</span><span><strong>Redes oficiales</strong><small>Nuestra comunidad digital</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#proyecto" data-cb-member-public="proyecto"><span class="cb-member-symbol" aria-hidden="true">★</span><span><strong>El proyecto</strong><small>Conoce Colombia Barrista</small></span><b aria-hidden="true">›</b></a>
+                        <a class="cb-member-tile" href="#lanzamiento" data-cb-member-public="lanzamiento"><span class="cb-member-symbol" aria-hidden="true">▶</span><span><strong>Lanzamiento</strong><small>Nuestro video oficial</small></span><b aria-hidden="true">›</b></a>
+                    </nav>
+                    <div class="cb-member-service cb-member-listener">
+                        <span class="cb-member-service-icon" aria-hidden="true">♫</span><div><h3>Radio Barrista</h3><p>Escucha la emisora y conversa en la tribuna.</p></div>
+                        <a href="#member-tribuna" data-cb-member-target="member-tribuna">Abrir radio</a>
+                        <a href="#member-chat" data-cb-member-target="member-chat">Chat</a>
+                    </div>
+                    <details class="cb-member-settings"><summary>Personalizar mi perfil</summary>
+                        <form id="cb-member-form" method="post">
+                            <p>Elige cómo quieres presentarte. No compartas datos sensibles. La ciudad es opcional.</p>
+                            <div class="cb-member-fields">
+                                <label for="cb-member-nickname">Nombre visible<input id="cb-member-nickname" maxlength="40" autocomplete="nickname"></label>
+                                <label for="cb-member-city">Ciudad<input id="cb-member-city" maxlength="80" autocomplete="address-level2"></label>
+                                <label for="cb-member-avatar">Avatar<select id="cb-member-avatar"><option value="">Sin avatar</option><option value="hincha-hombre">Hincha</option><option value="hincha-mujer">Hincha mujer</option><option value="balon">Balón</option></select></label>
+                                <label for="cb-member-team">Equipo<select id="cb-member-team"><option value="">Selecciona tu equipo</option></select></label>
+                                <label for="cb-member-barra">Barra<select id="cb-member-barra"><option value="">Sin barra</option></select></label>
+                            </div>
+                            <button type="submit" class="cb-action">Guardar preferencias</button>
+                            <p id="cb-member-status" role="status" aria-live="polite"></p>
+                        </form>
+                    </details>
+                </section>
                 <section id="game-device-panel" hidden aria-labelledby="game-device-title">
                     <h3 id="game-device-title">Vincular el videojuego</h3>
                     <p>Introduce únicamente el código que aparece en tu propio juego. Al autorizar, ese dispositivo tendrá acceso temporal a tu perfil. Al cerrar la sesión web se revocan las sesiones del juego de esta cuenta.</p>
@@ -990,6 +1038,7 @@
     <script src="./stadium-catalog.js"></script>
     <script src="./cards-profile.js"></script>
     <!-- Módulos editoriales y patrocinio reservados hasta validación de servicios en producción. -->
+    <script src="./cb-member-home.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>

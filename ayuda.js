@@ -28,11 +28,12 @@ get('documento-no').addEventListener('click',()=>{
   docStatus.textContent='No se inició ningún documento para esta consulta. Tu borrador anterior sigue disponible más abajo.';
   return;
  }
- const hadDraft=hasDraft();
+ if(hasDraft()){
+  docStatus.textContent='No se inició otro documento. Tu borrador anterior sigue disponible. Si quieres eliminarlo, selecciona «Borrar mis datos de esta página».';
+  return;
+ }
  form.reset();clearInventory();clearResult();draftCase='';zone.hidden=true;
- summaryStatus.textContent='';docStatus.textContent=hadDraft?
-  'No se enviaron datos. Se borró el borrador de esta pestaña; tus originales y las copias ya descargadas no cambian.':
-  'No se inició un documento ni se enviaron datos.';
+ summaryStatus.textContent='';docStatus.textContent='No se inició un documento ni se enviaron datos.';
 });
 let generation=0, inventory=[], brief='', downloadUrl=null, draftCase='';
 function hasDraft(){
@@ -168,5 +169,12 @@ get('descargar').addEventListener('click',()=>{
  anchor.click();
  setTimeout(()=>{URL.revokeObjectURL(url);if(downloadUrl===url)downloadUrl=null;},1000);
 });
-window.addEventListener('pagehide',()=>{form.reset();clearInventory();clearResult();draftCase='';});
+window.addEventListener('pagehide',()=>{
+ form.reset();clearInventory();clearResult();draftCase='';zone.hidden=true;
+ summaryStatus.textContent='';docStatus.textContent='';
+ const orientation=get('orientacion');
+ if(orientation){orientation.value='';orientation.dispatchEvent(new Event('change'));}
+ get('sos-contacto').open=false;
+ alertStatus.textContent='';
+});
 })();
