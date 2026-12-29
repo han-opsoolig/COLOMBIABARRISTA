@@ -18,26 +18,28 @@ export function ballOrigin({foot,slot,target,avoid=[],width,height,radius=48}={}
  const ref=valid(foot)?foot:rect?{x:rect.left+rect.width*.55,y:rect.bottom-Math.min(5,rect.height*.08)}:{x:(target?.left??W/2)+40,y:(target?.bottom??H/2)+45};
  const aim=targetRect?targetRect.left+targetRect.width/2:W/2,dir=aim>=ref.x?1:-1;
  const torso=rect?{left:rect.left+rect.width*.12,right:rect.right-rect.width*.12,top:rect.top,bottom:rect.bottom-rect.height*.28}:null;
- const nearY=ref.y-R*.27,options=[];
+ const controlBuffer=12,nearY=ref.y-R*.27-8,options=[];
  // In narrow modal layouts the avatar has a dedicated vertical band between
  // caption and buttons. Stay in that band rather than moving below the feet
  // into registration or navigation buttons just to avoid the model.
- const bandY=rect&&rect.height>=2*(R+gap)?Math.max(rect.top+R+gap,Math.min(rect.bottom-R-gap,nearY)):nearY;
+ const bandMargin=rect?Math.min(controlBuffer,Math.max(gap,(rect.height-2*R)/2)):gap;
+ const bandFits=rect&&rect.height>=2*(R+bandMargin),bandY=bandFits?Math.max(rect.top+R+bandMargin,Math.min(rect.bottom-R-bandMargin,nearY)):nearY;
  const ys=[bandY,nearY];
- if(rect){ys.push(rect.top+R+gap,rect.bottom-R-gap,rect.bottom+R+gap)}
- for(const b of blocked){ys.push(b.top-R-gap,b.bottom+R+gap)}
+ if(rect){ys.push(rect.top+R+bandMargin,rect.bottom-R-bandMargin,rect.bottom+R+controlBuffer)}
+ for(const b of blocked){ys.push(b.top-R-controlBuffer,b.bottom+R+controlBuffer)}
  for(const side of [dir,-dir]){
   const xs=[ref.x+side*(R+Math.min(24,rect?.width*.2||12))];
   if(torso)xs.push(side<0?torso.left-R-gap:torso.right+R+gap);
   for(const x of xs)for(const y of ys)options.push({x,y,side});
  }
  if(rect)options.push({x:ref.x+dir*R*.32,y:rect.bottom+R+gap,side:dir});
- const overlap=(p,b)=>Math.max(0,Math.min(p.x+R,b.right+gap)-Math.max(p.x-R,b.left-gap))*Math.max(0,Math.min(p.y+R,b.bottom+gap)-Math.max(p.y-R,b.top-gap));
+ const overlap=(p,b,pad=gap)=>Math.max(0,Math.min(p.x+R,b.right+pad)-Math.max(p.x-R,b.left-pad))*Math.max(0,Math.min(p.y+R,b.bottom+pad)-Math.max(p.y-R,b.top-pad));
  const score=p=>{
-  const controls=blocked.reduce((sum,b)=>sum+overlap(p,b),0),body=torso?overlap(p,torso):0;
-  return controls*1000000+body*1000+Math.hypot(p.x-ref.x,p.y-ref.y)+(p.side===dir?0:8);
+  const controls=blocked.reduce((sum,b)=>sum+overlap(p,b,controlBuffer),0),body=torso?overlap(p,torso):0;
+  const outsideBand=bandFits?Math.max(0,rect.top+R+bandMargin-p.y,p.y-(rect.bottom-R-bandMargin)):0;
+  return controls*1000000+body*1000+outsideBand*250+Math.hypot(p.x-ref.x,p.y-ref.y)+(p.side===dir?0:8);
  };
- const candidates=options.map(p=>({...safe(p),side:p.side})).sort((a,b)=>score(a)-score(b));
+ const candidates=options.map(p=>{const point={...safe(p),side:p.side};return {...point,cost:score(point)}}).sort((a,b)=>a.cost-b.cost);
  return {x:candidates[0].x,y:candidates[0].y};
 }
 export function createBallFlight(d=document,w=window){
@@ -51,10 +53,11 @@ export function createBallFlight(d=document,w=window){
  function cancelAnchor(){anchorObserver?.disconnect();anchorObserver=null;anchorCleanup?.();anchorCleanup=null}
  function drop(){cancelAnchor();holder?.remove();holder=null;origin=null;if(shown){scene?.remove(shown);shown=null}}
  function stop(){controller?.abort();controller=null;if(frame!==null)w.cancelAnimationFrame(frame);frame=null;drop();impact?.remove();impact=null}
- function position(p){if(!holder)return;const n=holder.clientWidth||96;holder.style.transform='translate3d('+(p.x-n/2)+'px,'+(p.y-n/2)+'px,0)'}
+ function ballSize(){const r=holder?.getBoundingClientRect?.();return Math.max(holder?.clientWidth||0,holder?.clientHeight||0,r?.width||0,r?.height||0)||96}
+ function position(p){if(!holder)return;const n=ballSize();holder.style.transform='translate3d('+(p.x-n/2)+'px,'+(p.y-n/2)+'px,0)'}
  const protectedSelector='.cb-max-tour-modal-title,.cb-max-tour-modal-description,.cb-max-tour-controls:not([hidden]),.cb-max-welcome-actions:not([hidden]),.cb-max-modal-close:not([hidden]),.cb-max-tour-card:not([hidden]) .cb-max-tour-caption,.cb-max-tour-card:not([hidden]) .cb-max-tour-count';
  const protectedElements=()=>Array.from(d.querySelectorAll?.(protectedSelector)||[]);
- function safeOrigin(source,target,slot){return ballOrigin({foot:source?.(),slot:slot?.getBoundingClientRect(),target:target?.getBoundingClientRect(),avoid:protectedElements().map(e=>e.getBoundingClientRect()),width:w.innerWidth,height:w.innerHeight,radius:(holder?.clientWidth||96)/2})}
+ function safeOrigin(source,target,slot){return ballOrigin({foot:source?.(),slot:slot?.getBoundingClientRect(),target:target?.getBoundingClientRect(),avoid:protectedElements().map(e=>e.getBoundingClientRect()),width:w.innerWidth,height:w.innerHeight,radius:ballSize()/2})}
  function watchLayout(source,target,slot,signal){
   cancelAnchor();
   if(typeof w.ResizeObserver!=='function')return;
