@@ -1,5 +1,5 @@
 import {PACK_BYTES} from './max-runtime-manifest.mjs';
-const origin='https://colombiabarrista.com.co',pack='private/max-runtime/runtime-v1.bin',facts='private/ball-collection/v1/facts.json';
+const origin='https://colombiabarrista.com.co',pack='private/max-runtime/runtime-release.bin',facts='private/ball-collection/v1/facts.json';
 const marker='<script defer src="/cb-ball-navigation.js"></script></head>';
 const carousel='<div class="cb-home-carousel" role="region" aria-roledescription="carrusel" aria-label="Descubre Colombia Barrista">';
 const launch="<a id=\"cb-home-official-launch\" class=\"cb-home-official-launch cb-launch-tv\" href=\"https://www.youtube.com/watch?v=TzEn9iASc3U\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Abrir video oficial de lanzamiento de Colombia Barrista\"><span class=\"cb-tv-screen\"><img src=\"/image_game-800.webp\" alt=\"\" loading=\"lazy\" decoding=\"async\" width=\"160\" height=\"90\"><span class=\"cb-tv-play\" aria-hidden=\"true\">▶</span></span><span class=\"cb-tv-console\"><strong>Video oficial</strong><span class=\"cb-tv-knobs\" aria-hidden=\"true\"><i></i><i></i></span></span></a>";
@@ -8,7 +8,7 @@ export function transformMaxHome(source,{tour=false,museum=false}={}){
  if(!tour&&!museum)return source;
  if(!source.includes(marker)||!source.includes(carousel)||!source.includes('</body>'))return null;
  const head=[],foot=[];let result=source;
- if(tour){result=result.replace(carousel,carousel+launch);head.push('<meta name="cb-max-enabled" content="1">','<link rel="stylesheet" href="/max-caiman/launch-facade.css">','<script type="module" src="/max-caiman/launch-facade.mjs"></script>');foot.push('<script type="module" src="/max-caiman/max-boot.mjs"></script>');}
+ if(tour){result=result.replace(carousel,carousel+launch);result=result.replace('<p>© 2026 El Fútbol de la Vida. Todos los derechos reservados.</p>','<p>© 2026 El Fútbol de la Vida. Todos los derechos reservados.</p><p><small>Max Caimán: recreación histórica y educativa no oficial; no implica aval de la Selección ni de sus titulares.</small></p>');head.push('<meta name="cb-max-enabled" content="1">','<link rel="stylesheet" href="/max-caiman/launch-facade.css">','<script type="module" src="/max-caiman/launch-facade.mjs"></script>');foot.push('<script type="module" src="/max-caiman/max-boot.mjs"></script>');}
  if(museum){const begin=result.indexOf('<aside class="cb-history-route"><h3>Balones históricos: una historia');const end=begin<0?-1:result.indexOf('</aside>',begin);
  if(begin<0||end<0)return null;result=result.slice(0,begin)+collection+result.slice(end+8);head.push('<link rel="stylesheet" href="/max-caiman/collection/collection.css">');foot.push('<script type="module" src="/max-caiman/collection/collection.mjs"></script>');}
  return result.replace(marker,marker.replace('</head>',head.join('\n')+'</head>')).replace('</body>',foot.join('\n')+'</body>');
@@ -20,7 +20,7 @@ export async function handleMaxHome(request,env){
  try{
  const meta=await env.CB_STADIUM_MEDIA.head(pack);if(!meta||meta.size!==PACK_BYTES)return null;
  if(museum){const f=await env.CB_STADIUM_MEDIA.head(facts);if(!f||f.size!==15877)return null;}
- const actual=await env.ASSETS.fetch(new Request(u.toString(),{method:'GET',headers:request.headers}));if(actual.status!==200||!actual.headers.get('content-type')?.includes('text/html'))return null;
+ const requestHeaders=new Headers(request.headers);for(const h of ['If-None-Match','If-Modified-Since','Range'])requestHeaders.delete(h);const actual=await env.ASSETS.fetch(new Request(u.toString(),{method:'GET',headers:requestHeaders}));if(actual.status!==200||!actual.headers.get('content-type')?.includes('text/html'))return null;
  const result=transformMaxHome(await actual.text(),{tour,museum});if(result===null)return null;
  const headers=new Headers(actual.headers);for(const h of ['content-length','content-encoding','etag','last-modified'])headers.delete(h);headers.set('cache-control','no-store');return new Response(request.method==='HEAD'?null:result,{status:200,headers});
  }catch{return null;}
