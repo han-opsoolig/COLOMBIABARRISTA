@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           node --check script.js
+          node --test --test-name-pattern="existing single audio" cb-member-radio.test.cjs
           node --check cb-club-crests.js
           node <<'NODE'
           const assert = require('node:assert/strict');

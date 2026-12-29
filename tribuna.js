@@ -119,7 +119,7 @@
   }
   button.hidden=false;
   const toggle=event=>{
-    if(!canPlay())return;
+    if(event?.isTrusted!==true||!canPlay())return;
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
     retries=0;
@@ -167,9 +167,22 @@
       }catch{/* Icecast can supply the title, not the station mode. */}
       finally{clearTimeout(timer);}
       if(!canReadStation()||document.hidden)return;
+      const label=data?(data.is_online?(data.live?.is_live===true?'DJ en directo':'Al aire · AutoDJ'):'Fuera del aire'):'Estado sin confirmar';
+      const publicLabel=value=>{
+        const s=safeText(value);
+        return /[\x00-\x1f\x7f-\x9f@]/u.test(s)?'':s.slice(0,100);
+      };
+      const fresh=data?.is_online===true&&freshTrack(data?.now_playing,Date.now()/1000);
+      // Public labels already in the existing NowPlaying response; no new
+      // endpoint, identity, credentials, listener data or stale programme claim.
+      window.dispatchEvent(new CustomEvent('cb-station-info',{detail:{
+        mode:label,
+        program:fresh?publicLabel(data?.now_playing?.playlist):'',
+        dj:data?.is_online===true&&data?.live?.is_live===true?publicLabel(data.live.streamer_name):''
+      }}));
       window.dispatchEvent(new CustomEvent('cb-station-mode',{detail:data?(data.is_online?(data.live?.is_live===true?'live':'auto'):'off'):'unknown'}));
       mode.dataset.live=String(data?.is_online===true);
-      mode.textContent=data?(data.is_online?(data.live?.is_live===true?'DJ en directo':'Al aire · AutoDJ'):'Fuera del aire'):'Estado sin confirmar';
+      mode.textContent=label;
       if(data?.is_online===false){
         renderTrack(null);
         return;

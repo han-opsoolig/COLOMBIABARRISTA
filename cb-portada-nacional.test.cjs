@@ -77,12 +77,13 @@ test('navegación global: 20 hitos, mismas rutas y ciclo ilimitado al crecer',()
  const h=fs.readFileSync('index.html','utf8');assert.match(h,/id="panel-admin"[\s\S]*id="cb-ball-admin"/);assert.match(h,/id="cb-ball-admin-refresh"/);assert.match(h,/Automática · cronológica · circular/);
 });
 
-test('fichas históricas: 18 campeones acreditados, dos antecedentes sin Mundial',()=>{
- const b=require('./cb-ball-navigation.js');assert.equal(b.balls.filter(x=>x.champion).length,18);assert.equal(b.balls[0].champion,null);assert.equal(b.balls[1].champion,null);
- assert.deepEqual(b.balls.slice(2).map(x=>x.champion),['Uruguay','Italia','Italia','Uruguay','Alemania Federal','Brasil','Brasil','Argentina','Italia','Argentina','Alemania Federal','Brasil','Francia','Brasil','Italia','Francia','Argentina','España']);
- for(const v of b.balls.slice(2)){assert.ok(v.host&&v.result);assert.match(v.championSource,/^https:\/\/www\.fifa\.com\//);}
- const html=fs.readFileSync('index.html','utf8');assert.deepEqual([...html.matchAll(/data-cb-ball-index="(\d+)"/g)].map(x=>Number(x[1])),Array.from({length:20},(_,i)=>i));
+test('fichas públicas: 20 abrebocas sin datos completos; identidad y museo servidor conservados',()=>{
+ const b=require('./cb-ball-navigation.js');assert.equal(b.balls.length,20);
+ for(const v of b.balls)assert.deepEqual(Object.keys(v).sort(),['date','image','name']);
+ const h=fs.readFileSync('index.html','utf8');assert.deepEqual([...h.matchAll(/data-cb-ball-index="(\d+)"/g)].map(x=>Number(x[1])),Array.from({length:20},(_,i)=>i));
+ const worker=fs.readFileSync('ball-collection-worker.mjs','utf8');assert.match(worker,/verifyMuseumJwt/);assert.match(worker,/registered_account_required/);
 });
+
 
 
 test('controles de imagen y guía de violencia visibles sin perder las 19 publicaciones',()=>{const h=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('cb-portada-nacional.css','utf8'),g=fs.readFileSync('violencia-en-el-futbol.html','utf8');assert.match(h,/class="cb-vitrina-label"[^>]*>Cambiar imagen/);assert.match(h,/class="cb-home-violence" href="\/violencia-en-el-futbol#libro"/);assert.equal((h.match(/data-cb-topic="/g)||[]).length,19);assert.match(css,/\.cb-home-shortcuts \.cb-home-violence/);assert.match(g,/cb-violence-guide/);assert.match(g,/id="cb-book-scene"/);assert.equal((g.match(/form data-scene=/g)||[]).length,6);assert.match(g,/id="empezar">Empezar el libro/);});
