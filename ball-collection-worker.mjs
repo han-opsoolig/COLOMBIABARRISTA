@@ -1,3 +1,4 @@
+import {verifyMuseumJwt} from './museum-auth-jwks.mjs';
 // Server-only, no historical data in the public Git repository, no credentials.
 // This path is not part of the stadium allowlist. Production R2 key must be provisioned privately.
 const ORIGIN='https://colombiabarrista.com.co';
@@ -21,7 +22,7 @@ function itemSafe(v,id){
  if(v.model!==null&&v.model!=='/max-caiman/balls/ball-'+id+'.glb')return false;
  return ['source','championSource'].every(k=>v[k]===null||typeof v[k]==='string'&&v[k].startsWith('https://'));
 }
-export async function handleBallCollection(request,env,{fetchFn=fetch,readFacts=readR2,stagingTest=false}={}){
+export async function handleBallCollection(request,env,{fetchFn=fetch,readFacts=readR2,stagingTest=false,verifyJwt=verifyMuseumJwt}={}){
  const u=new URL(request.url);if(!u.pathname.startsWith(prefix))return null;
  // No staging on production route. Injectable option for controlled local tests only.
  const expected=stagingTest?STG:PROD;
@@ -30,13 +31,22 @@ export async function handleBallCollection(request,env,{fetchFn=fetch,readFacts=
  if(env.CB_BALL_COLLECTION_ENABLED!=='1'||env.CB_GAME_SUPABASE_URL!==expected||typeof env.CB_GAME_SUPABASE_PUBLISHABLE_KEY!=='string'||!env.CB_GAME_SUPABASE_PUBLISHABLE_KEY)return res(503,{error:'disabled'});
  const jwt=(request.headers.get('Authorization')||'').match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/)?.[1];
  if(!jwt||jwt.length>8192)return res(401,{error:'account_required'});
- let user;
+ let user,unavailable=false,localVerified=false;
  try{
   const r=await fetchFn(expected+'/auth/v1/user',{method:'GET',headers:{Authorization:'Bearer '+jwt,apikey:env.CB_GAME_SUPABASE_PUBLISHABLE_KEY},redirect:'error',signal:AbortSignal.timeout(6000)});
   if([400,401,403].includes(r.status))return res(401,{error:'account_required'});
-  if(!r.ok)return res(503,{error:'auth_unavailable'});user=await r.json();
- }catch{return res(503,{error:'auth_unavailable'});}
- if(typeof user.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id)||user.is_anonymous===true||!user.email_confirmed_at)return res(403,{error:'registered_account_required'});
+  if(r.ok)user=await r.json();
+  else if(r.status>=500)unavailable=true;
+  else return res(503,{error:'auth_unavailable'});
+ }catch{unavailable=true;}
+ if(unavailable){
+  if(stagingTest)return res(503,{error:'auth_unavailable'});
+  // Only a valid, unexpired production signature may authorize read-only museum assets.
+  // Never override an explicit upstream denial, or use this for other roles/actions.
+  user=await verifyJwt(jwt);localVerified=!!user;
+  if(!localVerified)return res(503,{error:'auth_unavailable'});
+ }
+ if(!user||typeof user.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id)||user.is_anonymous===true||(!localVerified&&!user.email_confirmed_at))return res(403,{error:'registered_account_required'});
  const id=u.pathname.slice(prefix.length);
  if(id!=='session'&&!idPattern.test(id))return res(404,{error:'not_found'});
  let facts;
