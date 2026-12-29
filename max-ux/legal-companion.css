@@ -1,0 +1,32 @@
+/* Local Max launcher in reserved navigation lane; no overlay and no scroll lock. */
+.cb-legal-max-launch{box-sizing:border-box;display:grid;place-items:center;align-content:center;gap:0;min-width:44px;width:56px;min-height:44px;height:68px;padding:3px 2px;border:1px solid #d2a800;background:#fff9df;color:#142644;border-radius:14px;box-shadow:0 3px 8px #10244226;cursor:pointer;pointer-events:auto;flex:none;font:850 11px/1.05 system-ui}
+.cb-legal-max-launch picture{width:44px;height:48px;display:block;pointer-events:none}
+.cb-legal-max-launch picture[hidden]{display:none!important}
+.cb-legal-max-launch img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px #1024424d)}
+.cb-legal-max-launch:focus-visible,.cb-legal-max-dialog :is(a,button):focus-visible{outline:3px solid #b68700;outline-offset:2px}
+body.cb-ball-nav-visible .cb-legal-max-launch{position:fixed;inset-inline-end:calc(var(--cb-ball-edge,.2rem) + env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:86;width:min(var(--cb-ball-rail-width,3.75rem),60px)}
+body.cb-ball-nav-visible:has(input:focus,textarea:focus,select:focus) .cb-legal-max-launch{visibility:hidden}
+.cb-legal-max-dialog{position:fixed;inset:auto;inset-inline-end:calc(max(.5rem,var(--cb-ball-lane,0rem)) + env(safe-area-inset-right));bottom:calc(.5rem + env(safe-area-inset-bottom));box-sizing:border-box;width:min(23rem,calc(100vw - 4.8rem));max-width:none;max-height:calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:0;padding:1rem;border:2px solid #e2af00;background:#fff;color:#142a42;border-radius:14px;box-shadow:0 7px 30px #10244255;z-index:110;overflow:auto;overscroll-behavior:contain;font:650 .9rem/1.35 system-ui}
+.cb-legal-max-dialog:not([open]){display:none!important}
+.cb-legal-max-dialog h2{font:850 1.12rem/1.2 system-ui;margin:0 2.5rem .45rem 0;color:inherit}
+.cb-legal-max-dialog p{margin:.45rem 0;color:inherit}
+.cb-legal-max-dialog .cb-legal-max-caution{font-size:.78rem;color:#40536e}
+.cb-legal-max-exit{position:absolute;right:.25rem;top:.25rem;width:44px;height:44px;display:grid;place-items:center;line-height:1;font-size:2rem;padding:0;background:transparent;border:0;color:inherit;border-radius:8px;cursor:pointer}
+.cb-legal-max-emergency{color:#fff!important;background:#ac1730;border-radius:8px;padding:.5rem .75rem;display:flex;align-items:center;min-height:44px;font-weight:800;text-decoration:underline}
+.cb-legal-max-routes{padding:0;margin:.7rem 0;list-style:none;display:grid;gap:.4rem}
+.cb-legal-max-routes a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:.55rem .65rem;color:#174693;font-weight:800;text-decoration:underline;border:1px solid #c9d6ea;border-radius:8px;background:#f3f7fc}
+.cb-legal-max-routes small{font-size:.75rem;font-weight:600;color:#40536e;text-decoration:none;display:block;margin-top:3px}
+.cb-legal-max-motion{min-height:44px;font:750 .78rem/1.2 system-ui;color:#173a6b;background:transparent;border:1px solid #b7c7da;border-radius:8px;margin:0;padding:.35rem .65rem;cursor:pointer}
+[data-cb-theme=dark] .cb-legal-max-launch{background:#19263b;border-color:#fed937;color:#fff}
+[data-cb-theme=dark] .cb-legal-max-dialog{background:#19263b;color:#f4f7fd}
+[data-cb-theme=dark] .cb-legal-max-dialog .cb-legal-max-caution,[data-cb-theme=dark] .cb-legal-max-routes small{color:#c9d9ed}
+[data-cb-theme=dark] .cb-legal-max-routes a{background:#23334a;border-color:#526c8b;color:#ffdf60}
+[data-cb-theme=dark] .cb-legal-max-motion{color:#ffdf60;border-color:#526c8b}
+@media(max-height:460px){body.cb-ball-nav-visible .cb-legal-max-launch{position:static;width:56px;height:49px;grid-template-columns:24px 1fr;gap:1px;padding:2px;font-size:10px}.cb-legal-max-launch picture{width:24px;height:34px}.cb-legal-max-dialog{max-height:calc(100dvh - 1rem)}}
+@media(max-width:300px){.cb-legal-max-dialog{inset-inline-end:.35rem;width:calc(100vw - .7rem)}}
+@media print{.cb-legal-max-launch,.cb-legal-max-dialog{display:none!important}}
+/* The legal page uses local-only navigation; a wide-screen gutter is safe for a
+   fixed launcher. Smaller layouts keep it in the sticky return strip. */
+@media(min-width:76rem) and (min-height:461px){
+ body.cb-legal-page:not(.cb-ball-nav-visible) .cb-legal-max-launch{position:fixed;inset-inline-end:calc(.75rem + env(safe-area-inset-right));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:86}
+}

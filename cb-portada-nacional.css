@@ -373,3 +373,18 @@ body[data-cb-theme=dark]:has(#public-intro[data-cb-view=home]:not([hidden])){bac
  .cb-feature-grid article{min-height:4.9rem}
  .cb-ball-nav-visible .cb-home-carousel .cb-home-slide{height:clamp(13.35rem,59.7vw,14.5rem)}
 }
+
+/* Legibility independent of the browser font's ch metric; keep the CTA clear
+   of the left arrow and the compact retro television. */
+#public-intro .cb-home-carousel .cb-home-copy p:not(.cb-home-kicker){width:100%;max-width:min(100%,24rem);font-family:var(--font-body,Arial),Arial,system-ui,sans-serif;overflow-wrap:normal;word-break:normal}
+#public-intro .cb-home-carousel .cb-home-copy .cb-home-kicker{max-width:100%;width:auto;font-family:Arial,system-ui,sans-serif}
+.cb-home-carousel .cb-vitrina-control select{font-family:Arial,system-ui,sans-serif;line-height:1.2;padding:.12rem .35rem}
+@media(max-width:49rem){
+ #public-intro .cb-home-carousel .cb-home-copy p:not(.cb-home-kicker){max-width:100%;font-size:12px!important;line-height:1.2!important}
+}
+@media(max-width:27rem){
+ #public-intro .cb-home-carousel .cb-home-copy{padding-inline-start:2.7rem!important;padding-inline-end:.15rem;max-width:calc(100% - 76px)!important}
+ #public-intro .cb-home-carousel .cb-home-copy h1,#public-intro .cb-home-carousel .cb-home-copy h2{font-size:clamp(19px,5.6vw,24px)!important}
+ #public-intro .cb-home-carousel .cb-home-copy .cb-home-cta{min-height:44px;margin-bottom:0}
+ #public-intro .cb-home-carousel .cb-launch-tv{width:clamp(76px,22vw,94px);max-width:34%}
+}

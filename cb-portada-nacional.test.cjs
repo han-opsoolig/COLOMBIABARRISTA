@@ -50,7 +50,26 @@ test('vitrina: publicaciones originales, destino directo y carga diferida sin cl
 test('navegación global: 20 hitos, mismas rutas y ciclo ilimitado al crecer',()=>{
  const b=require('./cb-ball-navigation.js'),pages=['index.html','juego-de-barrismo.html','barrismo-social.html','ayuda-juridica.html','violencia-en-el-futbol.html','tarjetas/estadio.html','tarjetas/montanini.html'];
  assert.equal(b.balls.length,20);assert.equal(b.originalRoutes.length,20);assert.equal(b.balls[0].name,'Cuju');assert.match(b.balls[19].name,/Trionda/);
- for(const p of pages)assert.match(fs.readFileSync(p,'utf8'),/src="\/cb-ball-navigation\.js"/);
+ for(const p of pages){
+   const html=fs.readFileSync(p,'utf8');
+   if(p!=='ayuda-juridica.html'){assert.match(html,/src="\/cb-ball-navigation\.js"/);continue;}
+   // The legal route must keep the same chrono-ball navigation without its
+   // dynamic homepage fetch, because sensitive local drafts require connect-src none.
+   assert.match(html,/connect-src 'none'/);
+   assert.match(html,/form-action 'none'/);
+   assert.match(html,/img-src 'self'/);
+   assert.doesNotMatch(html,/src="\/cb-ball-navigation\.js"/);
+   assert.match(html,/class="legal-local-ball"[^>]*data-ball-order="13"/);
+   const legalIndex=b.activeIndex(b.originalRoutes,{pathname:'/ayuda-juridica',hash:''},null);
+   assert.ok(legalIndex>0);
+   for(const neighbor of [b.originalRoutes[b.mod(legalIndex-1,b.originalRoutes.length)],b.originalRoutes[b.mod(legalIndex+1,b.originalRoutes.length)]]){
+      assert.ok(html.includes('href="'+neighbor.href+'"'),neighbor.href);
+   }
+   assert.ok(html.includes(b.withBall(b.originalRoutes,legalIndex).name));
+   assert.ok(html.includes(b.withBall(b.originalRoutes,legalIndex).date));
+   assert.ok(html.includes('¿Tienes un problema jurídico y necesitas ayuda?'));
+   assert.match(html,/href="#rutas" class="legal-hero-cta">Solicitar ayuda jurídica/);
+ }
  assert.equal(b.mod(-1,20),19);assert.equal(b.mod(20,20),0);
  const children=Array.from({length:47},(_,i)=>({tagName:'SECTION',hidden:false,id:'seccion-nueva-'+i,hasAttribute:()=>false,querySelector:()=>({textContent:'Sección '+i}),getAttribute:()=>null}));
  children.unshift({tagName:'SECTION',hidden:false,id:'guia-radio',hasAttribute:()=>false,querySelector:()=>({textContent:'Radio'}),getAttribute:()=>null});

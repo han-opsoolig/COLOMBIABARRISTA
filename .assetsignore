@@ -66,3 +66,6 @@ max-home-activation.test.mjs
 # Server-only JWT verification
 museum-auth-jwks.mjs
 museum-auth-jwks.test.mjs
+
+# QA-only Max UX regression
+max-ux.test.mjs
