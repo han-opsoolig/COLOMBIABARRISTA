@@ -62,3 +62,7 @@ max-runtime-worker.test.mjs
 max-runtime-manifest.mjs
 max-home-activation.mjs
 max-home-activation.test.mjs
+
+# Server-only JWT verification
+museum-auth-jwks.mjs
+museum-auth-jwks.test.mjs
