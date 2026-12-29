@@ -44,3 +44,6 @@
 .cb-max-member-welcome img{width:48px;height:56px;object-fit:contain}.cb-max-member-welcome p{font:600 13px/1.4 Arial,system-ui,sans-serif;margin:4px 0}.cb-max-member-welcome button{min-width:44px;min-height:44px;border:1px solid #c6a32b;border-radius:7px;background:#ffda25;color:#142a42;padding:5px;font:750 13px/1.2 Arial,system-ui,sans-serif;cursor:pointer}
 body[data-cb-theme="light"] .cb-max-member-welcome{background:#f8f3d6;color:#142a42}
 @media(max-width:27rem){#public-intro .cb-home-carousel .cb-home-copy{padding-inline-start:2.7rem!important;padding-inline-end:.15rem;max-width:calc(100% - 76px)!important}#public-intro .cb-home-carousel .cb-launch-tv{width:clamp(76px,22vw,94px);max-width:34%}}
+
+/* The five welcome actions are exclusive to step one. Hidden controls must never occupy grid space. */
+.cb-max-tour-controls button[hidden]{display:none!important}
