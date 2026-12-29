@@ -55,3 +55,10 @@ ball-collection-worker.test.mjs
 ball-collection-private.json
 integration-ball-collection/
 CB-MAX-Revision-Local/
+
+# MAX server-only manifest and handler
+max-runtime-worker.mjs
+max-runtime-worker.test.mjs
+max-runtime-manifest.mjs
+max-home-activation.mjs
+max-home-activation.test.mjs

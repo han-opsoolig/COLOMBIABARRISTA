@@ -1,3 +1,5 @@
+import {handleMaxHome} from './max-home-activation.mjs';
+import {handleMaxRuntime} from './max-runtime-worker.mjs';
 import {handleGameProfile} from './game-profile-worker.mjs';
 import {handleBallCollection} from './ball-collection-worker.mjs';
 export {ColombiaBarristaGameDeviceRegistry} from './game-profile-worker.mjs';
@@ -142,6 +144,10 @@ export class ColombiaBarristaHourlyCounter{
   }
 }
 export default {async fetch(request,env) {
+  const home=await handleMaxHome(request,env);
+  if(home)return home;
+  const max=await handleMaxRuntime(request,env);
+  if(max)return max;
   const balls=await handleBallCollection(request,env);
   if(balls)return balls;
   const game=await handleGameProfile(request,env);
