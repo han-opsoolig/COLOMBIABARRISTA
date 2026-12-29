@@ -1,0 +1,33 @@
+/* Single radio controller, inline until minimized; dock does not replace the primary navigation. */
+#cb-member-radio-card{min-width:0}
+#cb-member-radio-card .cb-radio-inline-slot{grid-column:1/-1;min-width:0}
+#cb-member-radio-card .cb-radio-continuity-note{font-size:.78rem;line-height:1.35;color:var(--mh-soft,#b9c9e3);margin:.22rem 0;max-width:65ch}
+#account-radio-player{min-width:0;grid-column:1/-1}
+#account-radio-player[hidden],#cb-member-radio-dock[hidden],.cb-radio-inline-open[hidden],.cb-radio-minimize[hidden]{display:none!important}
+#account-radio-player .cb-radio-transport{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+#account-radio-player .cb-radio-transport>button,#account-radio-player .cb-radio-minimize,.cb-radio-inline-open{min-width:44px;min-height:44px;max-width:100%;font:750 .86rem/1.2 system-ui;border:1px solid #c5a320;border-radius:.55rem;background:#ffda25;color:#142a42!important;cursor:pointer;padding:.45rem .63rem}
+#account-radio-player .cb-radio-volume{display:flex;align-items:center;gap:.25rem;min-width:8.5rem;margin:0;font:650 .82rem/1.25 system-ui}
+#account-radio-player .cb-radio-volume-slider{min-width:3.5rem;width:clamp(4rem,16vw,8rem);min-height:44px;padding:0;margin:0;accent-color:#e7b817}
+#account-radio-player .cb-radio-volume-value{min-width:2.7rem;font:650 .75rem/1.25 system-ui;text-align:right}
+.cb-radio-member-meta{display:flex;flex-direction:column;min-width:0;gap:.15rem;margin:.4rem 0}
+.cb-radio-member-meta span{font-size:.78rem;line-height:1.3;overflow-wrap:anywhere}
+.cb-radio-member-meta strong{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.cb-radio-program:empty{display:none}
+.cb-radio-extra-controls{display:flex;justify-content:flex-end;margin:.45rem 0}
+.cb-member-radio-dock{position:fixed;z-index:88;inset-inline-start:max(.45rem,env(safe-area-inset-left));bottom:max(.5rem,env(safe-area-inset-bottom));width:min(25rem,calc(100vw - 1rem));max-height:12rem;box-sizing:border-box;overflow:auto;padding:.5rem .65rem;border:1px solid #536785;border-top:3px solid #f6ce1a;border-radius:1rem;background:#15223a;color:#f6f8ff;box-shadow:0 5px 15px #0005;font-family:system-ui,sans-serif}
+.cb-member-radio-dock .cb-radio-dock-heading{font:800 .86rem/1.2 system-ui;color:#ffda25;padding-right:2.8rem;margin:.05rem 0 .2rem}
+.cb-radio-dock-close{position:absolute;right:.25rem;top:.15rem;min-width:44px;min-height:44px;font:800 22px/1 system-ui;background:transparent;color:#f6f8ff;border:0;border-radius:.5rem;cursor:pointer}
+.cb-member-radio-dock .cb-radio-member-meta{margin:.15rem 0 .25rem}
+.cb-member-radio-dock .cb-radio-member-meta strong,.cb-member-radio-dock .cb-radio-member-meta span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:.78rem}
+.cb-member-radio-dock #trib-account-status{max-height:2.3rem;overflow:auto;font:600 .73rem/1.2 system-ui;margin:.25rem 0}
+.cb-member-radio-dock #trib-account-status:empty{display:none}
+.cb-member-radio-dock .cb-radio-extra-controls{margin:.2rem 0 0}
+.cb-member-radio-dock .cb-radio-extra-controls .cb-radio-minimize{font-size:.77rem;padding:.2rem .45rem}
+.cb-member-radio-dock :focus-visible,#account-radio-player :focus-visible,.cb-radio-inline-open:focus-visible{outline:3px solid #f6ce1a;outline-offset:2px}
+body[data-cb-theme=light] .cb-member-radio-dock{background:#f6f8fc;color:#18263c;border-color:#8094b2;border-top-color:#e2b900}
+body[data-cb-theme=light] .cb-radio-dock-close{color:#18263c}
+body[data-cb-theme=light] .cb-member-radio-dock .cb-radio-dock-heading{color:#15223a}
+body.cb-radio-docked{padding-bottom:13rem!important;scroll-padding-bottom:13rem}
+html[data-cb-member-view=public] body.cb-radio-docked{padding-bottom:17.5rem!important}
+@media(max-width:49rem){html[data-cb-member-view=public] .cb-member-radio-dock{bottom:calc(4.5rem + env(safe-area-inset-bottom));max-height:min(15rem,calc(100dvh - 6rem))}}
+@media(max-width:26rem){.cb-member-radio-dock{width:min(22rem,calc(100vw - 1rem))}.cb-member-radio-dock #account-radio-player .cb-radio-transport{gap:.2rem}.cb-member-radio-dock #account-radio-player .cb-radio-volume{font-size:.75rem;min-width:7.5rem}.cb-member-radio-dock #account-radio-player .cb-radio-volume-slider{width:3.65rem}}

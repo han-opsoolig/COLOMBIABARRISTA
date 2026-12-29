@@ -1,4 +1,4 @@
-import {createBallFlight} from '/max-caiman/max-ball-flight.mjs';
+import {createBallFlight} from './max-ball-flight.mjs';
 import {within,rectOf} from '/max-caiman/max-layout.mjs';
 const mk=(d,tag,cls,text)=>{const x=d.createElement(tag);x.className=cls;if(text)x.textContent=text;return x};
 export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,onPause,onSkip,onClose,onVoice,onNext,onPrevious,allowClose=()=>false}){
@@ -16,7 +16,7 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
  const guardLayer=mk(d,'div','cb-max-tour-guard');guardLayer.id='cb-max-tour-guard';guardLayer.hidden=true;guardLayer.setAttribute('aria-hidden','true');d.body.append(guardLayer);
  const modal=mk(d,'section','cb-max-tour-modal');modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Recorrido obligatorio de Colombia Barrista');
  const modalClose=mk(d,'button','cb-max-modal-close','×');modalClose.type='button';modalClose.hidden=true;modalClose.setAttribute('aria-label','Omitir y cerrar el recorrido de Max');modalClose.addEventListener('click',()=>{if(allowClose())onClose?.()});const mt=mk(d,'h2','cb-max-tour-modal-title'),mp=mk(d,'p','cb-max-tour-modal-description'),ml=mk(d,'div','cb-max-tour-modal-content');modal.append(modalClose,mt,mp,ml);d.body.append(modal);
- const inertSnapshot=new Map();let guardActive=false,guardObserver=null,priorFocus=null,priorOverflow='',summaryTimer=null;
+ const inertSnapshot=new Map();let guardActive=false,guardObserver=null,priorFocus=null,priorOverflow='',priorScroll=null,summaryTimer=null;
  const allowed=target=>target&&[dock,controls,modal,halo,guardLayer].some(e=>e===target||e.contains(target));
  const visibleControl=e=>visible(e)&&!e.disabled;
  const focusables=()=>[...controls.querySelectorAll('button'),...modal.querySelectorAll('button,a[href]')].filter(visibleControl);
@@ -38,13 +38,13 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
   }
  }
  function guard(){
-  if(guardActive)return;guardActive=true;priorFocus=d.activeElement;priorOverflow=d.body.style.overflow;d.body.style.overflow='hidden';guardLayer.hidden=false;launch.disabled=true;
+  if(guardActive)return;guardActive=true;priorFocus=d.activeElement;priorOverflow=d.body.style.overflow;priorScroll={x:w.scrollX||0,y:w.scrollY||0};d.body.style.overflow='hidden';guardLayer.hidden=false;launch.disabled=true;
   protectChildren();guardObserver=new w.MutationObserver(protectChildren);guardObserver.observe(d.body,{childList:true});
   for(const name of trapped)d.addEventListener(name,trap,{capture:true,passive:false});
  }
  function unguard(){
   if(!guardActive)return;guardActive=false;guardObserver?.disconnect();for(const name of trapped)d.removeEventListener(name,trap,true);
-  for(const [el,had] of inertSnapshot)if(!had)el.removeAttribute('inert');inertSnapshot.clear();d.body.style.overflow=priorOverflow;guardLayer.hidden=true;launch.disabled=false;
+  for(const [el,had] of inertSnapshot)if(!had)el.removeAttribute('inert');inertSnapshot.clear();d.body.style.overflow=priorOverflow;guardLayer.hidden=true;launch.disabled=false;if(priorScroll&&w.scrollTo){w.scrollTo({top:priorScroll.y,left:priorScroll.x,behavior:'instant'});priorScroll=null}
   if(priorFocus?.isConnected&&visible(priorFocus))priorFocus.focus?.({preventScroll:true});else if(visible(launch))launch.focus({preventScroll:true});
  }
  function fallback(view){
@@ -70,7 +70,14 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
  const visible=e=>e&&!e.hidden&&e.getClientRects().length&&w.getComputedStyle(e).visibility!=='hidden';
  const vRect=()=>{const v=w.visualViewport;return v?{x:v.offsetLeft,y:v.offsetTop,w:v.width,h:v.height}:{x:0,y:0,w:w.innerWidth,h:w.innerHeight}};
  const findTarget=step=>{
-  for(const sel of step.selectors)for(const x of d.querySelectorAll(sel)){if(visible(x)){const r=rectOf(x.getBoundingClientRect()),v=vRect();if(r.w>0&&r.h>0&&within(r,v))return x}}
+  let fallback=null;
+  for(const sel of step.selectors)for(const x of d.querySelectorAll(sel)){if(visible(x)){
+   const r=rectOf(x.getBoundingClientRect()),v=vRect();
+   if(r.w>0&&r.h>0){if(within(r,v))return x;if(!fallback)fallback=x}
+  }}
+  // Detailed tour may explain progressive home content below the first screen.
+  // No synthetic clicks or role changes; restore the starting scroll on exit.
+  if(fallback){fallback.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});return fallback}
   return null;
  };
  const navBounds=()=>{const nav=d.querySelector('.cb-ball-nav:not([hidden])');if(!nav)return null;const boxes=[nav,...nav.querySelectorAll('a,button')].filter(visible).map(x=>x.getBoundingClientRect());if(!boxes.length)return null;return {top:Math.min(...boxes.map(x=>x.top)),bottom:Math.max(...boxes.map(x=>x.bottom))}};
@@ -113,7 +120,7 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
  }
  function hide(){flight.stop();previousTarget?.classList.remove('cb-max-tour-target');previousTarget=null;current=null;halo.hidden=true;card.hidden=true;controls.hidden=true;modal.hidden=true;ml.replaceChildren();delete dock.dataset.tourActive;modelVisible=false;launch.textContent='MAX · Tour';launch.setAttribute('aria-label','Abrir recorrido de Max Caimán');if(summaryTimer!==null)w.clearTimeout(summaryTimer);summaryTimer=null;unguard()}
  function setPaused(v,reason){pause.textContent=v?'Seguir':'Pausa';pause.setAttribute('aria-label',v?'Continuar recorrido':'Pausar recorrido');pause.setAttribute('aria-pressed',String(v));if(v){flight.stop();halo.hidden=true;canvasHost.hidden=true}}
- function reflow(){if(!current)return true;if(!modal.hidden)return true;const ok=locate();if(!ok)fallback(current);return true}
+ function reflow(){if(!current)return true;if(!modal.hidden){if(current.target&&visible(current.target)&&revealed){const t=current.target.getBoundingClientRect();halo.style.left=(t.left-3)+'px';halo.style.top=(t.top-3)+'px';halo.style.width=(t.width+6)+'px';halo.style.height=(t.height+6)+'px'}return true;}const ok=locate();if(!ok)fallback(current);return true}
  close.addEventListener('click',()=>{if(allowClose())onClose?.()});previous.addEventListener('click',onPrevious);next.addEventListener('click',onNext);pause.addEventListener('click',onPause);voiceBtn.addEventListener('click',e=>{if(!e.isTrusted)return;const consent=onVoice();voiceBtn.textContent=consent?'Voz ON':'Voz OFF';voiceBtn.setAttribute('aria-pressed',String(consent))});
  function dispose(){flight.dispose();hide();card.remove();controls.remove();halo.remove();modal.remove();guardLayer.remove()}
  function presentBall(opts){flight.present({...opts,modelReady:opts.modelVisible,source:()=>model.footPoint?.(),slot:canvasHost})}

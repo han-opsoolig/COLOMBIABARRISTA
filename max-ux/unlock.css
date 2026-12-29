@@ -1,0 +1,21 @@
+/* Native, short one-time welcome. No remote media, no player or access changes. */
+.cb-world-unlock{width:min(92vw,490px);max-height:90dvh;overflow:auto;box-sizing:border-box;border:2px solid #f6ce1a;border-radius:18px;background:#14253d;color:#fff;padding:clamp(12px,3.5vw,22px);box-shadow:0 10px 40px #00102bc4;text-align:center;font-family:var(--font-body,Arial),Arial,sans-serif!important;isolation:isolate}
+.cb-world-unlock::backdrop{background:#05101ebf;backdrop-filter:blur(3px)}
+.cb-world-unlock h2{font:400 clamp(1.45rem,5vw,2.25rem)/1.1 var(--club-display,Georgia,serif);color:#ffda25;margin:8px 0}
+.cb-world-unlock p{font:650 clamp(.88rem,3vw,1rem)/1.35 Arial,system-ui,sans-serif;margin:8px 0}
+.cb-world-unlock .cb-world-kicker{color:#f6ce1a;font-weight:850;letter-spacing:.07em;font-size:.74rem}
+.cb-world-unlock-close{position:absolute;z-index:2;top:8px;right:8px;min-width:44px;min-height:44px;border:1px solid #e0b713;border-radius:50%;background:#ffda25;color:#102442;cursor:pointer;font:850 25px/1 Arial}
+.cb-world-stage{position:relative;display:grid;place-items:center;overflow:hidden;height:clamp(110px,22dvh,180px);border-radius:12px;background:radial-gradient(ellipse at top,#305f98,#0b1830 70%);border:1px solid #6d83ac;isolation:isolate}
+.cb-world-stage img{width:auto;height:95%;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 3px 7px #0009)}
+.cb-world-lights{position:absolute;inset:0;background:radial-gradient(ellipse at 12% 0,#fffbc9b0,transparent 42%),radial-gradient(ellipse at 88% 0,#fffbc9b0,transparent 42%);animation:cb-world-light 1.55s ease-out both}
+.cb-world-flags{position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(165deg,#fcd116 0 43%,#003893 44% 70%,#ce1126 71%);transform-origin:50% 100%;animation:cb-world-flags 1.5s ease-out both}
+.cb-world-door{position:absolute;z-index:3;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#1f344e 0 16px,#49627e 16px 18px);border:2px solid #8296b1;animation:cb-world-open 1.6s cubic-bezier(.18,.73,.28,1) forwards}
+.cb-world-door-left{left:0;--cb-door-x:-103%}.cb-world-door-right{right:0;--cb-door-x:103%}
+@keyframes cb-world-open{from{transform:translateX(0)}to{transform:translateX(var(--cb-door-x))}}
+@keyframes cb-world-light{from{opacity:.15}to{opacity:1}}
+@keyframes cb-world-flags{0%{opacity:0;transform:scaleY(.25)}100%{opacity:1;transform:scaleY(1)}}
+.cb-world-categories{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;margin:10px 0}
+.cb-world-categories li{border:1px solid #57728e;border-radius:8px;padding:7px;background:#1f3650;font:650 .77rem/1.2 Arial,system-ui,sans-serif}
+.cb-world-enter{display:block;width:100%;min-height:48px;background:#ffda25;color:#102442;border:2px solid #e7bc13;border-radius:10px;font:850 .9rem/1.25 Arial,system-ui,sans-serif;cursor:pointer;padding:8px 12px;margin-top:10px}
+.cb-world-unlock :focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.cb-world-door{transform:translateX(var(--cb-door-x));animation:none!important}.cb-world-lights,.cb-world-flags{animation:none!important}}

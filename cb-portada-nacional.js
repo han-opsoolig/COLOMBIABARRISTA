@@ -137,7 +137,7 @@
         if(current)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
       });
       if(scroll&&!intro.hidden && !auth){
-        window.scrollTo({top:0,left:0,behavior:'instant'});
+        if(hash==='#cb-home-categories')document.getElementById('cb-home-categories')?.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo({top:0,left:0,behavior:'instant'});
         if(section){
           const heading=section.querySelector('h2,h3');
           if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}

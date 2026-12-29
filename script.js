@@ -134,9 +134,12 @@ function actualizarBarrasAsociadas() {
     }
 }
 function selectedSignupClub() {
-    const team = CB_MEMBER_CLUBS.find(([key])=>key===el('regEquipo').value);
-    const raw = el('regBarraOficial').value;
-    if (!team || (raw && raw !== 'Sin barra' && !team[2].some(([,name])=>name===raw))) return null;
+    const chosen=el('regEquipo').value;
+    const team=CB_MEMBER_CLUBS.find(([key])=>key===chosen);
+    const raw=el('regBarraOficial').value;
+    // No club preference is a valid account, not a privilege or mandatory identity.
+    if(!chosen)return raw&&raw!=='Sin barra'?null:{};
+    if(!team||(raw&&raw!=='Sin barra'&&!team[2].some(([,name])=>name===raw)))return null;
     return {equipo_favorito:team[0],barra_oficial:raw||'Sin barra'};
 }
 
@@ -168,9 +171,9 @@ function renderMemberClub(user,allowed) {
     image.onload=image.onerror=null;image.removeAttribute('src');image.alt='';
     title.textContent=barra.textContent=note.textContent='';
     if(!show)return;
-    title.textContent=club?.[1]||'Mi equipo';
+    title.textContent=club?.[1]||'Mi equipo (opcional)';
     barra.textContent=group?.[1]||(hasUnconfirmed?'Barra no confirmada en el catálogo':'Sin barra registrada');
-    note.textContent=club?'Ilustración del club no disponible por ahora.':'El equipo guardado no está en el catálogo actual.';
+    note.textContent=club?'Ilustración del club no disponible por ahora.':favorite?'El equipo guardado no está en el catálogo actual.':'Puedes elegir un equipo en tu perfil cuando quieras.';
     if(path){
         note.textContent='Cargando la ilustración del club…';
         image.alt='Ilustración de '+club[1]+' en relieve';
@@ -351,6 +354,10 @@ async function confirmRole(userId,marker,force=false){
         if(error||typeof r?.is_admin!=='boolean'||typeof r?.is_dj!=='boolean')throw new Error('role');
         showAccountRole(r.is_admin?(r.is_dj?'admin-dj':'admin'):(r.is_dj?'dj':'listener'),force||useForcedView);
         useForcedView=false;
+        // Auth RPC has verified a listener. Extra getUser verifies the confirmed signup marker.
+        // Detached from auth callbacks to avoid blocking the SDK's auth event processing.
+        if(currentRole==='listener')void window.CBMemberEntry?.settle(authClient,userId,()=>currentAccount===userId&&currentRole==='listener',currentAccountUser?.user_metadata?.cb_member_welcome_pending===true);
+        else window.CBMemberEntry?.clear();
     }catch{
         if(marker===roleSeq&&userId===currentAccount){showAccountRole('error',false);useForcedView=false;}
     }
@@ -373,6 +380,7 @@ function renderSession(session,force=false){
     el('authTabs').style.display=signedIn?'none':'';
     el('sessionEmail').textContent=signedIn?'Sesión iniciada: '+user.email:'';
     if(!signedIn){
+        if(currentAccount)window.CBMemberEntry?.clear();
         gameDeviceWasEnabled=false;void updateGameDevicePanel(null);
         if(el('game-device-code'))el('game-device-code').value='';
         if(el('game-device-result'))el('game-device-result').textContent='';
@@ -392,6 +400,7 @@ function renderSession(session,force=false){
     if(profileLink)profileLink.textContent='Mi perfil';
     useForcedView ||= force;
     if(user.id!==currentAccount){
+        if(currentAccount)window.CBMemberEntry?.clear();
         gameDeviceWasEnabled=false;
         if(el('game-device-code'))el('game-device-code').value='';
         if(el('game-device-result'))el('game-device-result').textContent='';
@@ -481,7 +490,7 @@ async function submitAuth(event, mode) {
             }
             const preferences = selectedSignupClub();
             if (!preferences) {
-                showAuthMessage('Selecciona un equipo del catálogo y, si eliges una barra, que sea de ese equipo.');
+                showAuthMessage('Elige un equipo del catálogo o continúa sin equipo. Si eliges una barra, debe pertenecer a tu equipo.');
                 return;
             }
 
@@ -491,6 +500,7 @@ async function submitAuth(event, mode) {
                 options: { 
                     data: { 
                         ...preferences,
+                        ...(window.CBMemberEntry?.signupMetadata()||{}),
                         radio_interes: document.getElementById('regRadio').checked 
                     } 
                 } 
@@ -587,6 +597,15 @@ async function initializeAuth() {
     }
 }
 
+document.addEventListener('click',event=>{
+    if(currentAccount)return;
+    const origin=event.target instanceof Element?event.target:null;
+    if(!origin)return;
+    const ball=origin.closest('[data-cb-collect-id]');
+    if(ball){window.CBMemberEntry?.capture('#inicio',ball.dataset.cbCollectId);return;}
+    const auth=origin.closest('[data-auth-mode],a[href="#auth-section"],a[href="/#auth-section"]');
+    if(auth)window.CBMemberEntry?.capture(location.hash);
+},true);
 for(const link of document.querySelectorAll('[data-auth-mode]')){
     link.addEventListener('click',()=>{
         if(currentAccount)return;
@@ -607,6 +626,7 @@ for(const link of document.querySelectorAll('[data-cb-member-target]')){
 }
 window.addEventListener('cb-max-auth-request',event=>{
     if(currentAccount||!['login','register'].includes(event.detail))return;
+    window.CBMemberEntry?.capture(location.hash);
     switchTab(event.detail);
     requestAnimationFrame(()=>el(event.detail==='register'?'formRegister':'formLogin')?.querySelector('input')?.focus({preventScroll:true}));
 });

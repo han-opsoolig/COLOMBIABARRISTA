@@ -1,5 +1,7 @@
 // Official production companion; existing private R2 media, public-only helper.
 import {welcomeState,idleReminder} from './welcome-state.mjs';
+import {NEUTRAL_INTRO_STEPS,createNeutralIntroVoice} from './neutral-intro-voice.mjs';
+import {mountMemberUnlock} from './unlock.mjs';
 const official=location.origin==='https://colombiabarrista.com.co';
 const enabled=document.querySelector('meta[name="cb-max-enabled"]')?.content==='1';
 let emergencyUnlock=()=>{};
@@ -39,7 +41,8 @@ async function boot(){
  let model=new MaxFallback(document,window),host=null,wantsModel=false,tour,tourUI,chat;
  const modelProxy={isReady:()=>model?.isReady()===true,get renderer(){return model?.renderer},attach(el){host=el;model?.attach(el)},setVisible(v){wantsModel=!!v;model?.setVisible(v)},stop(){model?.stop()},play:(a,o)=>model?.play(a,o)??Promise.resolve(false),footPoint:()=>model?.footPoint?.()||null,moveToward:(dir,opt)=>model?.moveToward(dir,opt)??Promise.resolve(false)};
  const faceProxy={get coverage(){return model?.face?.coverage||{visemes:[],eyes:0}},setViseme:(...v)=>model?.face?.setViseme(...v),resetVoice:()=>model?.face?.resetVoice()};
- const voice=createRecordedVoice(window,faceProxy,{...voiceFiles,...extraVoiceFiles}),preVoice=createRecordedVoice(window,faceProxy,preVoiceFiles);
+ const recorded=createRecordedVoice(window,faceProxy,{...voiceFiles,...extraVoiceFiles}),preVoice=createRecordedVoice(window,faceProxy,preVoiceFiles);
+ const voice=createNeutralIntroVoice(window,recorded,{isAuthorized:()=>tour?.state().consent===true});
  function sprite(name){const src=media(mq.matches||animationPaused?'portrait':name);if(image.getAttribute('src')!==src)image.src=src}
  function hideNotice(){memberMarker?.classList.remove('cb-max-member-highlight');memberMarker=null;notice.hidden=true;delete notice.dataset.kind;chatLaunch.dataset.alert='false';if(noticeTimer!==null)clearTimeout(noticeTimer);noticeTimer=null;sprite('idle')}
  function link(text,href,mode){const a=make('a',text);a.href=href;if(mode)a.dataset.authMode=mode;return a}
@@ -72,7 +75,8 @@ async function boot(){
   dock.hidden=(!publicPage()&&!isMember())||privateSensitive()||editing()||(useLower?lower:upper)<56;
   if(dock.hidden)hideNotice();
  }
- const canIdle=()=>!disposed&&!tour?.state().active&&!tourUI?.active()&&memberGuideIndex<0&&!chatOpen&&document.visibilityState==='visible'&&!editing()&&(!authPage()||isMember())&&!privateSensitive()&&visible(dock);
+ const playingMedia=()=>Array.from(document.querySelectorAll('audio,video')).some(el=>!el.paused&&!el.ended&&(el.tagName==='AUDIO'||(!el.closest('.cb-home-carousel')||!el.muted))&&el.readyState>1);
+ const canIdle=()=>!playingMedia()&&!disposed&&!tour?.state().active&&!tourUI?.active()&&memberGuideIndex<0&&!chatOpen&&document.visibilityState==='visible'&&!editing()&&(!authPage()||isMember())&&!privateSensitive()&&visible(dock);
  const idle=idleReminder({canNotify:canIdle,show:()=>showNotice('idle'),hide:hideNotice});
  const memberSteps=[
   ['#cb-member-title','Este es tu espacio de Colombia Barrista, con la identidad de tu comunidad.'],
@@ -89,7 +93,7 @@ async function boot(){
   memberGuideIndex=Math.max(0,i);hideNotice();const [sel,copy]=steps[memberGuideIndex];memberMarker=document.querySelector(sel);memberMarker.classList.add('cb-max-member-highlight');
   memberMarker.scrollIntoView?.({block:'nearest',behavior:mq.matches?'instant':'smooth'});
   noticeHeading.textContent='Tu recorrido · '+(memberGuideIndex+1)+'/'+steps.length;noticeText.textContent=copy;
-  actions.replaceChildren(button('Volver',()=>renderMemberGuide(Math.max(0,memberGuideIndex-1))),button(memberGuideIndex===steps.length-1?'Finalizar':'Continuar',()=>renderMemberGuide(memberGuideIndex+1)));notice.hidden=false;memberGuideSeen=true;
+  actions.replaceChildren(button(memberGuideIndex===steps.length-1?'Finalizar':'Siguiente',()=>renderMemberGuide(memberGuideIndex+1)));notice.hidden=false;memberGuideSeen=true;
  }
  function startMemberGuide(){if(!isMember())return;idle.pause();memberGuideIndex=0;if(!visible(document.querySelector('#cb-member-home')))location.hash='#auth-section';else renderMemberGuide(0)}
  noticeX.addEventListener('click',()=>{if(memberGuideIndex>=0)endMemberGuide();else idle.dismiss()});
@@ -105,13 +109,17 @@ async function boot(){
  emergencyUnlock=()=>{try{tourUI?.dispose();idle.dispose()}finally{dock.remove()}};
  // Preserve the existing historical ball order, audio, and 24 targets. Registration is
  // offered directly before the tour, via the welcome card actions, not via a fake click.
- const first={id:'00-bienvenida',title:'Bienvenido a Colombia Barrista',caption:'¡Bienvenido! Soy Max, tu compañero de tribuna.',speech:'¡Bienvenido a Colombia Barrista! Soy Max, tu compañero de tribuna. Aquí encontrarás nuestra emisora, información de tu equipo, rutas de viaje, ayuda jurídica, contenido audiovisual, proyectos sociales y mucho más. Para comenzar y acceder a los servicios disponibles, vamos a crear tu cuenta. Presiona aquí y te acompaño.',selectors:['.cb-bottom-nav a[href="#auth-section"]','#public-header a[href="#auth-section"]']};
- tour=createTour({steps:[first,...TOUR_STEPS],ui:tourUI,findTarget:tourUI.findTarget,context,model:modelProxy,voice,preVoice,
+ const first={id:'00-bienvenida',title:'Bienvenido a Colombia Barrista',caption:'¡Hola! Soy Max Caimán.',speech:NEUTRAL_INTRO_STEPS['00-bienvenida'],selectors:['.cb-national-primary','#public-header a[href="#auth-section"]']};
+ const overview={id:'00-beneficios',title:'Desbloquea el Mundo Barrista',caption:'Descubre los beneficios de la comunidad',speech:NEUTRAL_INTRO_STEPS['00-beneficios'],selectors:['#cb-home-categories','.cb-home-shortcuts']};
+ const registration={id:'00-registro',title:'Crea tu cuenta o ingresa',caption:'Registrarme · Ya tengo cuenta',speech:NEUTRAL_INTRO_STEPS['00-registro'],selectors:['.cb-national-primary','.cb-bottom-nav a[href="#auth-section"]']};
+ const introSteps=[first,overview,registration];
+ tour=createTour({steps:introSteps,ui:tourUI,findTarget:tourUI.findTarget,context,model:modelProxy,voice,preVoice,
   onEnd(reason){if(reason==='complete'||reason==='critical-summary')prefs.finish('complete');if(reason==='skipped')prefs.finish('skipped');chatLaunch.hidden=false;fitDock();idle.reset();if(reason==='complete')showNotice('complete')},
  });
- function startTour(){if(!context().home||tour.state().active||opening)return false;opening=true;hasStarted=true;idle.pause();chatLaunch.hidden=true;const ok=tour.start();opening=false;if(!ok&&!tourUI.active()){chatLaunch.hidden=false;fitDock();idle.reset()}return ok}
+ const unlock=mountMemberUnlock({isMember,canSpeak:()=>tour.state().consent&&!playingMedia(),onStop:()=>voice.stop(),onSpeak:()=>voice.play({id:'00-desbloqueo',speech:NEUTRAL_INTRO_STEPS['00-desbloqueo']})});
+ function startTour(detailed=false){if(!context().home||tour.state().active||opening)return false;opening=true;hasStarted=true;idle.pause();chatLaunch.hidden=true;const ok=tour.start(detailed?TOUR_STEPS:introSteps);opening=false;if(!ok&&!tourUI.active()){chatLaunch.hidden=false;fitDock();idle.reset()}return ok}
  chat=mountLocalChat({launcher:chatLaunch,onOpen:()=>{chatOpen=true;idle.pause()},onClose:()=>{chatOpen=false;idle.reset()}});
- const chatDialog=document.querySelector('.cb-max-chat');const extra=make('div');extra.append(button('Repetir recorrido',requestTour),button('Pausar animación',e=>{animationPaused=!animationPaused;sprite('idle');e.currentTarget.textContent=animationPaused?'Activar animación':'Pausar animación'}));extra.className='cb-max-replay-actions';chatDialog?.append(extra);
+ const chatDialog=document.querySelector('.cb-max-chat');const extra=make('div');extra.append(button('Recorrido completo',requestTour),button('Pausar animación',e=>{animationPaused=!animationPaused;sprite('idle');e.currentTarget.textContent=animationPaused?'Activar animación':'Pausar animación'}));extra.className='cb-max-replay-actions';const maxHistory=make('details');maxHistory.append(make('summary','Conoce la historia de Max'),make('p','Max Caimán nació en marzo de 1994 para acompañar a la Selección Colombia en el Mundial de Estados Unidos. Su historia llegó a los aficionados en historietas y álbumes. Esta es una recreación educativa no oficial.'));chatDialog?.append(extra,maxHistory);
  // The first visitor has exactly the navigation, audio and auth controls.
  // Registration/login remain available through every explanation. No guest X.
  const welcomeActions=make('div',null,'cb-max-welcome-actions');
@@ -122,16 +130,16 @@ async function boot(){
   if(!active||isMember()){welcomeActions.hidden=true;firstRevealed=false;return}
   if(modal&&modal.lastElementChild!==welcomeActions)modal.append(welcomeActions);
   welcomeActions.hidden=false;
-  if(tour.state().index===0&&!firstRevealed){firstRevealed=true;tourUI.reveal()}
+  if(tour.current()?.id==='00-bienvenida'&&!firstRevealed){firstRevealed=true;tourUI.reveal()}
  }
  welcomeActions.addEventListener('click',e=>{const a=e.target.closest?.('a[data-auth-mode]');if(!a)return;const mode=a.dataset.authMode;tour.stop('account-navigation');window.dispatchEvent(new CustomEvent('cb-max-auth-request',{detail:mode}))});
  function checkEntry(){
   if(disposed||opening)return;const state=auth(),previous=lastAuth;lastAuth=state;
-  if(state==='member'){registrationGuide?.remove();registrationGuide=null;prefs.decision('member');if(tour.state().active)tour.stop('member');chatLaunch.hidden=false;fitDock();if((registrationIntent||previous==='guest')&&!memberGuideSeen){registrationIntent=false;startMemberGuide()}else if(memberGuideIndex>=0&&visible(document.querySelector('#cb-member-home'))&&notice.hidden)renderMemberGuide(memberGuideIndex);else if(!invited&&visible(document.querySelector('#cb-member-home'))){invited=true;showNotice('member')}return}
+  if(state==='member'){registrationGuide?.remove();registrationGuide=null;prefs.decision('member');if(tour.state().active)tour.stop('member');chatLaunch.hidden=false;fitDock();if(registrationIntent)registrationIntent=false;if(memberGuideIndex>=0&&visible(document.querySelector('#cb-member-home'))&&notice.hidden)renderMemberGuide(memberGuideIndex);else if(!invited&&visible(document.querySelector('#cb-member-home'))){invited=true;showNotice('member')}return}
   if(memberGuideIndex>=0)endMemberGuide();memberWelcome?.remove();memberWelcome=null;
   if(state==='unknown'&&!authDeadline)return;
   if(!isHome()||document.visibilityState!=='visible')return;
-  if(replayRequested){replayRequested=false;startTour();mountWelcomeActions();return}
+  if(replayRequested){replayRequested=false;startTour(true);mountWelcomeActions();return}
   if(tour.state().active){mountWelcomeActions();return}
   if(prefs.decision(state)==='first'&&!hasStarted){startTour();mountWelcomeActions()}
   else if(!invited&&!hasStarted){invited=true;chatLaunch.hidden=false;fitDock();idle.reset();showNotice('returning')}
@@ -140,7 +148,7 @@ async function boot(){
  const visibility=()=>{tour.visibility();idle.reset();if(document.visibilityState==='visible')checkEntry()};
  const listeners=[],on=(target,name,fn,opts)=>{target?.addEventListener(name,fn,opts);listeners.push(()=>target?.removeEventListener(name,fn,opts))};
  on(window,'resize',()=>{reflow();idle.reset()});on(window.visualViewport,'resize',()=>{reflow();idle.reset()});
- on(window,'hashchange',()=>{reflow();idle.reset()});on(document,'visibilitychange',visibility);on(window,'focus',()=>idle.reset());on(window,'blur',()=>idle.pause());on(mq,'change',()=>{sprite('idle');idle.reset()});
+ on(window,'hashchange',()=>{reflow();idle.reset()});for(const name of ['play','pause','ended'])on(document,name,()=>{if(memberGuideIndex<0&&!tour.state().active)idle.reset()},true);on(document,'visibilitychange',visibility);on(window,'focus',()=>idle.reset());on(window,'blur',()=>idle.pause());on(mq,'change',()=>{sprite('idle');idle.reset()});
  let lastPointer=null;on(document,'pointermove',e=>{if(!e.isTrusted||e.pointerType!=='mouse'||dock.contains(e.target)||!notice.hidden)return;const p=[e.clientX,e.clientY];if(!lastPointer||Math.hypot(p[0]-lastPointer[0],p[1]-lastPointer[1])>=5){lastPointer=p;if(!tour.state().active&&memberGuideIndex<0)idle.reset()}},{passive:true});
  for(const name of ['pointerdown','keydown','wheel','touchstart','focusin','scroll'])on(document,name,e=>{if(e.isTrusted&&!dock.contains(e.target)&&!chatDialog?.contains(e.target)&&!tour.state().active&&memberGuideIndex<0)idle.reset()},{passive:true,capture:true});
  const observer=new MutationObserver(records=>{if(records.some(r=>r.target===document.documentElement||r.target===intro||r.target===sessionPanel||(!dock.contains(r.target)&&!r.target.closest?.('.cb-max-tour-modal,#cb-max-tour-guard,.cb-max-tour-halo,.cb-max-chat')))){reflow();if(memberGuideIndex<0){if(!canIdle())idle.pause();else idle.schedule()}}});
@@ -150,5 +158,5 @@ async function boot(){
  const welcomeWatch=setInterval(()=>{if(tour.state().active)mountWelcomeActions();else welcomeActions.hidden=true},300);
  fitDock();checkEntry();idle.schedule();
  dock.dataset.modelStatus='fallback-rendered';try{const live=await MaxRenderer.create({document,window});if(disposed){live.dispose();return}model.dispose();model=live;if(host)model.attach(host);model.setVisible(wantsModel);dock.dataset.modelStatus='loaded';modelReady=true}catch{dock.dataset.modelStatus='fallback-rendered'}
- const dispose=()=>{if(disposed)return;disposed=true;clearTimeout(entryTimer);clearInterval(welcomeWatch);observer.disconnect();listeners.forEach(f=>f());idle.dispose();tour.dispose();tourUI.dispose();chat.dispose();model?.dispose();dock.remove()};on(window,'pagehide',e=>{if(!e.persisted)dispose()});
+ const dispose=()=>{if(disposed)return;disposed=true;clearTimeout(entryTimer);clearInterval(welcomeWatch);observer.disconnect();listeners.forEach(f=>f());idle.dispose();unlock.dispose();tour.dispose();tourUI.dispose();chat.dispose();model?.dispose();dock.remove()};on(window,'pagehide',e=>{if(!e.persisted)dispose()});
 }

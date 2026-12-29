@@ -83,6 +83,10 @@
         data.equipo_favorito=team[0];data.barra_oficial=group?.[1]||'Sin barra';data.barra_key=group?.[0]||'';
       }
     }else if(groupEl?.value)throw Error('invalid');
+    else if(teamEl&&values(current)[3]){
+      // Optional means the member can also remove a previous valid preference.
+      data.equipo_favorito='';data.barra_oficial='Sin barra';data.barra_key='';
+    }
     return data;
   }
   async function save(event){
@@ -115,7 +119,7 @@
     const form=byId('cb-member-form');
     if(!form)return;
     const team=byId('cb-member-team');
-    if(team)team.replaceChildren(option('','Equipo sin modificar'),...clubs.map(([id,name])=>option(id,name)));
+    if(team)team.replaceChildren(option('','Prefiero no elegir todavía'),...clubs.map(([id,name])=>option(id,name)));
     team?.addEventListener('change',()=>{renderGroups(team.value);dirty=true;});
     byId('cb-member-avatar')?.addEventListener('change',e=>preview(e.currentTarget.value));
     form.addEventListener('input',()=>{dirty=true;});
@@ -125,4 +129,83 @@
     clear();
   }
   window.CBMemberHome=Object.freeze({mount,setAccount,clear});
+})();
+
+/* First confirmed signup: UI-only onboarding, no authorization or role changes. */
+(() => {
+  'use strict';
+  const destinations=new Set(['#inicio','#tribuna-publica','#guia-radio','#ecosistema','#noticias-barristas','#agenda-nacional','#emprendimientos-barristas','#participacion-ciudadana','#explora-barrismo','#cultura-tribuna','#redes','#proyecto','#lanzamiento']);
+  const balls=new Set(['cuju','stirling','1930','1934','1938','1950','1954','1958','1962','1966','1970','1974','1978','1982','1986','1990','1994','1998','2002','2006','2010','2014','2018','2022','2026']);
+  const storageKey='cb-member-return-v1', lifetime=30*60*1000;
+  let memory=null;
+  const inFlight=new Set(), completed=new Set();
+  const normalize=(target,ball='')=>{
+    if(!destinations.has(target))return {target:'',ball:''};
+    return {target,ball:target==='#inicio'&&balls.has(ball)?ball:''};
+  };
+  const clear=()=>{memory=null;try{sessionStorage.removeItem(storageKey);}catch{}};
+  const resetAccount=()=>{clear();delete window.__CB_MEMBER_UNLOCK_PENDING;delete window.__CB_MEMBER_RETURN_PENDING;};
+  function read(){
+    let value=memory;
+    try{value=JSON.parse(sessionStorage.getItem(storageKey)||'null')||value;}catch{}
+    const now=Date.now();
+    if(!value||!Number.isFinite(value.at)||value.at>now||now-value.at>lifetime){clear();return {target:'',ball:''};}
+    const result=normalize(value.target,value.ball);
+    if(!result.target){clear();return result;}
+    return result;
+  }
+  function capture(target,ball=''){
+    const next=normalize(target,ball);
+    if(!next.target)return;
+    const previous=read();
+    if(previous.target===next.target&&!next.ball)next.ball=previous.ball;
+    memory={...next,at:Date.now()};
+    try{sessionStorage.setItem(storageKey,JSON.stringify(memory));}catch{}
+  }
+  function signupMetadata(){
+    const {target,ball}=read();
+    return {cb_member_welcome_pending:true,cb_member_return:target,cb_member_return_ball:ball};
+  }
+  function greeting(user){
+    const nick=user?.user_metadata?.cb_member_nickname;
+    const safe=typeof nick==='string'&&!/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(nick)?nick.trim().slice(0,40):'';
+    return '¡Hola, '+(safe||'barrista')+'!';
+  }
+  function verified(user,owner){
+    return !!user&&user.id===owner&&!user.is_anonymous&&typeof user.email_confirmed_at==='string'&&Number.isFinite(Date.parse(user.email_confirmed_at));
+  }
+  async function settle(client,owner,isCurrent,possiblePending=false){
+    if(!owner||!isCurrent()||inFlight.has(owner))return;
+    const initial=read();
+    if(!possiblePending&&!initial.target)return;
+    inFlight.add(owner);
+    try{
+      const result=await client.auth.getUser();
+      const user=result?.data?.user;
+      if(result?.error||!verified(user,owner)||!isCurrent())return;
+      const metadata=user.user_metadata||{};
+      if(metadata.cb_member_welcome_pending===true&&!completed.has(owner)){
+        // Consume the one-time marker on the authenticated account BEFORE emitting the visual event.
+        // Only own UI preferences are changed; user metadata does not enable services or permissions.
+        const remote=normalize(metadata.cb_member_return,metadata.cb_member_return_ball);
+        const destination=remote.target?remote:initial;
+        const cleared=await client.auth.updateUser({data:{cb_member_welcome_pending:false,cb_member_return:'',cb_member_return_ball:''}});
+        if(cleared?.error||!verified(cleared?.data?.user,owner)||!isCurrent())return;
+        completed.add(owner);clear();
+        const detail={greeting:greeting(user),target:destination.target,ball:destination.ball};
+        window.__CB_MEMBER_UNLOCK_PENDING=detail;
+        window.dispatchEvent(new CustomEvent('cb-member-unlocked',{detail}));
+      }else{
+        // Routine login has no celebration, but can return to the exact requested public content.
+        const requested=read();
+        clear();
+        if(requested.target&&isCurrent()){
+          window.__CB_MEMBER_RETURN_PENDING=requested;
+          window.dispatchEvent(new CustomEvent('cb-member-return-request',{detail:requested}));
+        }
+      }
+    }catch{/* Account access must never depend on optional animation or return-path metadata. */}
+    finally{inFlight.delete(owner);}
+  }
+  window.CBMemberEntry=Object.freeze({capture,signupMetadata,settle,clear:resetAccount});
 })();

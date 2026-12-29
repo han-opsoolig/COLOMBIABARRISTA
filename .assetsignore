@@ -69,3 +69,6 @@ museum-auth-jwks.test.mjs
 
 # QA-only Max UX regression
 max-ux.test.mjs
+
+# QA-only synthetic radio tests
+cb-member-radio.test.cjs
