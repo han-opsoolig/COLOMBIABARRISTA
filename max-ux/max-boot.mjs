@@ -101,7 +101,7 @@ async function boot(){
  document.addEventListener('click',e=>{const a=e.target.closest?.('#cb-max-ux-notice a[data-auth-mode]');if(!a)return;authGuide(a.dataset.authMode);window.dispatchEvent(new CustomEvent('cb-max-auth-request',{detail:a.dataset.authMode}))});
  window.addEventListener('cb-max-auth-request',e=>{if(['register','login'].includes(e.detail))authGuide(e.detail)});
 
- tourUI=createTourUI({dock,launch,slot,model:modelProxy,voice,onPause:()=>tour.state().paused?tour.resume():tour.pause(),onSkip:()=>tour.skip(),onClose:()=>tour.skip(),onNext:()=>tour.next(),onPrevious:()=>tour.previous(),onVoice:()=>tour.setConsent(!tour.state().consent)});
+ tourUI=createTourUI({dock,launch,slot,model:modelProxy,voice,onPause:()=>tour.state().paused?tour.resume():tour.pause(),onSkip:()=>tour.skip(),onClose:()=>{if(isMember())tour.skip()},allowClose:()=>isMember(),onNext:()=>tour.next(),onPrevious:()=>tour.previous(),onVoice:()=>tour.setConsent(!tour.state().consent)});
  emergencyUnlock=()=>{try{tourUI?.dispose();idle.dispose()}finally{dock.remove()}};
  // Preserve the existing historical ball order, audio, and 24 targets. Registration is
  // offered directly before the tour, via the welcome card actions, not via a fake click.
@@ -112,12 +112,19 @@ async function boot(){
  function startTour(){if(!context().home||tour.state().active||opening)return false;opening=true;hasStarted=true;idle.pause();chatLaunch.hidden=true;const ok=tour.start();opening=false;if(!ok&&!tourUI.active()){chatLaunch.hidden=false;fitDock();idle.reset()}return ok}
  chat=mountLocalChat({launcher:chatLaunch,onOpen:()=>{chatOpen=true;idle.pause()},onClose:()=>{chatOpen=false;idle.reset()}});
  const chatDialog=document.querySelector('.cb-max-chat');const extra=make('div');extra.append(button('Repetir recorrido',requestTour),button('Pausar animación',e=>{animationPaused=!animationPaused;sprite('idle');e.currentTarget.textContent=animationPaused?'Activar animación':'Pausar animación'}));extra.className='cb-max-replay-actions';chatDialog?.append(extra);
- // Offer contextual registration actions on the very first welcome. The close X
- // always dismisses safely, even if the visitor knows the site or wants to sign in.
+ // The first visitor has exactly the navigation, audio and auth controls.
+ // Registration/login remain available through every explanation. No guest X.
  const welcomeActions=make('div',null,'cb-max-welcome-actions');
- welcomeActions.append(link('Registrarme','#auth-section','register'),link('Ya tengo cuenta','#auth-section','login'),button('¿Qué beneficios tengo?',()=>{const card=document.querySelector('.cb-max-tour-modal-description');if(card)card.textContent='Accede a la radio, tu equipo, rutas, contenidos históricos, ayuda jurídica, proyectos sociales, producciones y novedades disponibles. Tu cuenta es gratuita.'}),button('Continuar recorrido',()=>{welcomeActions.hidden=true;tour.next()}),button('Explorar la plataforma',()=>tour.skip()),button('Necesito ayuda',()=>{tour.skip();chat.open()}));
- function mountWelcomeActions(){const modal=document.querySelector('.cb-max-tour-modal');const isFirst=tour.state().active&&tour.state().index===0;if(!isFirst){welcomeActions.hidden=true;return}if(modal&&welcomeActions.parentNode!==modal){modal.append(welcomeActions);tourUI.reveal()}welcomeActions.hidden=false}
- welcomeActions.addEventListener('click',e=>{const a=e.target.closest?.('a[data-auth-mode]');if(!a)return;const mode=a.dataset.authMode;tour.stop('skipped');window.dispatchEvent(new CustomEvent('cb-max-auth-request',{detail:mode}))});
+ welcomeActions.append(link('Registrarme','#auth-section','register'),link('Ya tengo cuenta','#auth-section','login'));
+ let firstRevealed=false;
+ function mountWelcomeActions(){
+  const modal=document.querySelector('.cb-max-tour-modal');const active=tour.state().active;
+  if(!active||isMember()){welcomeActions.hidden=true;firstRevealed=false;return}
+  if(modal&&modal.lastElementChild!==welcomeActions)modal.append(welcomeActions);
+  welcomeActions.hidden=false;
+  if(tour.state().index===0&&!firstRevealed){firstRevealed=true;tourUI.reveal()}
+ }
+ welcomeActions.addEventListener('click',e=>{const a=e.target.closest?.('a[data-auth-mode]');if(!a)return;const mode=a.dataset.authMode;tour.stop('account-navigation');window.dispatchEvent(new CustomEvent('cb-max-auth-request',{detail:mode}))});
  function checkEntry(){
   if(disposed||opening)return;const state=auth(),previous=lastAuth;lastAuth=state;
   if(state==='member'){registrationGuide?.remove();registrationGuide=null;prefs.decision('member');if(tour.state().active)tour.stop('member');chatLaunch.hidden=false;fitDock();if((registrationIntent||previous==='guest')&&!memberGuideSeen){registrationIntent=false;startMemberGuide()}else if(memberGuideIndex>=0&&visible(document.querySelector('#cb-member-home'))&&notice.hidden)renderMemberGuide(memberGuideIndex);else if(!invited&&visible(document.querySelector('#cb-member-home'))){invited=true;showNotice('member')}return}
