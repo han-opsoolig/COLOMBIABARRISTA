@@ -9,8 +9,12 @@ const H={'Content-Type':'application/json','Cache-Control':'private, no-store','
 const res=(status,payload)=>new Response(JSON.stringify(payload),{status,headers:H});
 async function readR2(env){
  const item=await env.CB_STADIUM_MEDIA?.get(KEY);
- if(!item||!Number.isSafeInteger(item.size)||item.size<1||item.size>65536)return null;
- return item.json();
+ if(!item||item.size!==15877)return null;
+ const bytes=await item.arrayBuffer();
+ if(bytes.byteLength!==15877)return null;
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(actual!=='96d566bccdfdad740b53a3608db3fbae7c8bf78d1b084ad7e4dee7e2974c84b6')return null;
+ return JSON.parse(new TextDecoder().decode(bytes));
 }
 function itemSafe(v,id){
  if(!v||typeof v.name!=='string'||typeof v.date!=='string'||typeof v.info!=='string')return false;

@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {transformMaxHome,handleMaxHome} from './max-home-activation.mjs';
+import {PACK_BYTES} from './max-runtime-manifest.mjs';
+const input=readFileSync('index.html','utf8');
+test('off preserves exact current public HTML',()=>assert.equal(transformMaxHome(input),input));
+test('tour appears only when selected',()=>{const o=transformMaxHome(input,{tour:true});assert.match(o,/cb-max-enabled/);assert.match(o,/id="cb-home-official-launch"/);assert.match(o,/max-boot.mjs/);assert.doesNotMatch(o,/cb-ball-collection/);});
+test('museum replaces only old collection, 25 teasers and real auth links',()=>{const o=transformMaxHome(input,{museum:true});assert.equal((o.match(/data-cb-collect-id="/g)||[]).length,25);assert.match(o,/Registrarme gratis/);assert.ok(o.includes("/max-caiman/collection/collection.mjs"));assert.doesNotMatch(o,/data-cb-ball-index=/);assert.doesNotMatch(o,/cb-max-enabled/);});
+test('both preserve all outside collection IDs, nav, banners, security and radio',()=>{const o=transformMaxHome(input,{tour:true,museum:true});for(const id of ['auth-section','guia-radio','cb-ball-admin','panel-admin','contenido-principal'])assert.ok(o.includes('id="'+id+'"'),id);assert.equal((o.match(/data-cb-topic="/g)||[]).length,19);assert.match(o,/cb-vitrina-select/);assert.match(o,/cb-ball-navigation.js/);assert.match(o,/script.js/);for(const forbidden of ["fixture-key","private/ball-collection","facts.json"])assert.ok(!o.includes(forbidden));});
+const req=new Request('https://colombiabarrista.com.co/');
+const env={CB_MAX_RUNTIME_ENABLED:'1',CB_MAX_TOUR_ENABLED:'1',CB_BALL_COLLECTION_ENABLED:'1',CB_STADIUM_MEDIA:{head:async key=>({size:key.endsWith('facts.json')?15877:PACK_BYTES})},ASSETS:{fetch:async()=>new Response(input,{headers:{'content-type':'text/html'}})}};
+test('runtime fail-open, preview not enabled',async()=>{assert.equal(await handleMaxHome(req,{}),null);assert.equal(await handleMaxHome(req,{...env,CB_STADIUM_MEDIA:{head:async()=>null}}),null);assert.equal(await handleMaxHome(new Request('https://preview.invalid/'),env),null);const r=await handleMaxHome(req,env);assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/cb-max-enabled/);});
