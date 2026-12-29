@@ -10,7 +10,7 @@ const media=name=>'/max-caiman/fallback/'+name+'.webp';
 async function boot(){
  const loadCSS=href=>new Promise(resolve=>{const css=document.createElement('link');css.rel='stylesheet';css.href=href;css.addEventListener('load',resolve,{once:true});css.addEventListener('error',resolve,{once:true});setTimeout(resolve,2500);document.head.append(css)});
  const [{MaxRenderer},{MaxFallback},{createTour,TOUR_STEPS},{createTourUI},{mountLocalChat},{createRecordedVoice},{voiceFiles},{preVoiceFiles},{extraVoiceFiles}]=await Promise.all([
-  import('/max-caiman/max-renderer.mjs?v=release-1'),import('/max-caiman/max-fallback.mjs'),import('./max-tour.mjs'),import('./max-tour-ui.mjs'),import('/max-caiman/max-chat.mjs'),import('/max-caiman/max-recorded-voice.mjs'),import('/max-caiman/voice-manifest.mjs'),import('/max-caiman/pre-voice-manifest.mjs'),import('/max-caiman/world-cup-post-voice.mjs'),loadCSS('/max-caiman/max-caiman.css'),loadCSS('/max-ux/companion.css')
+  import('/max-caiman/max-renderer.mjs?v=release-1'),import('/max-caiman/max-fallback.mjs'),import('./max-tour.mjs?v=20261229-0023'),import('./max-tour-ui.mjs?v=20261229-0023'),import('/max-caiman/max-chat.mjs'),import('/max-caiman/max-recorded-voice.mjs'),import('/max-caiman/voice-manifest.mjs'),import('/max-caiman/pre-voice-manifest.mjs'),import('/max-caiman/world-cup-post-voice.mjs'),loadCSS('/max-caiman/max-caiman.css'),loadCSS('/max-ux/companion.css?v=20261229-0023')
  ]);
  const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
  const dock=make('aside');dock.id='cb-max-dock';dock.setAttribute('aria-label','Max Caimán, anfitrión de Colombia Barrista');dock.hidden=true;
@@ -29,6 +29,8 @@ async function boot(){
  const auth=()=>document.documentElement.dataset.cbAuthState||(!sessionPanel?.hidden?'member':'unknown');
  let storage,sessionStorage;try{storage=window.localStorage}catch{}try{sessionStorage=window.sessionStorage}catch{}
  const prefs=welcomeState(storage,sessionStorage);
+ const voiceKey='cb-max-voice-consent-v1';const readVoice=()=>{try{return storage?.getItem(voiceKey)==='on'}catch{return false}};
+ const saveVoice=on=>{try{storage?.setItem(voiceKey,on?'on':'off')}catch{}return on};
  let animationPaused=false,noticeTimer=null,registrationIntent=false,registrationGuide=null,memberGuideIndex=-1,memberMarker=null,memberGuideSeen=false,memberWelcome=null,opening=false,invited=false,replayRequested=false,authDeadline=false,entryTimer=null,chatOpen=false,disposed=false,modelReady=false,hasStarted=false,lastAuth='unknown';
  const visible=el=>!!(el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
  const isMember=()=>auth()==='member';
@@ -105,29 +107,31 @@ async function boot(){
  document.addEventListener('click',e=>{const a=e.target.closest?.('#cb-max-ux-notice a[data-auth-mode]');if(!a)return;authGuide(a.dataset.authMode);window.dispatchEvent(new CustomEvent('cb-max-auth-request',{detail:a.dataset.authMode}))});
  window.addEventListener('cb-max-auth-request',e=>{if(['register','login'].includes(e.detail))authGuide(e.detail)});
 
- tourUI=createTourUI({dock,launch,slot,model:modelProxy,voice,onPause:()=>tour.state().paused?tour.resume():tour.pause(),onSkip:()=>tour.skip(),onClose:()=>{if(isMember())tour.skip()},allowClose:()=>isMember(),onNext:()=>tour.next(),onPrevious:()=>tour.previous(),onVoice:()=>tour.setConsent(!tour.state().consent)});
+ tourUI=createTourUI({dock,launch,slot,model:modelProxy,voice,onPause:()=>tour.state().paused?tour.resume():tour.pause(),onSkip:()=>tour.skip(),onClose:()=>{if(isMember())tour.skip()},allowClose:()=>isMember(),onNext:()=>tour.next(),onPrevious:()=>tour.previous(),onVoice:()=>saveVoice(tour.setConsent(!tour.state().consent))});
  emergencyUnlock=()=>{try{tourUI?.dispose();idle.dispose()}finally{dock.remove()}};
- // Preserve the existing historical ball order, audio, and 24 targets. Registration is
+ // Preserve the existing historical ball order, audio, and 24 original windows. Registration is
  // offered directly before the tour, via the welcome card actions, not via a fake click.
  const first={id:'00-bienvenida',title:'Bienvenido a Colombia Barrista',caption:'¡Hola! Soy Max Caimán.',speech:NEUTRAL_INTRO_STEPS['00-bienvenida'],selectors:['.cb-national-primary','#public-header a[href="#auth-section"]']};
- const overview={id:'00-beneficios',title:'Desbloquea el Mundo Barrista',caption:'Descubre los beneficios de la comunidad',speech:NEUTRAL_INTRO_STEPS['00-beneficios'],selectors:['#cb-home-categories','.cb-home-shortcuts']};
- const registration={id:'00-registro',title:'Crea tu cuenta o ingresa',caption:'Registrarme · Ya tengo cuenta',speech:NEUTRAL_INTRO_STEPS['00-registro'],selectors:['.cb-national-primary','.cb-bottom-nav a[href="#auth-section"]']};
- const introSteps=[first,overview,registration];
+ // First welcome covers identity, benefits and registration. Keep all 24 original
+ // explanations, recorded voices, target mappings and 23 chronological balls.
+ const introSteps=[first,...TOUR_STEPS];
  tour=createTour({steps:introSteps,ui:tourUI,findTarget:tourUI.findTarget,context,model:modelProxy,voice,preVoice,
+  onEvent(name){if(name==='tour-step')mountWelcomeActions()},
   onEnd(reason){if(reason==='complete'||reason==='critical-summary')prefs.finish('complete');if(reason==='skipped')prefs.finish('skipped');chatLaunch.hidden=false;fitDock();idle.reset();if(reason==='complete')showNotice('complete')},
  });
+ tour.setConsent(readVoice());
  const unlock=mountMemberUnlock({isMember,canSpeak:()=>tour.state().consent&&!playingMedia(),onStop:()=>voice.stop(),onSpeak:()=>voice.play({id:'00-desbloqueo',speech:NEUTRAL_INTRO_STEPS['00-desbloqueo']})});
- function startTour(detailed=false){if(!context().home||tour.state().active||opening)return false;opening=true;hasStarted=true;idle.pause();chatLaunch.hidden=true;const ok=tour.start(detailed?TOUR_STEPS:introSteps);opening=false;if(!ok&&!tourUI.active()){chatLaunch.hidden=false;fitDock();idle.reset()}return ok}
+ function startTour(detailed=false){if(!context().home||tour.state().active||opening)return false;opening=true;hasStarted=true;idle.pause();chatLaunch.hidden=true;const ok=tour.start(introSteps);opening=false;if(!ok&&!tourUI.active()){chatLaunch.hidden=false;fitDock();idle.reset()}return ok}
  chat=mountLocalChat({launcher:chatLaunch,onOpen:()=>{chatOpen=true;idle.pause()},onClose:()=>{chatOpen=false;idle.reset()}});
  const chatDialog=document.querySelector('.cb-max-chat');const extra=make('div');extra.append(button('Recorrido completo',requestTour),button('Pausar animación',e=>{animationPaused=!animationPaused;sprite('idle');e.currentTarget.textContent=animationPaused?'Activar animación':'Pausar animación'}));extra.className='cb-max-replay-actions';const maxHistory=make('details');maxHistory.append(make('summary','Conoce la historia de Max'),make('p','Max Caimán nació en marzo de 1994 para acompañar a la Selección Colombia en el Mundial de Estados Unidos. Su historia llegó a los aficionados en historietas y álbumes. Esta es una recreación educativa no oficial.'));chatDialog?.append(extra,maxHistory);
  // The first visitor has exactly the navigation, audio and auth controls.
- // Registration/login remain available through every explanation. No guest X.
+ // Registration/login only on the first explanation. No guest X.
  const welcomeActions=make('div',null,'cb-max-welcome-actions');
  welcomeActions.append(link('Registrarme','#auth-section','register'),link('Ya tengo cuenta','#auth-section','login'));
  let firstRevealed=false;
  function mountWelcomeActions(){
   const modal=document.querySelector('.cb-max-tour-modal');const active=tour.state().active;
-  if(!active||isMember()){welcomeActions.hidden=true;firstRevealed=false;return}
+  if(!active||isMember()||tour.state().index!==0){welcomeActions.hidden=true;firstRevealed=false;return}
   if(modal&&modal.lastElementChild!==welcomeActions)modal.append(welcomeActions);
   welcomeActions.hidden=false;
   if(tour.current()?.id==='00-bienvenida'&&!firstRevealed){firstRevealed=true;tourUI.reveal()}
@@ -154,7 +158,7 @@ async function boot(){
  const observer=new MutationObserver(records=>{if(records.some(r=>r.target===document.documentElement||r.target===intro||r.target===sessionPanel||(!dock.contains(r.target)&&!r.target.closest?.('.cb-max-tour-modal,#cb-max-tour-guard,.cb-max-tour-halo,.cb-max-chat')))){reflow();if(memberGuideIndex<0){if(!canIdle())idle.pause();else idle.schedule()}}});
  observer.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['hidden','data-cb-view','data-cb-auth-state','open']});
  entryTimer=setTimeout(()=>{authDeadline=true;checkEntry()},2000);
- // Detect tour step transitions without touching private fields, nor changing narration.
+ // Keep the first-only actions synchronized with the transition.
  const welcomeWatch=setInterval(()=>{if(tour.state().active)mountWelcomeActions();else welcomeActions.hidden=true},300);
  fitDock();checkEntry();idle.schedule();
  dock.dataset.modelStatus='fallback-rendered';try{const live=await MaxRenderer.create({document,window});if(disposed){live.dispose();return}model.dispose();model=live;if(host)model.attach(host);model.setVisible(wantsModel);dock.dataset.modelStatus='loaded';modelReady=true}catch{dock.dataset.modelStatus='fallback-rendered'}

@@ -8,7 +8,7 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
  full.setAttribute('role','status');full.setAttribute('aria-live','polite');full.setAttribute('aria-atomic','true');
  canvasHost.setAttribute('aria-hidden','true');card.append(canvasHost,count,caption,full);slot.append(card);
  const controls=mk(d,'div','cb-max-tour-controls');controls.hidden=true;controls.setAttribute('role','group');controls.setAttribute('aria-label','Controles del recorrido de Max');
- const previous=mk(d,'button','cb-max-tour-control','‹ Volver');previous.type='button';previous.setAttribute('aria-label','Volver al paso anterior');const next=mk(d,'button','cb-max-tour-control','Sig. ›');next.type='button';next.setAttribute('aria-label','Continuar recorrido');const pause=mk(d,'button','cb-max-tour-control','Pausa'),skip=mk(d,'button','cb-max-tour-control','Sig.'),close=mk(d,'button','cb-max-tour-control cb-max-tour-close','×'),voiceBtn=mk(d,'button','cb-max-tour-control','Voz OFF');
+ const previous=mk(d,'button','cb-max-tour-control','‹ Anterior');previous.type='button';previous.setAttribute('aria-label','Volver al paso anterior');const next=mk(d,'button','cb-max-tour-control','Sig. ›');next.type='button';next.setAttribute('aria-label','Continuar recorrido');const pause=mk(d,'button','cb-max-tour-control','Pausa'),skip=mk(d,'button','cb-max-tour-control','Sig.'),close=mk(d,'button','cb-max-tour-control cb-max-tour-close','×'),voiceBtn=mk(d,'button','cb-max-tour-control','Voz OFF');
  for(const b of [pause,skip,close,voiceBtn])b.type='button';
  pause.setAttribute('aria-label','Pausar recorrido');skip.setAttribute('aria-label','Siguiente explicación');close.setAttribute('aria-label','Omitir y cerrar el recorrido de Max');close.title='Omitir tutorial';voiceBtn.setAttribute('aria-label','Activar voz local pregrabada');voiceBtn.setAttribute('aria-pressed','false');
  skip.hidden=true;close.hidden=true;previous.hidden=true;controls.append(close,previous,next,pause,voiceBtn);d.body.append(controls);
@@ -113,8 +113,8 @@ export function createTourUI({d=document,w=window,dock,launch,slot,model,voice,o
  function show(view){
   revealed=false;halo.hidden=true;flight.stop();current=view;card.hidden=false;controls.hidden=false;modal.hidden=true;modalClose.hidden=true;card.prepend(canvasHost);ml.replaceChildren();if(controls.parentNode!==d.body)d.body.append(controls);controls.style.position='';controls.style.display='';previousTarget?.classList.remove('cb-max-tour-target');previousTarget=view.target;
   count.textContent=(view.index+1)+'/'+view.total;caption.textContent=view.step.caption;full.textContent=view.step.speech;
-  voiceBtn.hidden=!voice?.hasAny?.();voiceBtn.setAttribute('aria-pressed',String(view.consent));voiceBtn.textContent=view.consent?'Voz ON':'Voz OFF';
-  previous.hidden=true;next.textContent=view.index===view.total-1?'Finalizar':'Siguiente';pause.textContent='Pausa';pause.setAttribute('aria-label','Pausar recorrido');pause.setAttribute('aria-pressed','false');
+  voiceBtn.hidden=view.index!==0;pause.hidden=view.index!==0;voiceBtn.setAttribute('aria-pressed',String(view.consent));voiceBtn.textContent=view.consent?'Voz ON':'Voz OFF';
+  previous.hidden=view.index===0;next.textContent=view.index===view.total-1?'Finalizar':'Siguiente';pause.textContent='Pausa';pause.setAttribute('aria-label','Pausar recorrido');pause.setAttribute('aria-pressed','false');
   dock.dataset.tourActive='true';launch.textContent='MAX';launch.setAttribute('aria-label','Repetir recorrido completo de Max Caimán');
   const f=fallback(view);if(!allowed(d.activeElement))focusables()[0]?.focus({preventScroll:true});return f
  }
