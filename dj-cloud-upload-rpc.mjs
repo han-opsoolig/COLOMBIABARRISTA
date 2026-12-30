@@ -21,6 +21,7 @@ export function uploadRpc(env,fetchFn=fetch){
  return Object.freeze({
   reserve:(s,m)=>call(s,'reserve',m),claim:(s,id)=>call(s,'claim',{id}),complete:(s,id,lease)=>call(s,'complete',idLease(id,lease)),
   beginCleanup:(s,id,lease)=>call(s,'begin_cleanup',idLease(id,lease)),finishCleanup:(s,id,lease)=>call(s,'finish_cleanup',idLease(id,lease)),
+  authorizeCatalog:(s)=>call(s,'authorize_catalog'),previewOwn:(s)=>call(s,'preview_own'),
   listSelf:(s)=>call(s,'list_self'),reviewCandidate:(s,id)=>call(s,'review_candidate',{id}),review:(s,id,p)=>call(s,'review',{id,...p}),approved:(s)=>call(s,'approved')
  });
 }

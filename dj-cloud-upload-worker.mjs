@@ -1,5 +1,5 @@
 import {uploadRpc} from './dj-cloud-upload-rpc.mjs';
-import {djEnvironment} from './dj-cloud-environment.mjs';
+import {djEnvironment,djIsProduction,djUploadPrefix,djReleaseAllowed} from './dj-cloud-environment.mjs';
 const BASE='/api/dj/cloud/uploads', MAX=32*1024*1024, MAX_JSON=8192;
 const HEAD={'cache-control':'private, no-store','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','referrer-policy':'no-referrer'};
 const response=(code,status,extra={})=>Response.json({status,...extra},{status:code,headers:HEAD});
@@ -23,7 +23,7 @@ async function jsonBody(req){
  catch(e){if(e.code)throw e;throw fail(400,'invalid_json');}
 }
 const field=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
-export async function authUpload(request,env,fetchFn=fetch){
+export async function authUpload(request,env,fetchFn=fetch,{allowAdminReview=false}={}){
  const t=request.headers.get('authorization')||'';
  if(!/^Bearer eyJ[A-Za-z0-9_-]{10,512}\.[A-Za-z0-9_-]{10,4096}\.[A-Za-z0-9_-]{10,1024}$/.test(t))throw fail(401,'authentication_required');
  const context=djEnvironment(env);if(!context||new URL(request.url).hostname!==context.host)throw fail(404,'not_found');
@@ -33,7 +33,7 @@ export async function authUpload(request,env,fetchFn=fetch){
  const r=await fetchFn(root+'/rest/v1/rpc/cb_staff_me',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)});
  if(r.status===401)throw fail(401,'authentication_required');if(r.status===403)throw fail(403,'forbidden');if(!r.ok)throw fail(503,'unavailable');
  const ar=await r.json(),role=Array.isArray(ar)&&ar.length===1?ar[0]:null;
- if(!role||typeof role.is_admin!=='boolean'||typeof role.is_dj!=='boolean'||role.is_dj!==true)throw fail(403,'forbidden');
+ if(!role||typeof role.is_admin!=='boolean'||typeof role.is_dj!=='boolean'||(!role.is_dj&&!(allowAdminReview&&djIsProduction(env)&&role.is_admin)))throw fail(403,'forbidden');
  const u=await fetchFn(root+'/auth/v1/user',{method:'GET',headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)});
  if(u.status===401)throw fail(401,'authentication_required');if(!u.ok)throw fail(503,'unavailable');
  const verified=await u.json();if(typeof verified?.id!=='string'||!validUuid.test(verified.id)||!verified.email_confirmed_at||verified.is_anonymous===true)throw fail(403,'forbidden');
@@ -71,9 +71,10 @@ async function handleUpload(request,env,{fetchFn=fetch,db=uploadRpc(env,fetchFn)
   const context=djEnvironment(env);if(!context||u.protocol!=='https:'||u.hostname!==context.host)throw fail(404,'not_found');
   if(u.search||request.headers.has('range'))throw fail(400,'invalid_request');
   const origin=request.headers.get('origin');if((origin&&origin!==u.origin)||(request.method!=='GET'&&origin!==u.origin))throw fail(403,'forbidden');
-  const session=await authUpload(request,env,fetchFn);
-  if(env.CB_DJ_UPLOAD_ENABLED!=='1'||env.CB_DJ_STORAGE_ISOLATION_CONFIRMED!=='1'||typeof env.CB_DJ_PRIVATE_MEDIA?.put!=='function'||typeof env.CB_DJ_PRIVATE_MEDIA?.delete!=='function'||!db)throw fail(503,'upload_unavailable');
-  const rest=u.pathname.slice(BASE.length),method=request.method;
+  const rest=u.pathname.slice(BASE.length),method=request.method,prod=djIsProduction(env),prefix=djUploadPrefix(env);
+  const allowAdminReview=prod&&method==='POST'&&/^\/[0-9a-f-]{36}\/review$/i.test(rest);
+  const session=await authUpload(request,env,fetchFn,{allowAdminReview});
+  if(!djReleaseAllowed(env)||env.CB_DJ_UPLOAD_ENABLED!=='1'||env.CB_DJ_STORAGE_ISOLATION_CONFIRMED!=='1'||typeof env.CB_DJ_PRIVATE_MEDIA?.put!=='function'||typeof env.CB_DJ_PRIVATE_MEDIA?.delete!=='function'||!db)throw fail(503,'upload_unavailable');
   if(rest===''&&method==='GET'){
    if(!session.isDJ)throw fail(403,'forbidden');return response(200,'ok',{uploads:(await db.listSelf(session)).map(internalView)});
   }
@@ -86,11 +87,11 @@ async function handleUpload(request,env,{fetchFn=fetch,db=uploadRpc(env,fetchFn)
   }
   const match=/^\/([0-9a-f-]{36})(\/review)?$/i.exec(rest);if(!match||!validUuid.test(match[1]))throw fail(404,'not_found');
   if(method==='POST'&&match[2]){
-   if(!session.isAdmin||!session.isDJ||env.CB_DJ_REVIEW_ENABLED!=='1')throw fail(403,'forbidden');const p=await jsonBody(request);
+   if(!session.isAdmin||(!prod&&!session.isDJ)||env.CB_DJ_REVIEW_ENABLED!=='1')throw fail(403,'forbidden');const p=await jsonBody(request);
    if(!p||!['approved_local_playback','rejected'].includes(p.decision)||!field(p.reviewEvidence,1000)||Object.keys(p).some(k=>!['decision','reviewEvidence'].includes(k)))throw fail(400,'invalid_review');
    if(p.decision==='approved_local_playback'){
     const candidate=await db.reviewCandidate(session,match[1]);
-    if(!candidate||candidate.id!==match[1]||!/^dj-staging\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.blob$/.test(candidate.key||''))throw fail(409,'not_reviewable');
+    if(!candidate||candidate.id!==match[1]||typeof candidate.key!=='string'||!candidate.key.startsWith(prefix)||!validUuid.test(candidate.key.slice(prefix.length).split('/')[0])||candidate.key!==prefix+candidate.key.slice(prefix.length).split('/')[0]+'/'+candidate.id+'.blob')throw fail(409,'not_reviewable');
     const object=await env.CB_DJ_PRIVATE_MEDIA.head(candidate.key);
     if(!object||object.size!==candidate.size||object.customMetadata?.sha256!==candidate.sha256)throw fail(409,'not_reviewable');
    }
@@ -102,7 +103,7 @@ async function handleUpload(request,env,{fetchFn=fetch,db=uploadRpc(env,fetchFn)
     if(request.headers.get('content-type')!==mimeMap[row.format])throw fail(415,'unsupported_type');
     const bytes=await readBounded(request,Math.min(MAX,row.size));if(bytes.length!==row.size||!isMedia(bytes,row.format))throw fail(415,'invalid_audio');
     if(await digest(bytes)!==row.sha256)throw fail(422,'hash_mismatch');
-    const expected='dj-staging/'+session.uid+'/'+row.id+'.blob';if(row.key!==expected)throw fail(503,'invalid_storage_configuration');
+    const expected=prefix+session.uid+'/'+row.id+'.blob';if(row.key!==expected)throw fail(503,'invalid_storage_configuration');
     putAttempted=true;const result=await env.CB_DJ_PRIVATE_MEDIA.put(row.key,bytes,{httpMetadata:{contentType:'application/octet-stream'},customMetadata:{sha256:row.sha256}});
     if(!result)throw fail(503,'storage_unavailable');const completed=await db.complete(session,row.id,row.lease);
     return response(201,'pending_review',{upload:internalView(completed)});

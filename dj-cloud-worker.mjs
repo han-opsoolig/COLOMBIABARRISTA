@@ -1,7 +1,7 @@
 import {uploadRpc} from './dj-cloud-upload-rpc.mjs';
 import {authUpload} from './dj-cloud-upload-worker.mjs';
 // Cloudflare Worker module. Keep outside static assets; default disabled.
-import {djEnvironment} from './dj-cloud-environment.mjs';
+import {djEnvironment,djIsProduction,djUploadPrefix,djReleaseAllowed} from './dj-cloud-environment.mjs';
 const BASE='/api/dj/cloud';
 
 const MAX=32*1024*1024;
@@ -44,7 +44,7 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   const token=request.headers.get('authorization')||'';
   if(!tokenPattern.test(token))return status({status:'authentication_required'},401);
   const bucket=env.CB_DJ_PRIVATE_MEDIA;
-  if(env.CB_DJ_CLOUD_ENABLED!=='1'||typeof bucket?.head!=='function'||typeof bucket?.get!=='function')return unavailable();
+  if(!djReleaseAllowed(env)||env.CB_DJ_CLOUD_ENABLED!=='1'||typeof bucket?.head!=='function'||typeof bucket?.get!=='function')return unavailable();
   const apiKey=env.SUPABASE_PUBLISHABLE_KEY;
   if(typeof apiKey!=='string'||!/^sb_publishable_[a-zA-Z0-9_-]{12,256}$/.test(apiKey))return unavailable();
   try{
@@ -56,26 +56,29 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
     const got=await role.json();
     if(!Array.isArray(got)||got.length!==1||!(typeof got[0]?.is_admin==='boolean'&&got[0]?.is_dj===true))return status({status:'forbidden'},403);
   }catch{return unavailable();}
+  const prod=djIsProduction(env),prefix=djUploadPrefix(env);let prodDb=null,prodSession=null;
+  if(prod){try{prodDb=uploadRpc(env,fetchFn);if(!prodDb)return unavailable();prodSession=await authUpload(request,env,fetchFn);if(await prodDb.authorizeCatalog(prodSession)!==true)return status({status:'forbidden'},403);}catch(e){return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();}}
   const entries=manifest(env);
   // The legacy, approved-only catalogue stays intact. New records come from the
   // authenticated, owner-scoped RPC and can be loaded only after local approval.
   const dynamic=new Map();let dynamicReady=false;
   if(env.CB_DJ_UPLOAD_ENABLED==='1'&&env.CB_DJ_STORAGE_ISOLATION_CONFIRMED==='1'){
     try{
-      const db=uploadRpc(env,fetchFn);
-      if(db){const session=await authUpload(request,env,fetchFn);
-        const rows=await db.approved(session);
+      const db=prod?prodDb:uploadRpc(env,fetchFn);
+      if(db){const session=prod?prodSession:await authUpload(request,env,fetchFn);
+        const ownPreview=prod&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1';const rows=ownPreview?await db.previewOwn(session):await db.approved(session);
         if(Array.isArray(rows)){dynamicReady=true;for(const x of rows.slice(0,60)){
-          if(!x||!idPattern.test(x.id||'')||x.status!=='approved_local_playback'||!['mp3','wav'].includes(x.format)||typeof x.title!=='string'||typeof x.artist!=='string'||!Number.isSafeInteger(x.size)||x.size<1||x.size>MAX||!(/^[0-9a-f]{64}$/.test(x.sha256||'')))continue;
-          dynamic.set(x.id,{id:x.id,title:x.title.slice(0,120),artist:x.artist.slice(0,100),key:'dj-staging/'+session.uid+'/'+x.id+'.blob',mime:MIMES[x.format],sha256:x.sha256,size:x.size});
+          if(!x||!idPattern.test(x.id||'')||!(x.status==='approved_local_playback'||ownPreview&&x.status==='pending_review')||!['mp3','wav'].includes(x.format)||typeof x.title!=='string'||typeof x.artist!=='string'||!Number.isSafeInteger(x.size)||x.size<1||x.size>MAX||!(/^[0-9a-f]{64}$/.test(x.sha256||'')))continue;
+          dynamic.set(x.id,{id:x.id,title:x.title.slice(0,120),artist:x.artist.slice(0,100),key:prefix+session.uid+'/'+x.id+'.blob',mime:MIMES[x.format],sha256:x.sha256,size:x.size,reviewStatus:x.status,localOnly:x.status==='pending_review'});
         }}
       }
-    }catch{/* old approved catalogue remains available */}
+    }catch(e){if(prod)return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();/* staging approved catalogue remains available */}
   }
+  if(prod&&env.CB_DJ_UPLOAD_ENABLED==='1'&&env.CB_DJ_STORAGE_ISOLATION_CONFIRMED==='1'&&!dynamicReady)return unavailable();
   if(!entries&&!dynamicReady)return unavailable();
   const all=entries||new Map();
   for(const [k,x] of dynamic)if(!all.has(k))all.set(k,x);
-  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist})=>({id,title,artist}))});
+  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist,reviewStatus,localOnly})=>prod?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}))});
   const match=url.pathname.slice(BASE.length).match(/^\/([a-zA-Z0-9_-]{8,50})\/audio$/);
   const x=match&&all.get(match[1]);
   if(!x)return status({status:'not_found'},404);

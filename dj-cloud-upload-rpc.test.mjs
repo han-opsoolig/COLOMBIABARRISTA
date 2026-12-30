@@ -28,8 +28,8 @@ test('approved-only dynamic read uses owner-scoped RPC and exact R2 hash metadat
   throw Error('unexpected');
  };
  const bucket={head:async k=>{calls.push(k);return {size:3,etag:'abc',customMetadata:{sha256:hash}}},get:async()=>({body:new Uint8Array([1,2,3]),size:3,etag:'abc'})};
- const req=path=>new Request('https://colombiabarrista.com.co/api/dj/cloud'+path,{headers:{authorization:token}});
- const configured={...env,CB_DJ_PRIVATE_MEDIA:bucket};
+ const req=path=>new Request('https://pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev/api/dj/cloud'+path,{headers:{authorization:token}});
+ const configured={...env,CB_DJ_ENV:'staging',CB_DJ_PRIVATE_MEDIA:bucket};
  const list=await handleDjCloud(req(''),configured,{fetchFn:fx});const data=await list.json();
  assert.equal(data.tracks.length,1);assert.equal(data.tracks[0].id,id);assert.equal('key' in data.tracks[0],false);
  assert.equal((await handleDjCloud(req('/cccccccc-cccc-4ccc-8ccc-cccccccccccc/audio'),configured,{fetchFn:fx})).status,404);
