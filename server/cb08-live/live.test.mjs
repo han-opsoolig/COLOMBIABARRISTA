@@ -7,9 +7,9 @@ const a='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbb
 const token=(user,project='https://cubrswxcnhvmltlnbmtg.supabase.co')=>'Bearer '+Buffer.from(JSON.stringify({alg:'fixture'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({iss:project+'/auth/v1',sub:user})).toString('base64url')+'.'+user.replace(/-/g,'');const tokA=token(a),tokB=token(b);
 const grant={sourceIds:['trackAAA','trackBBB'],approvalRevision:'review_v1',microphone:false};
 const plan={codec:'pcm_s16le',sampleRate:48000,channels:2,sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false};
-function rig(){
+function rig(validateGreetingClaim=null){
  let time=1798570000000,ar={uid:a,sid:sa,isDJ:true,sessionValid:true,grant},br={uid:b,sid:sb,isDJ:false,sessionValid:true,grant},stats={created:0,closed:0,written:0},signal={fresh:true,live:false,autoDjReady:false};
- const bridge=new LiveBridge({secret,mode:'production',clock:()=>time,authorize:async t=>t===tokA?ar:t===tokB?br:null,createSink:async()=>{stats.created++;return{write:async x=>{stats.written+=x.length;},accepted:()=>true,failed:()=>false,close:async()=>{stats.closed++;}}},proof:async l=>({...signal,...(signal.match&&l?{leaseId:l.id}:{})})});
+ const bridge=new LiveBridge({validateGreetingClaim,secret,mode:'production',clock:()=>time,authorize:async t=>t===tokA?ar:t===tokB?br:null,createSink:async()=>{stats.created++;return{write:async x=>{stats.written+=x.length;},accepted:()=>true,failed:()=>false,close:async()=>{stats.closed++;}}},proof:async l=>({...signal,...(signal.match&&l?{leaseId:l.id}:{})})});
  const upstream=async(url,o)=>{const path=url.slice(BRIDGE.length);const result=await bridge.request(o.method,path,new Headers(o.headers),o.body??new Uint8Array());return Response.json(result.body,{status:result.code});};
  const request=async(path,m='GET',body,auth=tokA,seq,more={})=>await handleDjLive(new Request(SITE+path,{method:m,body:body===undefined?undefined:ArrayBuffer.isView(body)?body:JSON.stringify(body),headers:{authorization:auth,...(['POST','PUT'].includes(m)?{origin:SITE,'content-type':ArrayBuffer.isView(body)?'application/octet-stream':'application/json'}:{}),...(seq===undefined?{}:{'x-cb-sequence':String(seq)}),...more}}),env,{clock:()=>time,fetchFn:upstream});
  return {bridge,request,stats,setA:v=>ar=v,setB:v=>br=v,tick:n=>time+=n,setSignal:v=>signal=v};
@@ -178,5 +178,35 @@ test('after AutoDJ activation signal unconfirmed no fake AUTO and no rollback to
 test('AutoDJ independent feature gate and adapter absent returns unavailable',async()=>{
  const x=rig();try{const r=await x.request(AUTO+'/playlist');assert.equal(r.status,503);assert.equal((await r.json()).status,'autodj_unavailable');
  const off=await handleDjLive(new Request(SITE+AUTO+'/playlist',{headers:{authorization:tokA}}),{...env,CB_DJ_AUTODJ_ENABLED:'0'});assert.equal(off.status,503);
+ }finally{await x.bridge.close();}
+});
+test('new greeting granted mid-LIVE, signed exact claim, invalid clip dropped; no restart or manifest change',async()=>{
+ const source='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',claim='12345678-1234-1234-1234-123456789abc';
+ let authorized=false,calls=0,activeLease;
+ const x=rig(async v=>{calls++;return authorized&&v.uid===a&&v.sid===sa&&v.leaseId===activeLease&&v.claimId===claim&&v.sourceId===source;});
+ try{activeLease=await start(x);const path=BASE+'/'+activeLease+'/chunk',pcm=new Uint8Array(CHUNK);
+ const before=JSON.stringify(x.bridge.active.plan);
+ assert.equal((await x.request(path,'POST',pcm,tokA,0)).status,200);x.tick(1000);
+ const hdr={'x-cb-greeting-claim':claim,'x-cb-greeting-source':source};
+ let r=await x.request(path,'POST',pcm,tokA,1,hdr),j=await r.json();assert.equal(r.status,403);assert.equal(j.status,'greeting_claim_invalid');assert.equal(j.nextSeq,1);assert.equal(j.ownLease,true);assert.equal(x.stats.written,CHUNK);
+ authorized=true;r=await x.request(path,'POST',pcm,tokA,1,hdr);assert.equal(r.status,200);assert.equal((await r.json()).nextSeq,2);x.tick(1000);
+ // HMAC is computed before forwarding, direct mutation of an otherwise signed header must fail.
+ const ts=String(1798570002000),nonce='99999999-9999-9999-9999-999999999999',sig=await sign(secret,'POST',path,ts,nonce,tokA,'2',pcm,'production',claim,source);
+ const hs=new Headers({authorization:tokA,'x-cb-environment':'production','x-cb-proxy-time':ts,'x-cb-proxy-nonce':nonce,'x-cb-proxy-signature':sig,'x-cb-sequence':'2','content-type':'application/octet-stream',...hdr});hs.set('x-cb-greeting-source','11111111-1111-1111-1111-111111111111');assert.equal((await x.bridge.request('POST',path,hs,pcm)).code,401);
+ authorized=false;r=await x.request(path,'POST',pcm,tokA,2,hdr);assert.equal(r.status,403);assert.equal((await r.json()).nextSeq,2);assert.equal(x.stats.written,CHUNK*2);
+ // Ordinary clean music captured anew can continue on exactly the next sequence after clip cleanup/status.
+ r=await x.request(path,'POST',pcm,tokA,2);assert.equal(r.status,200);assert.equal(x.stats.written,CHUNK*3);assert.equal(x.stats.created,1);assert.equal(x.stats.closed,0);assert.equal(JSON.stringify(x.bridge.active.plan),before);assert.equal(calls,3);
+ x.tick(1000);x.setA({uid:a,sid:sa,isDJ:false,sessionValid:true,grant});assert.equal((await x.request(path,'POST',pcm,tokA,3,hdr)).status,403);assert.equal(x.stats.closed,1);
+ }finally{await x.bridge.close();}
+});
+test('actual greeting fixture + signed LIVE bridge: approved arrival after lease start, moderation revoke drops clip, same lease continues',async()=>{
+ const {GreetingCore}=await import('./greetings-core.mjs');let g,now=1798570000000;const x=rig(v=>g.validateClaim(v));const device='bbbbbbbb-aaaa-aaaa-aaaa-bbbbbbbbbbbb',objects=new Map();
+ try{const lease=await start(x);const path=BASE+'/'+lease+'/chunk',pcm=new Uint8Array(CHUNK);assert.equal((await x.request(path,'POST',pcm,tokA,0)).status,200);
+ g=new GreetingCore({gate:true,fixture:true,now:()=>now,bucket:{put:async(k,b)=>objects.set(k,b),get:async k=>objects.get(k),delete:async k=>objects.delete(k)},deviceAuth:async t=>t==='device-only-fixture'?{id:device,active:true,paired:true,canSendGreeting:true,label:'CB-QA-123'}:null,deviceActive:async id=>id===device,djAuth:async t=>t===tokA?{uid:a,sid:sa,active:true,isDJ:true}:null,leaseAuth:async (u,l)=>x.bridge.active?.id===l&&x.bridge.active?.uid===u.uid&&x.bridge.active?.sid===u.sid});
+ const wav=Buffer.alloc(32044);wav.write('RIFF');wav.writeUInt32LE(32036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(32000,40);
+ const {id}=await g.ingest('device-only-fixture',wav,{consentVersion:'CB08-GREETING-1',recorded:true,send:true,publicBroadcast:true});await g.audio(tokA,id);await g.decide(tokA,id,{decision:'approve',reviewed:true,revision:g.get(id).revision});await g.assign(tokA,1,id);const c=await g.claim(tokA,1,{leaseId:lease});assert.ok(!x.bridge.active.plan.sourceIds.includes(id));
+ const hdr={'x-cb-greeting-claim':c.claimId,'x-cb-greeting-source':c.sourceId};now+=1000;x.tick(1000);assert.equal((await x.request(path,'POST',pcm,tokA,1,hdr)).status,200);
+ await g.decide(tokA,id,{decision:'reject',reviewed:true,revision:g.get(id).revision});now+=1000;x.tick(1000);const denied=await x.request(path,'POST',pcm,tokA,2,hdr);assert.equal(denied.status,403);assert.equal((await denied.json()).status,'greeting_claim_invalid');
+ assert.equal((await x.request(path,'POST',pcm,tokA,2)).status,200);assert.equal(x.bridge.active.id,lease);assert.equal(x.stats.created,1);assert.equal(x.stats.closed,0);assert.equal(x.stats.written,CHUNK*3);
  }finally{await x.bridge.close();}
 });

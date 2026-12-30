@@ -17,6 +17,7 @@
   const source=()=>audio.hasAttribute('src');
   const anchor=node('div','cb-radio-inline-slot');
   player.before(anchor);
+  const radioAnchor=node('div','cb-radio-room-anchor');radio.querySelector('.trib-radio__actions')?.after(radioAnchor);
   const dock=node('aside','cb-member-radio-dock');
   dock.id='cb-member-radio-dock';dock.hidden=true;dock.setAttribute('aria-label','Radio Barrista minimizada');
   const dockHeading=node('h2','cb-radio-dock-heading','Radio Barrista');
@@ -56,12 +57,15 @@
    const info=extraInfo?.mode===clean(mode.textContent)?extraInfo:null;
    details.textContent=[info?.program&&('Programación: '+info.program),info?.dj&&('DJ: '+info.dj)].filter(Boolean).join(' · ');
   }
+  function radioVisible(){return d.documentElement.dataset.cbMemberView!=='public'&&['#member-tribuna','#member-chat','#radio-al-aire','#chat-en-vivo'].includes(w.location.hash)&&!!radioAnchor.parentElement;}
   function homeVisible(){
    return d.documentElement.dataset.cbMemberView!=='public'&&
     ['', '#cb-member-home','#cb-member-radio-card','#account-listener','#sessionPanel','#auth-section'].includes(w.location.hash);
   }
   function restore(){
-   if(player.parentElement===dock)anchor.after(player);
+   const target=eligible()&&radioVisible()?radioAnchor:anchor;
+   if(player.previousElementSibling!==target)target.after(player);
+   radio.classList.toggle('cb-radio-controls-here',target===radioAnchor);
    dock.hidden=true;more.hidden=true;
    d.body.classList.remove('cb-radio-docked');
    minimize.textContent='Minimizar';
@@ -69,6 +73,7 @@
   }
   function showDock(){
    if(player.parentElement!==dock)dock.append(player);
+   radio.classList.remove('cb-radio-controls-here');
    dock.hidden=false;more.hidden=false;
    d.body.classList.add('cb-radio-docked');
    minimize.textContent='Ampliar';
@@ -88,16 +93,16 @@
    if(source())engaged=true;
    minimize.hidden=!engaged;
    renderMeta();
-   if(engaged&&(manualDock||!homeVisible()||!inlineVisible))showDock();
+   if(engaged&&(manualDock||(!homeVisible()&&!radioVisible())||(homeVisible()&&!inlineVisible)))showDock();
    else restore();
   }
   function expand(){
    if(!eligible())return;
    manualDock=false;inlineVisible=true;
-   if(!homeVisible())w.location.hash='#cb-member-home';
+   if(!homeVisible()&&!radioVisible())w.location.hash='#cb-member-home';
    restore();
    // Keep focus on the same reused play button; do not restart playback.
-   requestAnimationFrame(()=>{if(eligible()&&player.parentElement!==dock){card.scrollIntoView({block:'start'});mainPlay.focus({preventScroll:true});}});
+   requestAnimationFrame(()=>{if(eligible()&&player.parentElement!==dock){(radioVisible()?radio:card).scrollIntoView({block:'start'});mainPlay.focus({preventScroll:true});}});
   }
   minimize.addEventListener('click',e=>{
    if(!e.isTrusted||!eligible()||!engaged)return;

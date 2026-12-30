@@ -93,3 +93,5 @@ cb-dj-live-worklet.test.cjs
 dj-stage-auth.test.cjs
 
 cb-dj-wav.test.cjs
+
+chat-room-dj-controls-v1.sql

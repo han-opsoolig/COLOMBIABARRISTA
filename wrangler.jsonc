@@ -7,6 +7,12 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/_cb/count",
+      "/api/dj/greetings",
+      "/api/dj/greetings/*",
+      "/api/device/greetings",
+      "/api/device/greetings/*",
+      "/api/radio/greetings",
+      "/api/radio/greetings/*",
       "/api/dj/live",
       "/api/dj/live/*",
       "/api/dj/autodj",
@@ -32,6 +38,7 @@
       "CB_MAX_TOUR_ENABLED": "0",
       "CB_DJ_ENV": "staging",
       "CB_DJ_LIVE_ENV": "preview",
+      "CB_DJ_GREETINGS_ENABLED": "0",
       "CB_DJ_LIVE_ENABLED": "0",
       "CB_DJ_AUTODJ_ENABLED": "0",
       "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr",
@@ -63,7 +70,8 @@
     "CB_DJ_AUTODJ_ENABLED": "0",
     "CB_DJ_UPLOAD_ENABLED": "0",
     "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "0",
-    "CB_DJ_REVIEW_ENABLED": "0"
+    "CB_DJ_REVIEW_ENABLED": "0",
+    "CB_DJ_GREETINGS_ENABLED": "0"
   },
   "durable_objects": {
     "bindings": [

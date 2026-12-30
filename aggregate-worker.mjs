@@ -159,6 +159,9 @@ export default {async fetch(request,env) {
   const response=await collector(request,env);
   if(response)return response;
   // Live uses a named environment independent from the cloud-upload stage mode.
+  // Greeting API has no deployed durable adapter yet: reserve paths and fail closed.
+  const greetingPath=new URL(request.url).pathname;
+  if(['/api/dj/greetings','/api/device/greetings','/api/radio/greetings'].some(base=>greetingPath===base||greetingPath.startsWith(base+'/')))return new Response(JSON.stringify({status:'unavailable'}),{status:503,headers:{...headers,'content-type':'application/json','cache-control':'private, no-store'}});
   const live=await handleDjLive(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
   if(live)return live;
   const upload=await handleUpload(request,env);

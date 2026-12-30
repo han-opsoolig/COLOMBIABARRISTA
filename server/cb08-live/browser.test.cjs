@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),raw=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const cab=raw.match(/<section id="cabina-dj"[\s\S]+?(?=<div id="member-chat")/)[0].replace('class="container cb-dj" hidden','class="container cb-dj"');
+const cab=raw.match(/<section id="cabina-dj"[\s\S]+?(?=<section class="container cb-staff" id="staff-dm")/)[0].replace('class="container cb-dj" hidden','class="container cb-dj"');
 const template=raw.match(/<template id="dj-template">([\s\S]+?)<\/template>/)[1];
 const styles=['style.css','tribuna.css','cuenta.css','cb-member-radio.css','access.css','club.css','club-panels.css','club-light.css','pro-dj.css','cb-member-home.css'];
 const scripts=['dj-pro-engine.js','dj-wav.js','cabina.js','dj-cloud-panel.js','dj-live-panel.js','dj-autodj-panel.js','dj-live-worklet.js'];

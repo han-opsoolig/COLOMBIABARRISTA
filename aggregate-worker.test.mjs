@@ -37,3 +37,10 @@ test('unified live and AutoDJ APIs are reserved, gates fail closed, and staging 
  assert.equal((await worker.fetch(new Request(root+'/api/dj/cloud'),env)).status,401);
  assert.equal(assetCalls,0);
 });
+test('greeting preview and production APIs reserve paths fail-closed before any asset or R2 access',async()=>{
+ let assets=0;const env={ASSETS:{fetch:()=>{assets++;return new Response('unexpected');}},CB_DJ_GREETINGS_ENABLED:'0'};
+ for(const p of ['/api/dj/greetings','/api/dj/greetings/slots','/api/device/greetings','/api/radio/greetings','/api/radio/greetings/fixture']){
+  const r=await worker.fetch(new Request(ROOT+p),env);assert.equal(r.status,503);assert.deepEqual(await r.json(),{status:'unavailable'});
+ }
+ assert.equal(assets,0);
+});

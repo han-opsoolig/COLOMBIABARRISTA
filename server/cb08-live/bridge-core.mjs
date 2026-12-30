@@ -9,19 +9,19 @@ function validAuth(a){return a&&UUID.test(a.uid||'')&&UUID.test(a.sid||'')&&type
 function grantAllows(g,p){return g&&g.approvalRevision===p.approvalRevision&&(!p.microphone||g.microphone)&&p.sourceIds.every(x=>g.sourceIds.includes(x));}
 const publicGrant=g=>g?{sourceIds:[...g.sourceIds],approvalRevision:g.approvalRevision,microphone:g.microphone}:undefined;
 export class LiveBridge{
- constructor({authorize,createSink,proof,secret,mode,autoDj=null,clock=Date.now,checkTimeout=1800}){
+ constructor({authorize,createSink,proof,secret,mode,autoDj=null,validateGreetingClaim=null,clock=Date.now,checkTimeout=1800}){
    requireCheck(typeof authorize==='function'&&typeof createSink==='function'&&typeof proof==='function'&&validSecret(secret)&&validEnvironment(mode),503,'bridge_config');
-   this.mode=mode;this.autoDj=autoDj;this.transitioning=false;this.authorize=authorize;this.createSink=createSink;this.proof=proof;this.secret=secret;this.clock=clock;this.checkTimeout=checkTimeout;this.active=null;this.reservation=null;this.nonces=new Map();this.proofCache=null;this.closing=null;this.poisoned=false;
+   this.mode=mode;this.autoDj=autoDj;this.validateGreetingClaim=validateGreetingClaim;this.transitioning=false;this.authorize=authorize;this.createSink=createSink;this.proof=proof;this.secret=secret;this.clock=clock;this.checkTimeout=checkTimeout;this.active=null;this.reservation=null;this.nonces=new Map();this.proofCache=null;this.closing=null;this.poisoned=false;
    this.timer=setInterval(()=>{const l=this.active;if(l&&(this.clock()-l.last>LEASE_MS||l.sink.failed?.()))void this.release(l,'watchdog').catch(()=>{});},200);this.timer.unref?.();
  }
  async verifiedProxy(method,path,h,b){
-  const time=h.get('x-cb-proxy-time')||'',nonce=h.get('x-cb-proxy-nonce')||'',sig=h.get('x-cb-proxy-signature')||'',bearer=h.get('authorization')||'',seq=h.get('x-cb-sequence')||'';
+  const time=h.get('x-cb-proxy-time')||'',nonce=h.get('x-cb-proxy-nonce')||'',sig=h.get('x-cb-proxy-signature')||'',bearer=h.get('authorization')||'',seq=h.get('x-cb-sequence')||'',greetingClaim=h.get('x-cb-greeting-claim')||'',greetingSource=h.get('x-cb-greeting-source')||'';
   requireCheck(h.get('x-cb-environment')===this.mode&&BEARER.test(bearer)&&UUID.test(nonce)&&/^\d{13}$/.test(time)&&Math.abs(this.clock()-Number(time))<=10000&&/^[0-9a-f]{64}$/.test(sig),401,'proxy_auth');
-  const expected=await sign(this.secret,method,path,time,nonce,bearer,seq,b,this.mode);
+  const expected=await sign(this.secret,method,path,time,nonce,bearer,seq,b,this.mode,greetingClaim,greetingSource);
   requireCheck(timingSafeEqual(Buffer.from(sig,'hex'),Buffer.from(expected,'hex')),401,'proxy_auth');
   for(const [k,expiry] of this.nonces)if(expiry<this.clock())this.nonces.delete(k);
   requireCheck(!this.nonces.has(nonce)&&this.nonces.size<2048,409,'proxy_replay');this.nonces.set(nonce,Number(time)+10001);
-  return bearer;
+  return {bearer,greetingClaim,greetingSource};
  }
  async getAuth(bearer){
    let auth;
@@ -52,7 +52,8 @@ export class LiveBridge{
    try{
     requireCheck(r,405,'method_not_allowed');
     requireCheck(body.byteLength<=r.max&&(!r.type||headers.get('content-type')===r.type),400,'invalid_body');
-    const bearer=await this.verifiedProxy(method,path,headers,body);
+    const {bearer,greetingClaim,greetingSource}=await this.verifiedProxy(method,path,headers,body);
+    requireCheck(!(greetingClaim||greetingSource)||(r.name==='chunk'&&UUID.test(greetingClaim)&&UUID.test(greetingSource)),400,'invalid_greeting_headers');
     let auth;try{auth=await this.getAuth(bearer);}catch(e){throw e;}
     // Confirm role and session on EACH packet. Revoked authenticated same session closes immediately.
     if(!auth.sessionValid||!auth.isDJ){if(own(this.active,auth))await this.release(this.active,'role_or_session_revoked');throw error(403,'forbidden');}
@@ -78,7 +79,13 @@ export class LiveBridge{
     requireCheck(body.byteLength===CHUNK,400,'invalid_chunk');
     requireCheck(l.seq===0||this.clock()-l.last>=550,429,'packet_too_fast');
     l.busy=true; // One packet in flight, no retries or unbounded buffering.
-    try{await l.sink.write(body);requireCheck(this.active===l&&!l.sink.failed?.(),503,'source_unavailable');l.seq++;l.last=this.clock();return {code:200,body:{status:'ok',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
+    try{
+     if(greetingClaim){let allowed=false;
+       try{allowed=typeof this.validateGreetingClaim==='function'&&await this.validateGreetingClaim({uid:auth.uid,sid:auth.sid,leaseId:l.id,claimId:greetingClaim,sourceId:greetingSource},AbortSignal.timeout(this.checkTimeout))===true;}catch{}
+       requireCheck(this.active===l&&this.clock()-l.last<=LEASE_MS,409,'expired');
+       if(!allowed)return {code:403,body:{status:'greeting_claim_invalid',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};
+     }
+     await l.sink.write(body);requireCheck(this.active===l&&!l.sink.failed?.(),503,'source_unavailable');l.seq++;l.last=this.clock();return {code:200,body:{status:'ok',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
     catch(e){await this.release(l,'write_failed');throw e;}finally{l.busy=false;}
    }catch(e){return {code:e.code||503,body:{status:e.status||'live_unavailable',mode:'unknown',autoDjReady:false,ownLease:false}};}
  }
