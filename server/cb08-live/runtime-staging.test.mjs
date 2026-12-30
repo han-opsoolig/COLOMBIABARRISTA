@@ -64,3 +64,44 @@ test('real localhost process composition: signed Worker→HTTP bridge→FFmpeg H
  }finally{if(runtime)await runtime.close();s.closeAllConnections();await new Promise(r=>s.close(r));rmSync(dir,{recursive:true,force:true});}
 });
 test('decoder refuses redirects and nonaudio without ffmpeg external fetch',async()=>{let n=0;const s=http.createServer((q,r)=>{n++;r.writeHead(302,{location:'https://invalid.example/protected'});r.end();});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const f=decodeProbe({environment:'preview',shortcode,url:'http://127.0.0.1:'+s.address().port+'/listen/'+shortcode+'/radio.mp3'});assert.equal(await f(AbortSignal.timeout(1000)),false);assert.equal(n,1);}finally{s.closeAllConnections();await new Promise(r=>s.close(r));}});
+
+// Oracle LAB measured 4.005 s to response from encoder start. An HTTP socket
+// inactivity timeout is not an absolute response deadline. Exercise the actual
+// Node sink with a delayed response and ongoing encoded bytes, entirely local.
+test('Harbor source survives delayed response while bytes flow, never claims LIVE before acceptance',async()=>{
+ const {createHarborSink}=await import('./adapters.mjs');
+ let bytes=0,firstDataAt=0,responseAt=0,timer,liveResponse;
+ const server=http.createServer((req,res)=>{
+  assert.equal(req.method,'PUT');
+  assert.equal(req.url,'/cb08-preview-synthetic');
+  req.on('data',chunk=>{
+   bytes+=chunk.length;
+   if(!firstDataAt){
+    firstDataAt=Date.now();
+    timer=setTimeout(()=>{
+     if(res.destroyed)return;
+     responseAt=Date.now();res.writeHead(200,{'content-type':'text/plain'});
+     res.flushHeaders();liveResponse=res;
+    },4100);
+   }
+  });
+  req.on('error',()=>{});
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let sink;
+ try{
+  sink=await createHarborSink({url:'http://127.0.0.1:'+server.address().port+'/cb08-preview-synthetic',username:'fixture',password:'fixture-only'})();
+  const end=Date.now()+9000;
+  while(!sink.accepted()&&Date.now()<end){
+   assert.equal(sink.failed(),false);
+   assert.equal(sink.accepted(),false);
+   await sink.write(tone);
+   await new Promise(r=>setTimeout(r,450));
+  }
+  assert.equal(sink.accepted(),true);
+  assert.equal(sink.failed(),false);
+  assert.ok(responseAt-firstDataAt>=4000);
+  assert.ok(bytes>0);
+  console.log(JSON.stringify({protocol:'local delayed HTTP fixture',responseDelayMs:responseAt-firstDataAt,encodedBytes:bytes,accepted:true}));
+ }finally{clearTimeout(timer);if(sink)await sink.close();liveResponse?.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});
