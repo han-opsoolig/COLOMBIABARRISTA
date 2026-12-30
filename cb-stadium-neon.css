@@ -1,0 +1,39 @@
+#member-tribuna .cb-radio-lounge-head,#cabina-dj .pro-dj-console-head{isolation:isolate}
+#member-tribuna .cb-stadium-neon,#cabina-dj .cb-stadium-neon{--cb-glow-bass:0;--cb-glow-mid:0;--cb-glow-high:0;position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;flex:1 1 100%;width:100%;box-sizing:border-box;min-width:0;min-height:clamp(6rem,12vw,9rem);margin:.35rem 0 .15rem;padding:.65rem .85rem;border-radius:14px;border:1px solid #54748d;background:linear-gradient(115deg,#071322 0%,#0f2639 50%,#0b1525 100%);box-shadow:inset 0 1px 1px #ffffff19,0 7px 20px #0005;display:grid;grid-template-columns:minmax(7rem,1fr) minmax(8rem,1.15fr);align-items:end;gap:.55rem;pointer-events:none;color:#eaf6ff}
+.cb-stadium-neon:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 12% 15%,rgba(255,216,58,var(--cb-glow-bass)) 0,transparent 46%),radial-gradient(ellipse at 50% 0%,rgba(54,152,255,var(--cb-glow-mid)) 0,transparent 51%),radial-gradient(ellipse at 90% 20%,rgba(245,81,100,var(--cb-glow-high)) 0,transparent 44%);opacity:.9;pointer-events:none}
+.cb-stadium-neon:after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ffe15f 0 50%,#4c9aff 50% 75%,#ff6c79 75%);opacity:.85;box-shadow:0 0 12px #f5d35b44}
+.cb-stadium-scene{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 49% 65%,#193448 0,transparent 63%),linear-gradient(180deg,transparent 0 30%,#14293c 31% 33%,transparent 34% 43%,#152f43 44% 46%,transparent 47% 58%,#0a1723 59%);overflow:hidden}
+.cb-stadium-scene:before{content:"";position:absolute;inset:17% -3% 26%;border-radius:50%;border:1px solid #688ba259;box-shadow:0 -6px 0 -5px #7298b38a,0 -12px 0 -11px #7a9cbd58,0 7px 0 -6px #6684ab39;background:repeating-linear-gradient(90deg,#5877952e 0 2px,transparent 2px 8px);transform:perspective(180px) rotateX(47deg);opacity:.8}
+.cb-stadium-lamps{position:absolute;inset:9% 5% auto;display:flex;justify-content:space-between;align-items:center;opacity:.85}
+.cb-stadium-lamps i{display:block;width:clamp(15px,2vw,30px);height:5px;border-radius:50%;background:#d4ebff;box-shadow:0 0 5px #a5d9ff,0 0 12px #a5d9ff55;transform:rotate(-10deg)}
+.cb-stadium-lamps i:nth-child(1),.cb-stadium-lamps i:nth-child(2){background:#ffe086;box-shadow:0 0 7px #ffe15f,0 0 12px #ffe15f55}
+.cb-stadium-lamps i:nth-child(4){background:#86c0ff;box-shadow:0 0 7px #4d9dff,0 0 12px #4d9dff55}
+.cb-stadium-lamps i:nth-child(5){background:#ff97a6;box-shadow:0 0 7px #ff6576,0 0 12px #ff657655}
+.cb-stadium-pitch{position:absolute;left:13%;right:13%;top:34%;height:74%;border-radius:10px;border:1px solid #7ba7b956;transform:perspective(180px) rotateX(48deg);background:repeating-linear-gradient(90deg,#183f3c50 0 10%,#132f3d88 10% 20%);box-shadow:0 0 15px #77c9ec22,inset 0 0 12px #73bab92b;opacity:.7}
+.cb-stadium-pitch:before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #8ec4d779}
+.cb-stadium-center{position:absolute;left:45%;top:32%;width:10%;height:36%;border:1px solid #8ec4d779;border-radius:50%}
+.cb-stadium-goal{position:absolute;top:24%;height:52%;width:12%;border:1px solid #8ec4d779}.cb-stadium-goal-a{left:0}.cb-stadium-goal-b{right:0}
+.cb-stadium-info,.cb-stadium-bands{position:relative;z-index:1;background:#081522df;border:1px solid #53748c80;border-radius:8px;padding:.4rem .55rem;min-width:0;box-shadow:0 2px 8px #0005}
+.cb-stadium-info{display:flex;flex-direction:column;gap:.2rem;align-self:end}
+.cb-stadium-kicker{font-size:.64rem;line-height:1.25;font-weight:900;letter-spacing:.13em;color:#ffe090;overflow-wrap:anywhere}
+.cb-stadium-status{font-size:.68rem;font-weight:650;color:#d2e7f8;overflow-wrap:anywhere}
+.cb-stadium-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.cb-stadium-band{display:flex;flex-direction:column;gap:.28rem;min-width:0}
+.cb-stadium-band-label{color:#e5f4ff;font-size:.6rem;font-weight:850;letter-spacing:.04em;white-space:nowrap}
+.cb-stadium-track{display:block;height:5px;border-radius:9px;background:#102538;border:1px solid #50758d;overflow:hidden}
+.cb-stadium-fill{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;background:var(--cb-band-color,#ffe064);transition:transform .45s cubic-bezier(.2,.5,.35,1);border-radius:9px}
+.cb-stadium-bass{--cb-band-color:#ffe064}.cb-stadium-mid{--cb-band-color:#5fb0ff}.cb-stadium-high{--cb-band-color:#ff8797}
+.cb-stadium-neon[data-spectrum=static] .cb-stadium-track{border-style:dashed}.cb-stadium-neon[data-spectrum=static] .cb-stadium-fill{transform:scaleX(0)!important}
+#cabina-dj .pro-dj-console-head .cb-stadium-neon{order:99;flex-basis:100%;margin-top:.5rem}
+#member-tribuna #chat-en-vivo{border-color:#527893;background:radial-gradient(ellipse at 95% 0%,#23435a 0%,transparent 45%),#0b1721}
+#member-tribuna #chat-en-vivo .cb-chat-window{border-top-color:#d8b44c88;border-bottom-color:#7298c688;background:linear-gradient(145deg,#101f2c,#0c1a29)}
+@media(max-width:550px){#member-tribuna .cb-stadium-neon,#cabina-dj .cb-stadium-neon{min-height:5.9rem;padding:.45rem .45rem;gap:.3rem;grid-template-columns:1fr 1.2fr}.cb-stadium-info,.cb-stadium-bands{padding:.32rem .4rem}.cb-stadium-kicker{font-size:.56rem;letter-spacing:.065em}.cb-stadium-status{font-size:.6rem}.cb-stadium-band-label{font-size:.5rem}.cb-stadium-bands{gap:.2rem}.cb-stadium-lamps i{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.cb-stadium-neon *,.cb-stadium-neon:before{animation:none!important;transition:none!important}.cb-stadium-fill{transform:scaleX(0)!important}.cb-stadium-neon:before{display:none}}
+@media(forced-colors:active){.cb-stadium-neon,.cb-stadium-info,.cb-stadium-bands,.cb-stadium-track{border:1px solid CanvasText}.cb-stadium-scene,.cb-stadium-neon:before,.cb-stadium-neon:after{display:none}.cb-stadium-fill{background:Highlight}}
+#chat-en-vivo[data-stadium-spectrum]{--cb-chat-glow-bass:0;--cb-chat-glow-mid:0;--cb-chat-glow-high:0;transition:none!important}
+#chat-en-vivo[data-stadium-spectrum=measured]{box-shadow:-6px 0 18px rgba(255,216,58,var(--cb-chat-glow-bass)),0 -5px 18px rgba(54,152,255,var(--cb-chat-glow-mid)),6px 0 18px rgba(245,81,100,var(--cb-chat-glow-high)),0 14px 38px #0005}
+@media(prefers-reduced-motion:reduce){#chat-en-vivo[data-stadium-spectrum=measured]{box-shadow:0 14px 38px #0005!important}}
+
+/* Compatible with the stable radio layout before lounge consolidation. */
+#chat-en-vivo[data-stadium-spectrum=static]{border-color:#527893;box-shadow:0 0 0 1px #ffe15f35,0 0 16px #4c9aff22,0 0 24px #ff6c7915}
+#radio-al-aire .trib-radio__body>.cb-stadium-neon{grid-column:1/-1;max-width:100%;min-width:0}
