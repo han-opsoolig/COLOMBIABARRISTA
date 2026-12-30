@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import {projectEnvironment,stationEnvironment,issuerMatches} from './environment.mjs';
 import {UUID,REV,uniqueSources,BEARER} from './live-contract.mjs';
 
+export const AUTH_BEARER=Symbol('internal-authorized-bearer');
 const timeout=(ms)=>new Promise((_,reject)=>{const t=setTimeout(()=>reject(Error('timeout')),ms);t.unref?.();});
 const lazyJSON=async r=>{const reader=r.body?.getReader();if(!reader)throw Error('response');let size=0,raw='';const d=new TextDecoder('utf-8',{fatal:true});
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>65536){await reader.cancel();throw Error('response_bounds');}raw+=d.decode(value,{stream:true});}return JSON.parse(raw+d.decode());}finally{reader.releaseLock();}};
@@ -18,7 +19,7 @@ export function supabaseAuthorize({apiKey,environment,projectUrl,previewPinned,f
    if(!x||!UUID.test(x.uid||'')||!UUID.test(x.sid||'')||typeof x.is_dj!=='boolean'||typeof x.session_valid!=='boolean')throw Error('auth_shape');
    const grant=x.grant===null?null:x.grant;
    if(grant&&(!REV.test(grant.approvalRevision||'')||!uniqueSources(grant.sourceIds)||typeof grant.microphone!=='boolean'))throw Error('grant_shape');
-   return {uid:x.uid,sid:x.sid,isDJ:x.is_dj,sessionValid:x.session_valid,grant};
+   const auth={uid:x.uid,sid:x.sid,isDJ:x.is_dj,sessionValid:x.session_valid,grant};Object.defineProperty(auth,AUTH_BEARER,{value:bearer,enumerable:false});return auth;
  };
 }
 // HTTP source to LOCAL Liquidsoap harbor only. FFmpeg args contain no credentials.
@@ -78,12 +79,17 @@ export function decodeProbe({environment,shortcode,url,ffmpeg='/usr/bin/ffmpeg'}
  const u=new URL(url);stationEnvironment(environment,shortcode);
  if(u.protocol!=='http:'||!['127.0.0.1','[::1]'].includes(u.hostname)||u.username||u.password||u.search||u.hash||!['/listen/'+shortcode+'/radio.mp3','/listen/'+shortcode+'/hd.mp3'].includes(u.pathname))throw Error('decode_configuration');
  return async signal=>{
-   const child=spawn(ffmpeg,['-hide_banner','-loglevel','error','-nostdin','-rw_timeout','3000000','-i',u.href,'-t','1','-f','s16le','-ar','16000','-ac','1','pipe:1'],{stdio:['ignore','pipe','ignore'],shell:false,env:{PATH:'/usr/bin:/bin',LANG:'C'}});
-   let bytes=0,energy=0,peak=0,tail=null;
-   const abort=()=>child.kill('SIGKILL');signal?.addEventListener('abort',abort,{once:true});
-   try{return await new Promise((resolve,reject)=>{
-     child.on('error',reject);child.stdout.on('data',b=>{if(tail!==null){b=Buffer.concat([Buffer.from([tail]),b]);tail=null;}if(b.length%2){tail=b[b.length-1];b=b.subarray(0,b.length-1);}bytes+=b.length;if(bytes>64000){abort();return;}for(let i=0;i<b.length;i+=2){const x=b.readInt16LE(i);energy+=x*x;peak=Math.max(peak,Math.abs(x));}});
-     child.on('close',code=>resolve(code===0&&bytes>=30000&&peak>=30&&Math.sqrt(energy/(bytes/2))>=10));
-   });}finally{signal?.removeEventListener('abort',abort);}
+  if(signal?.aborted)return false;
+  return await new Promise(resolve=>{
+   const child=spawn(ffmpeg,['-hide_banner','-loglevel','error','-nostdin','-f','mp3','-i','pipe:0','-t','1','-f','s16le','-ar','16000','-ac','1','pipe:1'],{stdio:['pipe','pipe','ignore'],shell:false,env:{PATH:'/usr/bin:/bin',LANG:'C'}});
+   let done=false,bytes=0,inBytes=0,energy=0,peak=0,tail=null,res=null,request;
+   const finish=ok=>{if(done)return;done=true;clearTimeout(deadline);signal?.removeEventListener('abort',abort);res?.destroy();request?.destroy();child.stdin.destroy();if(child.exitCode===null)child.kill('SIGKILL');resolve(ok);};
+   const abort=()=>finish(false);
+   const deadline=setTimeout(abort,5000);signal?.addEventListener('abort',abort,{once:true});
+   child.on('error',abort);child.stdin.on('error',()=>{});child.stdout.on('data',b=>{if(tail!==null){b=Buffer.concat([Buffer.from([tail]),b]);tail=null;}if(b.length%2){tail=b[b.length-1];b=b.subarray(0,b.length-1);}bytes+=b.length;if(bytes>64000){abort();return;}for(let i=0;i<b.length;i+=2){const x=b.readInt16LE(i);energy+=x*x;peak=Math.max(peak,Math.abs(x));}});
+   child.on('close',code=>finish(code===0&&bytes>=30000&&peak>=30&&Math.sqrt(energy/(bytes/2))>=10));
+   request=http.get(u,{headers:{accept:'audio/mpeg','icy-metadata':'0','accept-encoding':'identity'},timeout:3500},r=>{res=r;if(r.statusCode!==200||!/^audio\/mpeg(?:;|$)/i.test(r.headers['content-type']||'')||r.headers['icy-metaint']||r.headers['content-encoding']&&r.headers['content-encoding']!=='identity'){abort();return;}r.on('error',abort);r.on('data',b=>{inBytes+=b.length;if(inBytes>131072){r.destroy();child.stdin.end();return;}if(!child.stdin.write(b))r.pause();});child.stdin.on('drain',()=>r.resume());r.on('end',()=>child.stdin.end());});
+   request.on('error',abort);request.on('timeout',abort);
+  });
  };
 }

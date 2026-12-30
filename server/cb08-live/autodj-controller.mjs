@@ -61,6 +61,7 @@ export class AutoDjController{
    const finalAuth=await reauthorize();check(finalAuth.sessionValid&&finalAuth.isDJ&&finalAuth.uid===auth.uid&&finalAuth.sid===auth.sid,403,'forbidden');
    const final=await this.getSnapshot(finalAuth);check(final.cfg.revision===cfg.revision&&same(final.cfg.sourceIds,cfg.sourceIds),409,'revision_conflict');
    check(same(rows.map(x=>[x.id,x.mediaId,x.sha256]),this.approvedRows(final.cfg,final.cat).map(x=>[x.id,x.mediaId,x.sha256])),403,'autodj_rights_changed');
+   check(await this.adapter.verifyCommitted(prepared),503,'autodj_pre_release_queue_unconfirmed');
    // Never stop another session. If lease independently expired, don't re-open it.
    if(lease&&bridge.active===lease){await bridge.release(lease,'autodj_selected');released=true;}
    check(!bridge.active&&!bridge.closing&&!bridge.poisoned,503,'lease_release_unconfirmed');

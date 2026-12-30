@@ -25,11 +25,4 @@ export function createBridgeServer(bridge){
   }catch{send(503,{status:'live_unavailable',mode:'unknown',autoDjReady:false,ownLease:false});}
  });server.maxConnections=32;return server;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const e=process.env;if(e.CB_DJ_BRIDGE_ENABLED!=='1')throw Error('bridge disabled by default');
- if(e.CB_DJ_ENV==='preview'&&(e.CB_DJ_PREVIEW_SYNTHETIC_ONLY!=='1'||new URL(e.CB_HARBOR_URL).pathname!=='/cb08-preview-synthetic'))throw Error('preview synthetic source required');
- const bridge=new LiveBridge({secret:e.CB_DJ_BRIDGE_KEY,mode:e.CB_DJ_ENV,authorize:supabaseAuthorize({apiKey:e.SUPABASE_PUBLISHABLE_KEY,environment:e.CB_DJ_ENV,projectUrl:e.CB_DJ_SUPABASE_URL,previewPinned:e.CB_DJ_PREVIEW_SUPABASE_URL}),createSink:createHarborSink({url:e.CB_HARBOR_URL,username:e.CB_HARBOR_USER,password:e.CB_HARBOR_PASSWORD}),proof:stationProof({environment:e.CB_DJ_ENV,shortcode:e.CB_DJ_STATION_SHORTCODE,url:e.CB_AZURA_NOWPLAYING_URL,bridgeStreamer:e.CB_HARBOR_STREAMER_NAME,approvedAutoSongIds:[],probe:decodeProbe({environment:e.CB_DJ_ENV,shortcode:e.CB_DJ_STATION_SHORTCODE,url:e.CB_AZURA_PUBLIC_MOUNT_URL})})});
- bridge.callAdapter=createCallAdapter(bridge,e);bridge.validateCallChunk=(id,auth,lease)=>validateCallChunk(bridge.callAdapter,id,auth,lease);
- const server=createBridgeServer(bridge);server.listen(8789,'127.0.0.1');
- const close=()=>{server.close();void bridge.close().finally(()=>process.exit(0));};process.once('SIGTERM',close);process.once('SIGINT',close);
-}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)throw Error('use reviewed runtime-staging entrypoint; no production launch');

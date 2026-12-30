@@ -1,0 +1,51 @@
+import test from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';import {buildStagingRuntime,stageConfig} from './runtime-staging.mjs';import {handleDjLive} from './dj-live-worker.mjs';import {BASE,AUTO,CHUNK} from './live-contract.mjs';import {PREVIEW_PROJECT} from './environment.mjs';import {decodeProbe} from './adapters.mjs';
+const uid='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',sid='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',claim='cccccccc-cccc-cccc-cccc-cccccccccccc',source='dddddddd-dddd-dddd-dddd-dddddddddddd';
+const bearer='Bearer '+Buffer.from(JSON.stringify({alg:'fixture'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({iss:PREVIEW_PROJECT+'/auth/v1',sub:uid})).toString('base64url')+'.'+uid.replace(/-/g,'');
+const secret='a'.repeat(48),preview='https://preview.invalid',bridgeURL='https://bridge-preview.invalid/cb-live-ingress/v1',shortcode='cb08-preview-fixture',playlistName='CB08 QA Synthetic';
+const env={CB_DJ_ENV:'preview',CB_DJ_PREVIEW_ORIGIN:preview,CB_DJ_BRIDGE_URL:bridgeURL,CB_DJ_BRIDGE_KEY:secret,CB_DJ_LIVE_ENABLED:'1',CB_DJ_AUTODJ_ENABLED:'1'};
+const track={stationId:9,id:'trackAAA',title:'synthetic',artist:'QA',sha256:'a'.repeat(64),mediaId:11,uniqueId:'fixture-media',songId:'songA',size:100,mtime:123,allowAutoDJ:true};
+const plan={codec:'pcm_s16le',sampleRate:48000,channels:2,sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false};
+const tone=Buffer.alloc(CHUNK);for(let i=0;i<48000;i++){const x=Math.round(2500*Math.sin(i*2*Math.PI*420/48000));tone.writeInt16LE(x,i*4);tone.writeInt16LE(x,i*4+2);}
+const autoSound=spawnSync('/usr/bin/ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','sine=frequency=700:sample_rate=44100','-t','2','-c:a','libmp3lame','-b:a','128k','-f','mp3','pipe:1'],{maxBuffer:500000}).stdout;
+test('real localhost process composition: signed Worker→HTTP bridge→FFmpeg Harbor→proof; safe AutoDJ queue/CAS handoff; claim headers survive',async()=>{
+ let now=Date.now(),live=false,started=0,enabled=false,order=[],files=[],nextId=55,unsafe=false,audio=[],writes=[],gotClaim=false,decodedReads=0,role=true;
+ const s=http.createServer(async(req,res)=>{const url=new URL(req.url,'http://127.0.0.1'),p=url.pathname;
+  if(p==='/cb08-preview-synthetic'){assert.equal(req.method,'PUT');assert.equal(req.headers.authorization,'Basic '+Buffer.from('fixture:fixture-only').toString('base64'));live=true;started=now;res.writeHead(200,{'content-type':'text/plain'});res.flushHeaders();req.on('data',b=>audio.push(Buffer.from(b)));req.on('close',()=>{live=false;res.end();});return;}
+  if(p==='/listen/'+shortcode+'/radio.mp3'){decodedReads++;res.writeHead(200,{'content-type':'audio/mpeg'});res.end(live?Buffer.concat(audio):enabled?autoSound:Buffer.alloc(0));return;}
+  if(p==='/api/nowplaying/'+shortcode){res.setHeader('content-type','application/json');res.end(JSON.stringify({station:{shortcode},is_online:live||enabled,live:{is_live:live,streamer_name:live?'CB08 QA Bridge':'',broadcast_start:started},now_playing:{played_at:Math.floor(now/1000),duration:120,playlist:enabled?playlistName:'',song:{id:enabled?'songA':'none'}}}));return;}
+  if(p.startsWith('/rest/v1/rpc/')){assert.equal(req.headers.authorization,bearer);res.setHeader('content-type','application/json');req.resume();res.end(JSON.stringify(p.endsWith('cb_dj_live_grant')?{uid,sid,is_dj:role,session_valid:true,grant:{sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false}}:role?[track]:[]));return;}
+  if(!p.startsWith('/api/station/9/')){res.statusCode=404;res.end('{}');return;}assert.equal(req.headers['x-api-key'],'fixture-azura-key');let b='';for await(const chunk of req)b+=chunk;const body=b?JSON.parse(b):null,path=p.slice('/api/station/9'.length);if(req.method==='PUT')writes.push([path,body]);let out;const pl={id:3,name:playlistName,source:'songs',order:'sequential',type:'default',is_enabled:enabled};
+  if(path==='/playlists')out={rows:[{id:1,is_enabled:false},{id:2,is_enabled:false},pl],total:3};
+  else if(path==='/playlist/3')out=pl;
+  else if(path==='/queue')out={rows:unsafe?[{is_played:false,playlist:'old revocation',playlist_source:'songs',is_request:false,song:{id:'unapproved'}}]:[],total:unsafe?1:0};
+  else if(path==='/playlist/3/order'&&req.method==='GET')out=order;
+  else if(path==='/playlist/3/order'){order=order.map(x=>({...x,weight:body.order[x.id]}));out={success:true};}
+  else if(path==='/playlist/3/reshuffle')out={success:true};
+  else if(path==='/playlist/3/toggle'){enabled=!enabled;out={success:true};}
+  else if(path==='/file/11'&&req.method==='GET')out={id:11,unique_id:track.uniqueId,song_id:track.songId,size:track.size,mtime:track.mtime,playlists:files.map(id=>({id,count:1,folder:null}))};
+  else if(path==='/file/11'){files=body.playlists;if(files.includes(3)&&order.length===0)order=[{id:nextId++,weight:1,media:{id:11}}];else if(!files.includes(3))order=[];out={success:true};}
+  else {res.statusCode=404;out={};}res.setHeader('content-type','application/json');res.end(JSON.stringify(out));
+ });
+ await new Promise(r=>s.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+s.address().port,dir=mkdtempSync(join(tmpdir(),'cb08-preview-runtime-'));
+ const config={enabled:true,environment:'preview',syntheticOnly:true,exclusiveWindow:true,projectURL:PREVIEW_PROJECT,shortcode,stationID:9,playlistID:3,playlistName,azuraBase:base+'/',harborURL:base+'/cb08-preview-synthetic',nowPlayingURL:base+'/api/nowplaying/'+shortcode,mountURL:base+'/listen/'+shortcode+'/radio.mp3',planDB:join(dir,'preview.sqlite'),azuraKey:'fixture-azura-key',supabaseKey:'sb_publishable_fixture123456789',bridgeKey:secret,harborUser:'fixture',harborPassword:'fixture-only',streamerName:'CB08 QA Bridge'};
+ let runtime;
+ try{
+  assert.throws(()=>stageConfig({...config,environment:'production'}),/staging_gate_closed/);assert.throws(()=>stageConfig({...config,stationID:1}),/staging_dedicated_playlist_required/);
+  runtime=buildStagingRuntime(config,{clock:()=>now,fetchFn:(url,o)=>{assert.ok(url.startsWith(PREVIEW_PROJECT+'/rest/v1/rpc/'));return fetch(base+new URL(url).pathname,o);},validateGreetingClaim:async v=>{gotClaim=v.uid===uid&&v.sid===sid&&v.claimId===claim&&v.sourceId===source;return gotClaim;}});
+  await new Promise(r=>runtime.server.listen(0,'127.0.0.1',r));const localBridge='http://127.0.0.1:'+runtime.server.address().port;
+  const call=(path,method='GET',body,seq,more={})=>handleDjLive(new Request(preview+path,{method,headers:{authorization:bearer,...(['POST','PUT'].includes(method)?{origin:preview,'content-type':Buffer.isBuffer(body)?'application/octet-stream':'application/json'}:{}),...(seq!==undefined?{'x-cb-sequence':String(seq)}:{}),...more},body:body===undefined?undefined:Buffer.isBuffer(body)?body:JSON.stringify(body)}),env,{clock:()=>now,fetchFn:(url,o)=>{assert.ok(url.startsWith(bridgeURL));return fetch(localBridge+new URL(url).pathname,o);}});
+  let r=await call(BASE+'/start','POST',plan);assert.equal(r.status,201);const lease=(await r.json()).leaseId,path=BASE+'/'+lease+'/chunk';
+  for(let i=0;i<6;i++){if(i)now+=1000;r=await call(path,'POST',tone,i,i===1?{'x-cb-greeting-claim':claim,'x-cb-greeting-source':source}:{});assert.equal(r.status,200,JSON.stringify(await r.clone().json()));}
+  assert.equal(gotClaim,true);for(let i=0;i<50&&audio.reduce((n,b)=>n+b.length,0)<25000;i++)await new Promise(r=>setTimeout(r,25));assert.ok(audio.reduce((n,b)=>n+b.length,0)>25000);
+  // Actual local source has encoded bytes; metadata+decoder are both required before LIVE.
+  for(let i=0;i<30;i++){r=await call(BASE+'/status');if((await r.clone().json()).mode==='live')break;await new Promise(r=>setTimeout(r,50));}
+  assert.equal((await r.json()).mode,'live');
+  r=await call(AUTO+'/playlist');let old=await r.json();assert.equal(r.status,200);assert.equal(old.tracks[0].id,'trackAAA');
+  r=await call(AUTO+'/playlist','PUT',{revision:old.revision,sourceIds:['trackAAA']});assert.equal(r.status,200);const rev=(await r.json()).revision;
+  unsafe=true;r=await call(AUTO+'/activate','POST',{revision:rev,leaseId:lease});assert.equal(r.status,409);assert.equal(runtime.bridge.active.id,lease);assert.equal(enabled,false);assert.equal(runtime.store.pending(),undefined);
+  unsafe=false;r=await call(AUTO+'/activate','POST',{revision:rev,leaseId:lease});assert.equal(r.status,200,JSON.stringify(await r.clone().json()));assert.equal((await r.json()).mode,'auto');assert.equal(enabled,true);assert.equal(runtime.bridge.active,null);assert.equal(runtime.store.read().enabled,true);assert.equal(runtime.store.pending(),undefined);assert.ok(decodedReads>=2);
+  assert.ok(writes.every(([p])=>p.startsWith('/playlist/3/')||p==='/file/11'));assert.equal((await (await call(BASE+'/status')).json()).mode,'auto');
+  console.log(JSON.stringify({protocol:'actual localhost HTTP PUT + FFmpeg',encodedBytes:audio.reduce((n,b)=>n+b.length,0),actualDecodeReads:decodedReads,claimHTTPForwarded:gotClaim,queueUnsafeDenied:true,approvedAutoConfirmed:true}));
+ }finally{if(runtime)await runtime.close();s.closeAllConnections();await new Promise(r=>s.close(r));rmSync(dir,{recursive:true,force:true});}
+});
+test('decoder refuses redirects and nonaudio without ffmpeg external fetch',async()=>{let n=0;const s=http.createServer((q,r)=>{n++;r.writeHead(302,{location:'https://invalid.example/protected'});r.end();});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const f=decodeProbe({environment:'preview',shortcode,url:'http://127.0.0.1:'+s.address().port+'/listen/'+shortcode+'/radio.mp3'});assert.equal(await f(AbortSignal.timeout(1000)),false);assert.equal(n,1);}finally{s.closeAllConnections();await new Promise(r=>s.close(r));}});

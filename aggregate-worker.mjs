@@ -1,3 +1,4 @@
+import {handleDjPreviewHome} from './dj-cloud-preview-home.mjs';
 import {handleMaxHome} from './max-home-activation.mjs';
 import {handleMaxRuntime} from './max-runtime-worker.mjs';
 import {handleGameProfile} from './game-profile-worker.mjs';
@@ -147,6 +148,8 @@ export class ColombiaBarristaHourlyCounter{
   }
 }
 export default {async fetch(request,env) {
+  const djPreview=await handleDjPreviewHome(request,env);
+  if(djPreview)return djPreview;
   const home=await handleMaxHome(request,env);
   if(home)return home;
   const max=await handleMaxRuntime(request,env);

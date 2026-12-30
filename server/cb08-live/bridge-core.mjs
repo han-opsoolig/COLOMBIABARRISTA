@@ -30,7 +30,7 @@ export class LiveBridge{
  }
  async status(auth){
    const currently=this.active,owner=!!own(currently,auth);let p;
-   try{p=await this.proof(currently,AbortSignal.timeout(this.checkTimeout));}catch{p=null;}
+   try{p=await this.proof(currently,AbortSignal.timeout(this.checkTimeout),auth);}catch{p=null;}
    if(currently!==this.active)p=null; // don't apply a stale signal proof to a new lease
    let mode='unknown',autoDjReady=false;
    if(p?.fresh===true){
@@ -81,7 +81,7 @@ export class LiveBridge{
     requireCheck(l.seq===0||this.clock()-l.last>=550,429,'packet_too_fast');
     l.busy=true; // One packet in flight, no retries or unbounded buffering.
     try{
-     if(callId){let allowed=false;try{allowed=typeof this.validateCallChunk==='function'&&await this.validateCallChunk(callId,auth,l.id)===true}catch{}
+     if(callId){let allowed=false;try{allowed=typeof this.validateCallChunk==='function'&&await this.validateCallChunk(callId,auth,l.id,bearer)===true}catch{}
        requireCheck(this.active===l&&this.clock()-l.last<=LEASE_MS,409,'expired');
        if(!allowed)return {code:403,body:{status:'call_claim_invalid',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
      if(greetingClaim){let allowed=false;

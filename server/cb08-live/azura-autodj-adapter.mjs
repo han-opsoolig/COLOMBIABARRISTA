@@ -24,7 +24,7 @@ export class AzuraAutoAdapter {
   req(typeof apiKey==='string'&&apiKey.length>0&&store instanceof DurablePlan&&typeof catalog==='function'&&typeof prove==='function',500,'missing_server_config');
   Object.assign(this,{base:u.origin,apiKey,stationID,playlistID,playlistName,store,editorial:catalog,proof:prove,fetcher});
  }
- async api(path,method='GET',body){const r=await this.fetcher(this.base+'/api/station/'+this.stationID+path,{method,headers:{'X-API-Key':this.apiKey,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(8000)});req(r.ok,503,'azura_http_'+r.status);return r.json();}
+ async api(path,method='GET',body){const r=await this.fetcher(this.base+'/api/station/'+this.stationID+path,{method,headers:{'X-API-Key':this.apiKey,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(8000)});req(r.ok,503,'azura_http_'+r.status);const rd=r.body?.getReader();req(rd,503,'azura_response_missing');let n=0,parts=[];try{while(true){const x=await rd.read();if(x.done)break;n+=x.value.length;if(n>2097152){await rd.cancel();throw err(503,'azura_response_limit');}parts.push(Buffer.from(x.value));}return JSON.parse(Buffer.concat(parts).toString('utf8'));}finally{rd.releaseLock();}}
  async catalog(auth){const rows=await this.editorial(auth);req(Array.isArray(rows)&&rows.every(r=>r.allowAutoDJ===true&&positive(r.mediaId)&&typeof r.uniqueId==='string'&&typeof r.songId==='string'&&positive(r.size)&&positive(r.mtime)),503,'editorial_mapping_invalid');return rows;}
  async read(){return this.store.read();}
  async compareAndSet(auth,rev,ids){return this.store.cas(rev,ids);}
@@ -56,15 +56,16 @@ export class AzuraAutoAdapter {
   const desired=resolved.map(r=>r.mediaId),before=await this.snapshot(desired);
   req(resolved.every(r=>this.approvedMatch(before.files.find(m=>m.id===r.mediaId),r)),409,'media_mapping_changed');
   req(!before.enabled||eq(before.order.map(x=>x.media),desired),409,'enabled_target_requires_safe_window');
-  const t={ticket:this.store.claim(plan.revision),revision:plan.revision,before,last:before,ids:before.files.map(f=>f.id),desired,rows:resolved};this.mark(t,'snapshot');
+  const t={ticket:this.store.claim(plan.revision),revision:plan.revision,before,last:before,auth,ids:before.files.map(f=>f.id),desired,rows:resolved};this.mark(t,'snapshot');
   try{
     if(!before.enabled){for(const f of before.files)await this.setMembership(t,f.id,desired.includes(f.id));await this.setOrder(t,desired);await this.write(t,this.path('/reshuffle'));}
     req(eq(t.last.order.map(x=>x.media),desired),503,'prepare_unconfirmed');this.mark(t,'prepared');return t;
   }catch(e){try{await this.rollback(t);}catch{}throw e;}
  }
+ async assertQueue(t){const all=await this.api('/queue?rowCount=1000'),rows=Array.isArray(all)?all:all.rows;const ids=new Set(t.rows.map(r=>r.songId));req(Array.isArray(rows)&&(!Number.isFinite(all.total)||all.total===rows.length)&&rows.every(r=>r.is_played===false&&r.playlist===this.playlistName&&r.playlist_source==='songs'&&r.is_request===false&&(!r.autodj_custom_uri)&&ids.has(r.song?.id)),409,'unsafe_station_queue');return true;}
  async verifyPrepared(t){await this.check(t);return eq(t.last.order.map(x=>x.media),t.desired);}
- async commit(t){await this.check(t);if(!t.last.enabled)await this.write(t,this.path('/toggle'));req(t.last.enabled,503,'enable_unconfirmed');this.mark(t,'committed');}
- async verifyCommitted(t){await this.check(t);return t.last.enabled&&eq(t.last.order.map(x=>x.media),t.desired);}
+ async commit(t){await this.check(t);await this.assertQueue(t);if(!t.last.enabled)await this.write(t,this.path('/toggle'));req(t.last.enabled,503,'enable_unconfirmed');this.mark(t,'committed');}
+ async verifyCommitted(t){await this.check(t);return t.last.enabled&&eq(t.last.order.map(x=>x.media),t.desired)&&await this.assertQueue(t);}
  async rollback(t){await this.check(t);if(t.last.enabled&&!t.before.enabled){await this.write(t,this.path('/toggle'));req(!t.last.enabled,503,'disable_unconfirmed');}if(!t.before.enabled){for(const f of t.before.files)await this.setMembership(t,f.id,f.lists.includes(this.playlistID));await this.setOrder(t,t.before.order.map(x=>x.media),t.before.order.map(x=>x.weight));}req(t.last.enabled===t.before.enabled&&eq(t.last.files.map(f=>f.lists),t.before.files.map(f=>f.lists)),503,'rollback_unconfirmed');this.store.finish(t.ticket,t.revision,t.before.enabled);}
- async proveAuto(t){await this.check(t);const ok=await this.proof({stationID:this.stationID,playlistID:this.playlistID,approvedSongIds:t.rows.map(r=>r.songId)});if(ok===true){this.store.finish(t.ticket,t.revision,true);return true;}this.mark(t,'signal_unconfirmed_reconciliation_required');return false;}
+ async proveAuto(t){await this.check(t);const ok=await this.proof({stationID:this.stationID,playlistID:this.playlistID,approvedSongIds:t.rows.map(r=>r.songId),approvedSources:t.rows.map(r=>({id:r.id,mediaId:r.mediaId,sha256:r.sha256,songId:r.songId})),auth:t.auth});if(ok===true){this.store.finish(t.ticket,t.revision,true);return true;}this.mark(t,'signal_unconfirmed_reconciliation_required');return false;}
 }

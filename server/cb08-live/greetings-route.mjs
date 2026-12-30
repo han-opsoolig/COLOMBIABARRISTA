@@ -16,6 +16,6 @@ try{
  const body=async()=>{if(req.headers.get('content-type')!=='application/json')throw Object.assign(Error('invalid_type'),{code:415});try{return JSON.parse((await bounded(req,4096)).toString('utf8'));}catch(e){if(e.code)throw e;throw Object.assign(Error('invalid_json'),{code:400});}};
  const dec=p.match(/^\/api\/dj\/greetings\/([a-f0-9-]+)\/decision$/i);if(dec&&m==='POST')return json(await core.decide(token,dec[1],await body()));
  if(p===BASE+'/slots'&&m==='DELETE')return json(await core.clear(token));
- const slot=p.match(/^\/api\/dj\/greetings\/slots\/([1-5])(?:\/(claim|complete))?$/);if(slot){const n=Number(slot[1]);if(m==='DELETE'&&!slot[2])return json(await core.clear(token,n));if(m==='POST'){const b=await body();if(slot[2]==='claim')return json(await core.claim(token,n,b));if(slot[2]==='complete')return json(await core.complete(token,n,b));return json(await core.assign(token,n,b.id));}}
+ const slot=p.match(/^\/api\/dj\/greetings\/slots\/([1-5])(?:\/(claim|complete))?$/);if(slot){const n=Number(slot[1]);if(m==='DELETE'&&!slot[2])return json(await core.clear(token,n));if(m==='POST'){const b=await body();if(slot[2]==='claim')return json(await core.claim(token,n,b));if(slot[2]==='complete')return json(await core.complete(token,n,b));return json(await core.assign(token,n,b.id,b.revision??null));}}
  return json({status:'not_found'},404);
 }catch(e){return json({status:Number.isInteger(e.code)?e.status||e.message:'unavailable'},Number.isInteger(e.code)?e.code:503);}};}

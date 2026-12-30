@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
 async function fixture(fn){let enabled=false,order=[{id:101,weight:1,media:{id:10}}],files={10:[1,3],20:[2]},calls=[],nextId=102;
 const server=createServer(async(req,res)=>{const url=new URL(req.url,'http://127.0.0.1');const path=url.pathname.replace('/api/station/1','');let buf='';for await(const chunk of req)buf+=chunk;const body=buf?JSON.parse(buf):null;calls.push([req.method,path,body]);let out;
 const p={id:3,name:'CB08 MANAGED QA',source:'songs',order:'sequential',type:'default',is_enabled:enabled};
-if(path==='/playlists')out={rows:[{id:1,is_enabled:false},{id:2,is_enabled:false},p],total:3};
+if(path==='/queue')out={rows:[],total:0};else if(path==='/playlists')out={rows:[{id:1,is_enabled:false},{id:2,is_enabled:false},p],total:3};
 else if(path==='/playlist/3')out=p;
 else if(path==='/playlist/3/order'&&req.method==='GET')out=order;
 else if(path==='/playlist/3/order'){order=order.map(x=>({...x,weight:body.order[x.id]})).sort((a,b)=>a.weight-b.weight);out={success:true};}
