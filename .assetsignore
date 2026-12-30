@@ -72,3 +72,17 @@ max-ux.test.mjs
 
 # QA-only synthetic radio tests
 cb-member-radio.test.cjs
+
+# DJ private upload server and verification, never static assets
+dj-cloud-upload-worker.mjs
+dj-cloud-upload-rpc.mjs
+dj-cloud-upload-worker.test.mjs
+dj-cloud-upload-panel.test.cjs
+dj-cloud-upload-rpc.test.mjs
+cb-dj-upload.sql
+CB-DJ-UPLOAD-QA.md
+
+# Server-only environment pair
+dj-cloud-environment.mjs
+
+cb-dj-staging-baseline.sql

@@ -25,7 +25,12 @@
       "CB_GAME_DEVICE_ENABLED": "0",
       "CB_BALL_COLLECTION_ENABLED": "0",
       "CB_MAX_RUNTIME_ENABLED": "0",
-      "CB_MAX_TOUR_ENABLED": "0"
+      "CB_MAX_TOUR_ENABLED": "0",
+      "CB_DJ_ENV": "staging",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr",
+      "CB_DJ_UPLOAD_ENABLED": "0",
+      "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "0",
+      "CB_DJ_REVIEW_ENABLED": "0"
     }
   },
   "r2_buckets": [
@@ -44,7 +49,11 @@
     "CB_GAME_ENV": "production",
     "CB_GAME_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p",
     "CB_MAX_RUNTIME_ENABLED": "1",
-    "CB_MAX_TOUR_ENABLED": "1"
+    "CB_MAX_TOUR_ENABLED": "1",
+    "CB_DJ_ENV": "production",
+    "CB_DJ_UPLOAD_ENABLED": "0",
+    "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "0",
+    "CB_DJ_REVIEW_ENABLED": "0"
   },
   "durable_objects": {
     "bindings": [

@@ -25,8 +25,9 @@ function switchTab(tab) {
 }
 
 // CONEXIÓN SUPABASE Y GESTIÓN DE SESIÓN
-const SUPABASE_URL = 'https://cubrswxcnhvmltlnbmtg.supabase.co';
-const SUPABASE_PUBLIC_KEY = 'sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p';
+const CB_DJ_TEST_PREVIEW = location.hostname === 'pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev';
+const SUPABASE_URL = CB_DJ_TEST_PREVIEW ? 'https://gltchebgbopeppejhevi.supabase.co' : 'https://cubrswxcnhvmltlnbmtg.supabase.co';
+const SUPABASE_PUBLIC_KEY = CB_DJ_TEST_PREVIEW ? "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr" : 'sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p';
 let authClient = null;
 let weeklyTravel = null, weeklyTravelAdmin = null;
 
@@ -254,7 +255,7 @@ function mountRehearsal(){
     const library=el('dj-cloud-library');
     if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
     try{
-        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount});
+        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount,uploadEnabled:library.dataset.uploadEnabled==='1'});
         el('dj-cloud-library').hidden=false;
         syncDjLibrary();
     }catch{

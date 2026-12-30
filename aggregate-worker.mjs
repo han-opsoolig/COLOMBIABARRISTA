@@ -5,6 +5,7 @@ import {handleBallCollection} from './ball-collection-worker.mjs';
 export {ColombiaBarristaGameDeviceRegistry} from './game-profile-worker.mjs';
 import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
+import {handleUpload} from './dj-cloud-upload-worker.mjs';
 
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
 const PAIRS={page_view:['home','game','culture'],game_click:['home','culture'],radio_start:['home']};
@@ -156,6 +157,8 @@ export default {async fetch(request,env) {
   if(stadium)return stadium;
   const response=await collector(request,env);
   if(response)return response;
+  const upload=await handleUpload(request,env);
+  if(upload)return upload;
   const library=await handleDjCloud(request,env);
   return library??env.ASSETS.fetch(request);
 }};
