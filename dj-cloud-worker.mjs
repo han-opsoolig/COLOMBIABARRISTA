@@ -1,7 +1,9 @@
+import {uploadRpc} from './dj-cloud-upload-rpc.mjs';
+import {authUpload} from './dj-cloud-upload-worker.mjs';
 // Cloudflare Worker module. Keep outside static assets; default disabled.
-const SITE='colombiabarrista.com.co';
+import {djEnvironment,djIsProduction,djUploadPrefix,djReleaseAllowed} from './dj-cloud-environment.mjs';
 const BASE='/api/dj/cloud';
-const RPC='https://cubrswxcnhvmltlnbmtg.supabase.co/rest/v1/rpc/cb_staff_me';
+
 const MAX=32*1024*1024;
 const MIMES=Object.freeze({mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',opus:'audio/ogg',wav:'audio/wav',flac:'audio/flac',aac:'audio/aac'});
 const PRIVATE_HEADERS={'cache-control':'private, no-store','x-content-type-options':'nosniff','cross-origin-resource-policy':'same-origin','referrer-policy':'no-referrer'};
@@ -33,7 +35,8 @@ function manifest(env) {
 export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   const url=new URL(request.url);
   if(url.pathname!==BASE&&!url.pathname.startsWith(BASE+'/'))return null;
-  if(url.hostname!==SITE||url.protocol!=='https:')return status({status:'not_found'},404);
+  const context=djEnvironment(env);
+  if(!context||url.hostname!==context.host||url.protocol!=='https:')return status({status:'not_found'},404);
   if(request.method!=='GET')return status({status:'method_not_allowed'},405,{allow:'GET'});
   const origin=request.headers.get('origin');
   if(origin&&origin!==url.origin)return status({status:'forbidden'},403);
@@ -41,11 +44,11 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   const token=request.headers.get('authorization')||'';
   if(!tokenPattern.test(token))return status({status:'authentication_required'},401);
   const bucket=env.CB_DJ_PRIVATE_MEDIA;
-  if(env.CB_DJ_CLOUD_ENABLED!=='1'||typeof bucket?.head!=='function'||typeof bucket?.get!=='function')return unavailable();
+  if(!djReleaseAllowed(env)||env.CB_DJ_CLOUD_ENABLED!=='1'||typeof bucket?.head!=='function'||typeof bucket?.get!=='function')return unavailable();
   const apiKey=env.SUPABASE_PUBLISHABLE_KEY;
   if(typeof apiKey!=='string'||!/^sb_publishable_[a-zA-Z0-9_-]{12,256}$/.test(apiKey))return unavailable();
   try{
-    const role=await fetchFn(RPC,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000),
+    const role=await fetchFn(context.root+'/rest/v1/rpc/cb_staff_me',{method:'POST',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(4000),
       headers:{Authorization:token,apikey:apiKey,'Content-Type':'application/json'},body:'{}'});
     if(role.status===401)return status({status:'authentication_required'},401);
     if(role.status===403)return status({status:'forbidden'},403);
@@ -53,17 +56,37 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
     const got=await role.json();
     if(!Array.isArray(got)||got.length!==1||!(typeof got[0]?.is_admin==='boolean'&&got[0]?.is_dj===true))return status({status:'forbidden'},403);
   }catch{return unavailable();}
+  const prod=djIsProduction(env),prefix=djUploadPrefix(env),qaOwn=env.CB_DJ_ENV==='staging'&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1';let prodDb=null,prodSession=null;
+  if(prod){try{prodDb=uploadRpc(env,fetchFn);if(!prodDb)return unavailable();prodSession=await authUpload(request,env,fetchFn);if(await prodDb.authorizeCatalog(prodSession)!==true)return status({status:'forbidden'},403);}catch(e){return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();}}
   const entries=manifest(env);
-  if(!entries)return unavailable();
-  if(url.pathname===BASE)return status({status:'ok',tracks:[...entries.values()].map(({id,title,artist})=>({id,title,artist}))});
+  // The legacy, approved-only catalogue stays intact. New records come from the
+  // authenticated, owner-scoped RPC and can be loaded only after local approval.
+  const dynamic=new Map();let dynamicReady=false;
+  if(env.CB_DJ_UPLOAD_ENABLED==='1'&&env.CB_DJ_STORAGE_ISOLATION_CONFIRMED==='1'){
+    try{
+      const db=prod?prodDb:uploadRpc(env,fetchFn);
+      if(db){const session=prod?prodSession:await authUpload(request,env,fetchFn);
+        const ownPreview=(prod&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1')||qaOwn;const rows=ownPreview?(prod?await db.previewOwn(session):await db.listSelf(session)):await db.approved(session);
+        if(Array.isArray(rows)){dynamicReady=true;for(const x of rows.slice(0,60)){
+          if(!x||!idPattern.test(x.id||'')||!(x.status==='approved_local_playback'||ownPreview&&x.status==='pending_review')||!['mp3','wav'].includes(x.format)||typeof x.title!=='string'||typeof x.artist!=='string'||!Number.isSafeInteger(x.size)||x.size<1||x.size>MAX||!(/^[0-9a-f]{64}$/.test(x.sha256||'')))continue;
+          dynamic.set(x.id,{id:x.id,title:x.title.slice(0,120),artist:x.artist.slice(0,100),key:prefix+session.uid+'/'+x.id+'.blob',mime:MIMES[x.format],sha256:x.sha256,size:x.size,reviewStatus:x.status,localOnly:x.status==='pending_review'});
+        }}
+      }
+    }catch(e){if(prod)return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();/* staging approved catalogue remains available */}
+  }
+  if(prod&&env.CB_DJ_UPLOAD_ENABLED==='1'&&env.CB_DJ_STORAGE_ISOLATION_CONFIRMED==='1'&&!dynamicReady)return unavailable();
+  if(!entries&&!dynamicReady)return unavailable();
+  const all=entries||new Map();
+  for(const [k,x] of dynamic)if(!all.has(k))all.set(k,x);
+  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist,reviewStatus,localOnly})=>(prod||qaOwn)?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}))});
   const match=url.pathname.slice(BASE.length).match(/^\/([a-zA-Z0-9_-]{8,50})\/audio$/);
-  const x=match&&entries.get(match[1]);
+  const x=match&&all.get(match[1]);
   if(!x)return status({status:'not_found'},404);
   // Produce a complete bounded object to a bearer-authenticated Blob fetch only.
   if(request.headers.has('range'))return status({status:'unsupported_range'},400);
   try{
     const metadata=await bucket.head(x.key);
-    if(!metadata||!Number.isSafeInteger(metadata.size)||metadata.size<1||metadata.size>MAX||!metadata.etag)
+    if(!metadata||!Number.isSafeInteger(metadata.size)||metadata.size<1||metadata.size>MAX||!metadata.etag||(x.sha256&&(metadata.size!==x.size||metadata.customMetadata?.sha256!==x.sha256)))
       return status({status:'media_unavailable'},404);
     const object=await bucket.get(x.key,{onlyIf:{etagMatches:metadata.etag}});
     if(!object?.body||object.size!==metadata.size||object.etag!==metadata.etag)return status({status:'media_unavailable'},404);

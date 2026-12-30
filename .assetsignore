@@ -72,3 +72,11 @@ max-ux.test.mjs
 
 # QA-only synthetic radio tests
 cb-member-radio.test.cjs
+
+# CB08 D7 server-only modules and tests
+dj-cloud-environment.mjs
+dj-cloud-production-home.mjs
+dj-cloud-upload-worker.mjs
+dj-cloud-upload-rpc.mjs
+dj-cloud-upload*.test.*
+dj-cloud-production-release.test.mjs

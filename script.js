@@ -254,7 +254,7 @@ function mountRehearsal(){
     const library=el('dj-cloud-library');
     if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
     try{
-        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount});
+        djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount,uploadEnabled:library.dataset.uploadEnabled==='1'});
         el('dj-cloud-library').hidden=false;
         syncDjLibrary();
     }catch{
@@ -442,6 +442,7 @@ el('dj-web-open').addEventListener('click',()=>{
     el('dj-web-frame').replaceChildren(frame);
     el('dj-web-open').disabled=true;
 });
+el('dj-cloud-open')?.addEventListener('click',()=>{ if(!canDj()||el('cabina-dj').hidden)return; const studio=el('dj-rehearsal');studio.open=true;mountRehearsal();const library=el('dj-cloud-library');if(!library.hidden){library.open=true;syncDjLibrary();library.scrollIntoView({block:'nearest'});} });
 el('dj-rehearsal').addEventListener('toggle',toggleRehearsal);
 el('dj-cloud-library').addEventListener('toggle',syncDjLibrary);
 window.addEventListener('cb-station-mode',event=>{

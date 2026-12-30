@@ -1,3 +1,5 @@
+import {handleUpload} from './dj-cloud-upload-worker.mjs';
+import {decorateDjProductionHome,isDjProdHome} from './dj-cloud-production-home.mjs';
 import {handleMaxHome} from './max-home-activation.mjs';
 import {handleMaxRuntime} from './max-runtime-worker.mjs';
 import {handleGameProfile} from './game-profile-worker.mjs';
@@ -145,7 +147,7 @@ export class ColombiaBarristaHourlyCounter{
 }
 export default {async fetch(request,env) {
   const home=await handleMaxHome(request,env);
-  if(home)return home;
+  if(home)return decorateDjProductionHome(request,env,home);
   const max=await handleMaxRuntime(request,env);
   if(max)return max;
   const balls=await handleBallCollection(request,env);
@@ -156,7 +158,9 @@ export default {async fetch(request,env) {
   if(stadium)return stadium;
   const response=await collector(request,env);
   if(response)return response;
+  const upload=await handleUpload(request,env);
+  if(upload)return upload;
   const library=await handleDjCloud(request,env);
-  return library??env.ASSETS.fetch(request);
+  if(library)return library;let assetRequest=request;if(isDjProdHome(request,env)){const h=new Headers(request.headers);for(const k of ['if-none-match','if-modified-since','range'])h.delete(k);assetRequest=new Request(request.url,{method:'GET',headers:h});}return decorateDjProductionHome(request,env,await env.ASSETS.fetch(assetRequest));
 }};
 
