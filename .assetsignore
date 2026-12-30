@@ -106,3 +106,7 @@ dj-cloud-preview-home.test.mjs
 # QA-only race tests
 autodj-switch-ui.test.cjs
 cb-radio-call-race.test.cjs
+
+# Drive master catalogue provider: server-only, never static assets
+dj-drive-provider.mjs
+dj-drive-runtime.mjs

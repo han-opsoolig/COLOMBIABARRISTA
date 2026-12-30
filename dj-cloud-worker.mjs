@@ -1,5 +1,7 @@
 import {uploadRpc} from './dj-cloud-upload-rpc.mjs';
 import {authUpload} from './dj-cloud-upload-worker.mjs';
+import {createDriveRuntime} from './dj-drive-runtime.mjs';
+import {handleDriveAudio,publicDriveTrack} from './dj-drive-provider.mjs';
 // Cloudflare Worker module. Keep outside static assets; default disabled.
 import {djEnvironment,djIsProduction,djUploadPrefix,djReleaseAllowed} from './dj-cloud-environment.mjs';
 const BASE='/api/dj/cloud';
@@ -43,6 +45,14 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   if(url.search)return status({status:'invalid_request'},400);
   const token=request.headers.get('authorization')||'';
   if(!tokenPattern.test(token))return status({status:'authentication_required'},401);
+  const driveRequested=env.CB_DJ_DRIVE_ENABLED==='1';
+  let driveRuntime=null;
+  if(driveRequested){try{driveRuntime=createDriveRuntime(env,fetchFn);}catch{/* do not expose provider internals */}}
+  if(/^\/api\/dj\/cloud\/drv_[A-Za-z0-9_-]{43}\/audio$/.test(url.pathname)){
+    if(!driveRequested)return status({status:'not_found'},404);
+    if(!driveRuntime)return status({status:'media_unavailable'},503);
+    return await handleDriveAudio(request,env,driveRuntime.provider,{fetchFn,authorizeCatalog:driveRuntime.authorizeCatalog});
+  }
   const bucket=env.CB_DJ_PRIVATE_MEDIA;
   if(!djReleaseAllowed(env)||env.CB_DJ_CLOUD_ENABLED!=='1'||typeof bucket?.head!=='function'||typeof bucket?.get!=='function')return unavailable();
   const apiKey=env.SUPABASE_PUBLISHABLE_KEY;
@@ -75,10 +85,24 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
     }catch(e){if(prod)return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();/* staging approved catalogue remains available */}
   }
   if(prod&&env.CB_DJ_UPLOAD_ENABLED==='1'&&env.CB_DJ_STORAGE_ISOLATION_CONFIRMED==='1'&&!dynamicReady)return unavailable();
-  if(!entries&&!dynamicReady)return unavailable();
+  let driveRows=[],driveStatus=driveRequested?'unavailable':'disabled';
+  if(url.pathname===BASE&&driveRuntime){
+    try{
+      const session=prod?prodSession:await authUpload(request,env,fetchFn);
+      if(await driveRuntime.authorizeCatalog(session)!==true)return status({status:'forbidden'},403);
+      driveRows=await driveRuntime.provider.catalog(session);driveStatus='available';
+    }catch(e){if(e?.code===401)return status({status:'authentication_required'},401);if(e?.code===403)return status({status:'forbidden'},403);}
+  }
+  if(!entries&&!dynamicReady&&driveStatus!=='available')return unavailable();
   const all=entries||new Map();
   for(const [k,x] of dynamic)if(!all.has(k))all.set(k,x);
-  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist,reviewStatus,localOnly})=>(prod||qaOwn)?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}))});
+  if(url.pathname===BASE){
+    // Drive is master: hide a previous private derivative only if its SHA was explicitly linked to a currently accessible Drive original.
+    const linked=new Set(driveRows.map(x=>x.legacyDerivativeSha256).filter(x=>/^[a-f0-9]{64}$/.test(x||'')));
+    const tracks=[...all.values()].filter(x=>!x.sha256||!linked.has(x.sha256)).map(({id,title,artist,reviewStatus,localOnly})=>(prod||qaOwn)?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}));
+    if(driveRequested)return status({status:'ok',driveStatus,tracks:[...driveRows.map(publicDriveTrack),...tracks].slice(0,60)});
+    return status({status:'ok',tracks});
+  }
   const match=url.pathname.slice(BASE.length).match(/^\/([a-zA-Z0-9_-]{8,50})\/audio$/);
   const x=match&&all.get(match[1]);
   if(!x)return status({status:'not_found'},404);
