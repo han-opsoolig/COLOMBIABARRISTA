@@ -30,11 +30,11 @@ export async function authUpload(request,env,fetchFn=fetch,{allowAdminReview=fal
  const root=context.root,qa=env.CB_DJ_ENV==='staging',tag=(name)=>qa?name:'unavailable';
  const headers={authorization:t,apikey:env.SUPABASE_PUBLISHABLE_KEY};
  if(!/^sb_publishable_[a-zA-Z0-9_-]{12,256}$/.test(headers.apikey||''))throw fail(503,tag('qa_key_unconfigured'));
- let r;try{r=await fetchFn(root+'/rest/v1/rpc/cb_staff_me',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)});}catch{throw fail(503,tag('qa_role_transport'));}
+ let r;try{r=await fetchFn(root+'/rest/v1/rpc/cb_staff_me',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(4000)});}catch{throw fail(503,tag('qa_role_transport'));}
  if(r.status===401)throw fail(401,'authentication_required');if(r.status===403)throw fail(403,'forbidden');if(!r.ok)throw fail(503,tag('qa_role_http'));
  let ar;try{ar=await r.json();}catch{throw fail(503,tag('qa_role_shape'));}const role=Array.isArray(ar)&&ar.length===1?ar[0]:null;
  if(!role||typeof role.is_admin!=='boolean'||typeof role.is_dj!=='boolean'||(!role.is_dj&&!(allowAdminReview&&djIsProduction(env)&&role.is_admin)))throw fail(403,'forbidden');
- let u;try{u=await fetchFn(root+'/auth/v1/user',{method:'GET',headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000)});}catch{throw fail(503,tag('qa_identity_transport'));}
+ let u;try{u=await fetchFn(root+'/auth/v1/user',{method:'GET',headers,redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(4000)});}catch{throw fail(503,tag('qa_identity_transport'));}
  if(u.status===401)throw fail(401,'authentication_required');if(!u.ok)throw fail(503,tag('qa_identity_http'));
  let verified;try{verified=await u.json();}catch{throw fail(503,tag('qa_identity_shape'));}if(typeof verified?.id!=='string'||!validUuid.test(verified.id)||!verified.email_confirmed_at||verified.is_anonymous===true)throw fail(403,'forbidden');
  return {uid:verified.id.toLowerCase(),isDJ:role.is_dj,isAdmin:role.is_admin,token:t};

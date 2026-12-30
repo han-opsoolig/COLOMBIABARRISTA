@@ -10,7 +10,7 @@ export function uploadRpc(env,fetchFn=fetch){
  if(typeof key!=='string'||!/^[A-Za-z0-9_-]{43,128}$/.test(key)||!/^sb_publishable_[A-Za-z0-9_-]{12,256}$/.test(env.SUPABASE_PUBLISHABLE_KEY||''))return null;
  async function call(session,action,data={}){
   let r;
-  try{r=await fetchFn(RPC,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000),
+  try{r=await fetchFn(RPC,{method:'POST',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(4000),
    headers:{authorization:session.token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','x-cb-dj-gateway':key},body:JSON.stringify({p_action:action,p_data:data})});}catch{throw err(503,tag('qa_rpc_transport'));}
   if(r.status===401)throw err(401,'authentication_required');if(r.status===403)throw err(403,'forbidden');if(!r.ok)throw err(503,tag('qa_rpc_http'));
   let v;try{v=await r.json();}catch{throw err(503,tag('qa_rpc_shape'));}if(!v||typeof v!=='object'||Array.isArray(v))throw err(503,tag('qa_rpc_shape'));

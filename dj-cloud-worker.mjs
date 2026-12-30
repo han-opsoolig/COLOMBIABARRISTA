@@ -48,7 +48,7 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   const apiKey=env.SUPABASE_PUBLISHABLE_KEY;
   if(typeof apiKey!=='string'||!/^sb_publishable_[a-zA-Z0-9_-]{12,256}$/.test(apiKey))return unavailable();
   try{
-    const role=await fetchFn(context.root+'/rest/v1/rpc/cb_staff_me',{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4000),
+    const role=await fetchFn(context.root+'/rest/v1/rpc/cb_staff_me',{method:'POST',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(4000),
       headers:{Authorization:token,apikey:apiKey,'Content-Type':'application/json'},body:'{}'});
     if(role.status===401)return status({status:'authentication_required'},401);
     if(role.status===403)return status({status:'forbidden'},403);
