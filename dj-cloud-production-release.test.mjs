@@ -27,3 +27,12 @@ test('Workers compatibility: manual redirects deny without forwarding identity o
  const cloud=await handleDjCloud(req(),env,{fetchFn:redirected});assert.equal((await cloud.json()).status,'unavailable');assert.equal(calls,1);
  const upload=await handleUpload(new Request(prod+BASE,{headers:{authorization:token}}),env,{fetchFn:redirected,db:{}});assert.equal(upload.status,503);assert.equal(calls,2);
 });
+test('staging-only own pending prelisten uses existing owner-scoped list RPC and local-only marker',async()=>{
+ const stageEnv={...env,CB_DJ_ENV:'staging',CB_DJ_OWN_PREVIEW_ENABLED:'1',CB_DJ_R2_PREFIX:'dj-approved-stage/'};
+ let actions=[],objectKey;
+ const fetchFn=async(url,opt)=>{assert.ok(url.startsWith('https://gltchebgbopeppejhevi.supabase.co/'));if(url.endsWith('cb_staff_me'))return Response.json([{is_admin:false,is_dj:true}]);if(url.endsWith('/auth/v1/user'))return Response.json({id:uid,email_confirmed_at:'2026-01-01'});const a=JSON.parse(opt.body).p_action;actions.push(a);assert.equal(a,'list_self');return Response.json({ok:true,value:[{...rows[1],status:'pending_review'},{...rows[0],status:'rejected'}]})};
+ const e={...stageEnv,CB_DJ_PRIVATE_MEDIA:{...bucket,head:async k=>{objectKey=k;return bucket.head(k)}}};
+ const got=await (await handleDjCloud(req('',stage),e,{fetchFn})).json();
+ assert.equal(got.tracks.length,1);assert.equal(got.tracks[0].localOnly,true);assert.equal(got.tracks[0].reviewStatus,'pending_review');assert.ok(!('key'in got.tracks[0]));
+ assert.equal((await handleDjCloud(req('/'+pending+'/audio',stage),e,{fetchFn})).status,200);assert.equal(objectKey,'dj-staging/'+uid+'/'+pending+'.blob');assert.deepEqual(actions,['list_self','list_self']);
+});

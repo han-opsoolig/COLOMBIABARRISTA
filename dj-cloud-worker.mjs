@@ -56,7 +56,7 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
     const got=await role.json();
     if(!Array.isArray(got)||got.length!==1||!(typeof got[0]?.is_admin==='boolean'&&got[0]?.is_dj===true))return status({status:'forbidden'},403);
   }catch{return unavailable();}
-  const prod=djIsProduction(env),prefix=djUploadPrefix(env);let prodDb=null,prodSession=null;
+  const prod=djIsProduction(env),prefix=djUploadPrefix(env),qaOwn=env.CB_DJ_ENV==='staging'&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1';let prodDb=null,prodSession=null;
   if(prod){try{prodDb=uploadRpc(env,fetchFn);if(!prodDb)return unavailable();prodSession=await authUpload(request,env,fetchFn);if(await prodDb.authorizeCatalog(prodSession)!==true)return status({status:'forbidden'},403);}catch(e){return e?.code===401?status({status:'authentication_required'},401):e?.code===403?status({status:'forbidden'},403):unavailable();}}
   const entries=manifest(env);
   // The legacy, approved-only catalogue stays intact. New records come from the
@@ -66,7 +66,7 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
     try{
       const db=prod?prodDb:uploadRpc(env,fetchFn);
       if(db){const session=prod?prodSession:await authUpload(request,env,fetchFn);
-        const ownPreview=prod&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1';const rows=ownPreview?await db.previewOwn(session):await db.approved(session);
+        const ownPreview=(prod&&env.CB_DJ_OWN_PREVIEW_ENABLED==='1')||qaOwn;const rows=ownPreview?(prod?await db.previewOwn(session):await db.listSelf(session)):await db.approved(session);
         if(Array.isArray(rows)){dynamicReady=true;for(const x of rows.slice(0,60)){
           if(!x||!idPattern.test(x.id||'')||!(x.status==='approved_local_playback'||ownPreview&&x.status==='pending_review')||!['mp3','wav'].includes(x.format)||typeof x.title!=='string'||typeof x.artist!=='string'||!Number.isSafeInteger(x.size)||x.size<1||x.size>MAX||!(/^[0-9a-f]{64}$/.test(x.sha256||'')))continue;
           dynamic.set(x.id,{id:x.id,title:x.title.slice(0,120),artist:x.artist.slice(0,100),key:prefix+session.uid+'/'+x.id+'.blob',mime:MIMES[x.format],sha256:x.sha256,size:x.size,reviewStatus:x.status,localOnly:x.status==='pending_review'});
@@ -78,7 +78,7 @@ export async function handleDjCloud(request,env,{fetchFn=fetch}={}) {
   if(!entries&&!dynamicReady)return unavailable();
   const all=entries||new Map();
   for(const [k,x] of dynamic)if(!all.has(k))all.set(k,x);
-  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist,reviewStatus,localOnly})=>prod?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}))});
+  if(url.pathname===BASE)return status({status:'ok',tracks:[...all.values()].map(({id,title,artist,reviewStatus,localOnly})=>(prod||qaOwn)?({id,title,artist,reviewStatus:reviewStatus||'approved_local_playback',localOnly:!!localOnly}):({id,title,artist}))});
   const match=url.pathname.slice(BASE.length).match(/^\/([a-zA-Z0-9_-]{8,50})\/audio$/);
   const x=match&&all.get(match[1]);
   if(!x)return status({status:'not_found'},404);

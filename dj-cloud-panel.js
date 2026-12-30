@@ -68,7 +68,7 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
   if(!active)return;
   const gen=++epoch;clear();
   const head=e('h3','Biblioteca privada de la emisora');
-  const label=e('p',prod?'Biblioteca privada: lo pendiente se escucha solo en ensayo local; emisión exige autorización independiente.':'Carga pistas autorizadas; emisión únicamente con permiso vigente del servidor.');
+  const label=e('p',(prod||lab)?'Biblioteca privada: lo pendiente se escucha solo en ensayo local; emisión exige autorización independiente.':'Carga pistas autorizadas; emisión únicamente con permiso vigente del servidor.');
   const state=e('p','Consultando biblioteca…');state.setAttribute('role','status');root.append(head,label,state);
   if(uploadEnabled===true)uploadForm(gen);
   const catalog=new AbortController();pending.add(catalog);
@@ -77,8 +77,8 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
    const body=await response.json().catch(()=>null);
    if(!active||gen!==epoch)return;
    if(!response.ok||!body||body.status!=='ok'||!Array.isArray(body.tracks)){state.textContent='Biblioteca privada no disponible. Intenta más tarde.'+diagnostic(response,body);return;}
-   const tracks=body.tracks.slice(0,60).filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim()&&(!prod||((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false))));
-   if(!tracks.length){state.textContent=prod?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
+   const tracks=body.tracks.slice(0,60).filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim()&&(!(prod||lab)||((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false))));
+   if(!tracks.length){state.textContent=(prod||lab)?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
    state.textContent='Elige un disco para cargar una pista; no se reproduce automáticamente.';
    const list=document.createElement('ul'),filter=document.createElement('input'),count=e('output','');filter.type='search';filter.maxLength=120;filter.placeholder='Buscar título o artista';filter.setAttribute('aria-label','Buscar pistas privadas aprobadas');const rows=[];root.append(filter,count);
    async function loadDeck(deck,id,button){
@@ -97,7 +97,7 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
     for(const deck of ['A','B']){const btn=e('button','Cargar en '+deck);btn.type='button';btn.className='cb-action';btn.setAttribute('aria-label','Cargar '+track.title.slice(0,120)+' en disco '+deck);btn.addEventListener('click',()=>loadDeck(deck,track.id,btn).catch(()=>{}));row.append(btn);}
     list.append(row);rows.push({node:row,text:(track.title+' '+(typeof track.artist==='string'?track.artist:'')).toLowerCase()});
    }
-   root.append(list);const apply=()=>{if(!active||gen!==epoch)return;const q=String(filter.value||'').toLowerCase().trim();let shown=0;for(const item of rows){item.node.hidden=!!q&&!item.text.includes(q);if(!item.node.hidden)shown++;}count.textContent=shown+' / '+rows.length+(prod?' pistas privadas':' pistas aprobadas');};filter.addEventListener('input',apply);apply();
+   root.append(list);const apply=()=>{if(!active||gen!==epoch)return;const q=String(filter.value||'').toLowerCase().trim();let shown=0;for(const item of rows){item.node.hidden=!!q&&!item.text.includes(q);if(!item.node.hidden)shown++;}count.textContent=shown+' / '+rows.length+((prod||lab)?' pistas privadas':' pistas aprobadas');};filter.addEventListener('input',apply);apply();
   }catch{
    if(active&&gen===epoch&&!catalog.signal.aborted)state.textContent='Biblioteca privada aún no disponible desde la cabina.';
   }finally{pending.delete(catalog);}

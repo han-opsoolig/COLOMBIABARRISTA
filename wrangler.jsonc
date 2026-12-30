@@ -49,6 +49,7 @@
       "CB_DJ_R2_PREFIX": "dj-approved-stage/",
       "CB_DJ_TRACK_CATALOG": "[]",
       "CB_DJ_UPLOAD_ENABLED": "1",
+      "CB_DJ_OWN_PREVIEW_ENABLED": "1",
       "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "1",
       "CB_DJ_REVIEW_ENABLED": "0",
       "CB_RADIO_CALL_ENABLED": "0",
