@@ -100,7 +100,7 @@ jobs:
           node --check ayuda.js
           node --check cabina.js
           node --check dj-pro-engine.js
-          node --test cb-portada-nacional.test.cjs test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-cloud-upload-panel.test.cjs dj-cloud-upload-worker.test.mjs dj-cloud-upload-rpc.test.mjs dj-stage-auth.test.cjs dj-pro-engine.test.cjs game-profile-worker.test.mjs aggregate-worker.test.mjs stadium-media-worker.test.mjs ball-collection-worker.test.mjs museum-auth-jwks.test.mjs max-home-activation.test.mjs max-ux.test.mjs
+          node --test cb-portada-nacional.test.cjs test-dj-roles.cjs dj-cloud-panel.test.cjs dj-cloud-worker.test.mjs dj-cloud-upload-panel.test.cjs dj-cloud-upload-worker.test.mjs dj-cloud-upload-rpc.test.mjs dj-stage-auth.test.cjs cb-dj-live-worklet.test.cjs cb-dj-wav.test.cjs server/cb08-live/live.test.mjs server/cb08-live/azura-autodj.test.mjs dj-pro-engine.test.cjs game-profile-worker.test.mjs aggregate-worker.test.mjs stadium-media-worker.test.mjs ball-collection-worker.test.mjs museum-auth-jwks.test.mjs max-home-activation.test.mjs max-ux.test.mjs
       - name: Probar editor y patrocinadores con base y usuarios sintéticos
         shell: bash
         working-directory: qa/portal

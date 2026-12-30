@@ -1,0 +1,59 @@
+(() => {'use strict';
+const BASE='/api/dj/live',KNOWN=new Set(['auto','live','connecting','off','unknown']),ID=/^[A-Za-z0-9_-]{8,80}$/;
+function mount(root,{client,userId,studio,onRevoked=()=>{},fetcher=fetch}){
+ const q=id=>root.querySelector('#'+id),start=q('dj-live-start'),stop=q('dj-live-stop'),status=q('dj-live-status'),rights=q('dj-live-rights'),badge=q('dj-live-badge'),auto=q('dj-activate-auto'),toggle=q('dj-mode-toggle');
+ if(!start||!stop||!status||!rights||!badge||!auto||!toggle||!client?.auth?.getSession||!studio?.prepareBroadcast)throw Error('Emisión no disponible');
+ let active=true,lease=null,tap=null,seq=0,generation=0,busy=false,chunkBusy=false,pollBusy=false,poll=null,grant=null,confirmed=null,requests=new Set(),playlistRevision=null,autoTransition=false,transitionAudioLost=false;
+ const validGrant=g=>g&&Array.isArray(g.sourceIds)&&g.sourceIds.length<=200&&g.sourceIds.every(x=>ID.test(x))&&typeof g.approvalRevision==='string'&&g.approvalRevision.length>0&&g.approvalRevision.length<=100&&typeof g.microphone==='boolean';
+ function show(msg){status.textContent=msg;badge.textContent=confirmed?.mode==='live'&&confirmed.ownLease===true&&confirmed.leaseId===lease&&lease?'EN VIVO · CONFIRMADO':'NO ESTÁ AL AIRE';start.disabled=!active||busy||autoTransition||!!lease||!grant||!rights.checked||!confirmed||['live','connecting','unknown'].includes(confirmed.mode);stop.disabled=!active||busy||!lease;const ownLive=confirmed?.mode==='live'&&confirmed.ownLease===true&&confirmed.leaseId===lease&&!!lease,autoReady=confirmed?.mode==='auto'&&confirmed.autoDjReady===true;const ball=q('dj-live-ball'),ballText=q('dj-live-ball-text');if(ball)ball.dataset.live=ownLive?'1':'0';if(ballText){const label=ownLive?'EN VIVO · confirmado':autoReady?'AutoDJ · balón apagado':'Sin emisión propia confirmada';if(ballText.textContent!==label)ballText.textContent=label;}auto.disabled=!active||busy||autoTransition||!playlistRevision||!confirmed||autoReady||(['live','connecting'].includes(confirmed.mode)&&!ownLive);toggle.disabled=!active||busy||autoTransition||(!ownLive&&!autoReady)||(ownLive?auto.disabled:start.disabled);toggle.setAttribute('aria-checked',String(autoReady));toggle.textContent=autoTransition?'Conmutando…':autoReady?'AutoDJ ON':ownLive?'AutoDJ OFF':'AutoDJ sin confirmar';}
+ function describe(s){if(!s||!KNOWN.has(s.mode))return 'Estado de emisión sin confirmar.';if(s.mode==='live'){if(s.ownLease===true&&s.leaseId===lease&&lease)return 'EN VIVO · señal confirmada por servidor.';return 'La emisora tiene otra sesión en directo; esta mesa no está al aire.';}if(s.mode==='auto'&&s.autoDjReady===true)return 'AutoDJ · rotación confirmada.';if(s.mode==='off'||s.mode==='auto'&&s.autoDjReady!==true)return 'SIN PROGRAMA · AutoDJ no confirmado.';if(s.mode==='connecting')return 'Conectando · todavía no está al aire.';return 'Estado de emisión sin confirmar.';}
+ async function request(path,{method='GET',body,headers={},gen=generation,cleanup=false,timeout=1900}={}){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);requests.add(ctl);
+  try{const {data,error}=await client.auth.getSession();const session=data?.session;if(error||session?.user?.id!==userId||session.user.is_anonymous||!session.access_token||(!cleanup&&(!active||gen!==generation)))throw Error('Sesión no disponible');const res=await fetcher(path==='/api/dj/autodj/activate'?path:BASE+path,{method,body,signal:ctl.signal,headers:{Authorization:'Bearer '+session.access_token,...headers},credentials:'omit',redirect:'error',cache:'no-store',mode:'same-origin'});if(res.status===401||res.status===403){if(!cleanup)onRevoked();throw Error('Acceso DJ revocado');}if(!res.ok)throw Error('Servicio no confirmado');const dataOut=await res.json();if(!cleanup&&(!active||gen!==generation))throw Error('Operación cancelada');return dataOut;}finally{clearTimeout(timer);requests.delete(ctl);}
+ }
+ async function disconnect(message='Comprobando retorno a AutoDJ…',dispose=false){
+  const old=lease;lease=null;grant=null;confirmed=null;autoTransition=false;transitionAudioLost=false;const gen=++generation;busy=true;chunkBusy=false;for(const c of requests)c.abort();requests.clear();tap?.close();tap=null;studio.closeBroadcast();show(message);
+  try{if(old)await request('/stop',{method:'POST',body:JSON.stringify({leaseId:old}),headers:{'Content-Type':'application/json'},cleanup:true,timeout:2800});}catch{/* backend lease expiry is authoritative; no claim of success */}
+  if(gen!==generation)return;busy=false;if(!dispose&&active){show('Emisión local detenida; verificando señal…');await refresh();}else show('Mesa cerrada; señal no confirmada.');
+ }
+ async function refresh(){
+  if(!active||busy||autoTransition||pollBusy)return;pollBusy=true;const gen=generation;
+  try{const s=await request('/status',{gen});if(!active||gen!==generation||autoTransition)return;if(!KNOWN.has(s?.mode)||typeof s.ownLease!=='boolean')throw Error('Estado inválido');grant=validGrant(s.authorization)?s.authorization:null;
+   if(lease&&(!s.ownLease||s.leaseId!==lease||s.mode==='off'||s.mode==='unknown'||s.mode==='auto')){void disconnect('Se perdió la confirmación de la sesión. Deteniendo…');return;}
+   if(!lease&&s.ownLease===true){grant=null;confirmed=null;show('Ya existe una sesión activa en otra pestaña. Espera su cierre.');return;}
+   confirmed=s;show(describe(s));
+  }catch{if(active&&gen===generation){grant=null;confirmed=null;if(lease)void disconnect('Estado no confirmado. Deteniendo por seguridad…');else show('Servicio de emisión no disponible.');}}finally{pollBusy=false;}
+ }
+ async function chunk(buffer){
+  if(!active||!lease||busy||chunkBusy||!(buffer instanceof ArrayBuffer)||buffer.byteLength!==192000){if(lease)void disconnect('Flujo de audio interrumpido.');return;}
+  chunkBusy=true;const gen=generation,owned=lease,expected=seq+1;
+  try{const res=await request('/'+owned+'/chunk',{method:'POST',body:buffer,headers:{'Content-Type':'application/octet-stream','X-CB-Sequence':String(seq)},gen,timeout:1800});if(gen!==generation||lease!==owned)return;if(res?.nextSeq!==expected||res.ownLease!==true||!['connecting','live'].includes(res.mode))throw Error('Confirmación de audio inválida');seq=expected;tap?.ack();}
+  catch{if(active&&gen===generation){if(autoTransition){transitionAudioLost=true;tap?.close();tap=null;studio.closeBroadcast();show('Esperando confirmación del cambio; captura local detenida.');}else void disconnect('Se perdió el envío de audio. No se reintenta un bloque ambiguo.');}}
+  finally{if(gen===generation)chunkBusy=false;}
+ }
+ async function begin(){
+  if(start.disabled||!active||!grant||busy||autoTransition||lease)return;
+  const g=grant,gen=++generation;busy=true;confirmed=null;show('Preparando el bus de emisión autorizado…');
+  try{const manifest=studio.broadcastManifest(g);const prepared=await studio.prepareBroadcast({grant:g,manifest,onChunk:chunk,onError:()=>void disconnect('Audio saturado o interrumpido. Deteniendo…')});if(!active||gen!==generation){prepared.close();throw Error('Operación cancelada');}tap=prepared;
+   const r=await request('/start',{method:'POST',body:JSON.stringify({codec:'pcm_s16le',sampleRate:48000,channels:2,sourceIds:manifest.sourceIds,approvalRevision:g.approvalRevision,microphone:manifest.microphone}),headers:{'Content-Type':'application/json'},gen,timeout:2800});
+   if(!r||!ID.test(r.leaseId||'')||r.uploadUrl!==BASE+'/'+r.leaseId+'/chunk'||r.mode!=='connecting'||r.ownLease!==true||r.chunkBytes!==192000||r.chunkMs!==1000||r.nextSeq!==0)throw Error('Contrato de emisión inválido');
+   lease=r.leaseId;seq=0;busy=false;tap.start();show('Conectando · todavía no está al aire.');void refresh();
+  }catch{if(active&&gen===generation)await disconnect('No se pudo iniciar la emisión autorizada.');}
+ }
+ async function activateAuto(){
+  if(auto.disabled||!active||!playlistRevision||busy||autoTransition)return;
+  const revision=playlistRevision,old=lease,gen=generation;autoTransition=true;transitionAudioLost=false;confirmed=null;show('Verificando lista y cambio de señal al AutoDJ…');
+  try{const r=await request('/api/dj/autodj/activate',{method:'POST',body:JSON.stringify({revision,...(old?{leaseId:old}:{})}),headers:{'Content-Type':'application/json'},gen,timeout:10000});
+   if(!active||gen!==generation)return;if(r?.status!=='ok'||r.mode!=='auto'||r.autoDjReady!==true||r.ownLease!==false)throw Error('No se confirmó AutoDJ');
+   ++generation;lease=null;grant=null;autoTransition=false;transitionAudioLost=false;chunkBusy=false;for(const ctl of requests)ctl.abort();requests.clear();tap?.close();tap=null;studio.closeBroadcast();confirmed=r;show('AutoDJ ON · señal automática confirmada.');void refresh();
+  }catch{if(active&&gen===generation){autoTransition=false;confirmed=null;if(transitionAudioLost){void disconnect('Cambio no confirmado y audio interrumpido. Deteniendo…');return;}show('Cambio a AutoDJ no confirmado; consultando señal actual.');void refresh();}}
+ }
+ const toggleMode=()=>{if(toggle.disabled)return;if(confirmed?.mode==='auto'&&confirmed.autoDjReady===true)void begin();else if(confirmed?.mode==='live'&&confirmed.ownLease===true)void activateAuto();};
+ auto.addEventListener('click',activateAuto);toggle.addEventListener('click',toggleMode);
+ start.addEventListener('click',begin);const end=()=>void disconnect();stop.addEventListener('click',end);const change=()=>{if(!rights.checked&&(lease||busy))void disconnect('Autorización retirada.');else show(describe(confirmed));};rights.addEventListener('change',change);
+ const hide=()=>{if(document.hidden&&(lease||busy||autoTransition))void disconnect('Mesa en segundo plano; emisión detenida por seguridad.');};const pagehide=()=>{if(lease||busy||autoTransition)void disconnect('Página cerrada.');};document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',pagehide);
+ poll=setInterval(()=>{if(!document.hidden)void refresh();},5000);show('Verificando permiso y estado de la emisora…');void refresh();
+ return Object.freeze({setPlaylistRevision(value){playlistRevision=typeof value==='string'&&value.length>0&&value.length<=100?value:null;if(!busy&&!autoTransition)show(describe(confirmed));},destroy(){if(!active)return;active=false;clearInterval(poll);start.removeEventListener('click',begin);stop.removeEventListener('click',end);auto.removeEventListener('click',activateAuto);toggle.removeEventListener('click',toggleMode);rights.removeEventListener('change',change);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',pagehide);rights.checked=false;void disconnect('Mesa cerrada.',true);},refresh});
+}
+window.CBDjLive=Object.freeze({mount});
+})();

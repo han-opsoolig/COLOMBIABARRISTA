@@ -86,3 +86,10 @@ CB-DJ-UPLOAD-QA.md
 dj-cloud-environment.mjs
 
 cb-dj-staging-baseline.sql
+
+# CB08 server bridge, review SQL and synthetic QA (never served)
+server/cb08-live/
+cb-dj-live-worklet.test.cjs
+dj-stage-auth.test.cjs
+
+cb-dj-wav.test.cjs

@@ -37,7 +37,7 @@ function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
 }
 
-let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null,djCloud=null;
+let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null,djCloud=null,djLive=null,djAutoDJ=null;
 function el(id){return document.getElementById(id);}
 function changeAccountRadio(active){
     el('account-radio-enabled').checked=active;
@@ -199,8 +199,6 @@ function clearRole(){
     window.CBMemberHome?.clear();
     renderMemberClub(null,false);
     clearRehearsalMount();
-    el('dj-web-frame').replaceChildren();
-    el('dj-web-open').disabled=false;
     el('dj-rehearsal').open=false;
     const conversation=el('chat-en-vivo');
     if(conversation)el('listener-chat-slot').append(conversation);
@@ -217,6 +215,8 @@ function clearRole(){
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){
+    const auto=djAutoDJ;djAutoDJ=null;try{auto?.destroy();}catch{}
+    const live=djLive;djLive=null;try{live?.destroy();}catch{}
     const optional=djCloud;
     djCloud=null;
     try{optional?.destroy();}catch{}
@@ -228,7 +228,7 @@ function clearRehearsalMount(){
 function syncDjLibrary(){
     const library=el('dj-cloud-library');
     try{
-        djCloud?.setAccess(!!(library.open&&!library.hidden&&el('dj-rehearsal').open&&
+        djCloud?.setAccess(!!(!library.hidden&&el('dj-rehearsal').open&&
             !el('cabina-dj').hidden&&canDj()&&currentAccount&&rehearsal));
     }catch{
         const optional=djCloud;
@@ -254,11 +254,14 @@ function mountRehearsal(){
         root.replaceChildren(message,retry);
         return;
     }
+    try{if(el('dj-en-vivo').dataset.liveEnabled==='1'&&window.CBDjLive?.mount)djLive=window.CBDjLive.mount(cabin,{client:authClient,studio:rehearsal,userId:currentAccount,onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-live-status').textContent='Servicio no disponible';}
+    try{if(el('dj-programar')?.dataset.autodjEnabled==='1'&&window.CBDjAutoDJ?.mount)djAutoDJ=window.CBDjAutoDJ.mount(cabin,{client:authClient,userId:currentAccount,onRevision:value=>djLive?.setPlaylistRevision(value),onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-program-status').textContent='Programación no disponible';}
     const library=el('dj-cloud-library');
     if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
     try{
         djCloud=window.CBDjCloud.mount(el('dj-cloud-mount'),{client:authClient,studio:rehearsal,userId:currentAccount,uploadEnabled:library.dataset.uploadEnabled==='1'});
-        el('dj-cloud-library').hidden=false;
+        library.hidden=false;
+        const add=root.querySelector('#dj-add-cloud');if(add){add.disabled=library.dataset.uploadEnabled!=='1';add.addEventListener('click',()=>{library.open=true;syncDjLibrary();library.scrollIntoView({block:'nearest'});});}
         syncDjLibrary();
     }catch{
         const optional=djCloud;
@@ -268,8 +271,8 @@ function mountRehearsal(){
     }
 }
 function toggleRehearsal(){
-    if(el('dj-rehearsal').open&&!rehearsal)mountRehearsal();
-    else syncDjLibrary();
+    if(!el('dj-rehearsal').open){clearRehearsalMount();return;}
+    if(!rehearsal)mountRehearsal();else syncDjLibrary();
 }
 function openAccountView(id,force){
     if(!force && location.hash && !['#auth-section',...privateViews].includes(location.hash))return;
@@ -287,8 +290,9 @@ function selectStaffPanel(wantCabina){
     el('panel-admin').hidden=wantCabina;
     if(!wantCabina){
         clearRehearsalMount();
-        el('dj-web-frame').replaceChildren();el('dj-web-open').disabled=false;el('dj-rehearsal').open=false;
+        el('dj-rehearsal').open=false;
     }else{
+        el('dj-rehearsal').open=true;mountRehearsal();
         window.dispatchEvent(new Event('cb-radio-refresh'));
     }
     openAccountView(wantCabina?'cabina-dj':'panel-admin',true);
@@ -347,6 +351,7 @@ function showAccountRole(role,move){
             openAccountView(accountView(),true);
         }
     }
+    if(dj&&!el('cabina-dj').hidden){el('dj-rehearsal').open=true;mountRehearsal();}
     if(valid)syncAccountLocation();
 }
 async function confirmRole(userId,marker,force=false){
@@ -434,16 +439,6 @@ el('account-radio-enabled').addEventListener('change',async event=>{
     }catch{
         if(owner===currentAccount){changeAccountRadio(!active);el('account-radio-status').textContent='No se guardó la preferencia. Inténtalo de nuevo.';}
     }finally{b.disabled=false;}
-});
-el('dj-web-open').addEventListener('click',()=>{
-    if(!canDj())return;
-    const frame=document.createElement('iframe');
-    frame.title='Consola Web DJ de AzuraCast';
-    frame.src='https://radio.colombiabarrista.com.co/public/colombiabarrista/dj';
-    frame.allow='microphone';
-    frame.referrerPolicy='strict-origin-when-cross-origin';
-    el('dj-web-frame').replaceChildren(frame);
-    el('dj-web-open').disabled=true;
 });
 el('dj-rehearsal').addEventListener('toggle',toggleRehearsal);
 el('dj-cloud-library').addEventListener('toggle',syncDjLibrary);

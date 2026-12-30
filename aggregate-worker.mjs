@@ -6,6 +6,7 @@ export {ColombiaBarristaGameDeviceRegistry} from './game-profile-worker.mjs';
 import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
 import {handleUpload} from './dj-cloud-upload-worker.mjs';
+import {handleDjLive} from './server/cb08-live/dj-live-worker.mjs';
 
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
 const PAIRS={page_view:['home','game','culture'],game_click:['home','culture'],radio_start:['home']};
@@ -157,6 +158,9 @@ export default {async fetch(request,env) {
   if(stadium)return stadium;
   const response=await collector(request,env);
   if(response)return response;
+  // Live uses a named environment independent from the cloud-upload stage mode.
+  const live=await handleDjLive(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
+  if(live)return live;
   const upload=await handleUpload(request,env);
   if(upload)return upload;
   const library=await handleDjCloud(request,env);

@@ -775,35 +775,15 @@
             <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a><a class="cb-action pro-dj-link--secondary" href="#dj-rehearsal">Mesa de mezclas</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat y moderación</a>
           </nav>
         </header>
-        <section class="panel" id="dj-programar" aria-labelledby="dj-programar-title">
-          <h3 id="dj-programar-title">Programar la emisora · AutoDJ</h3>
-          <p>La lista habilitada en AzuraCast define lo que sale al aire para todos. Los oyentes reciben la misma señal; no escogen canciones en esta web.</p>
-          <ol>
-            <li>En Multimedia, sube solo pistas autorizadas y asígnalas a una lista.</li>
-            <li>En Listas y horarios, confirma que la lista esté habilitada y programada para la franja que quieres cubrir.</li>
-            <li>Si estás transmitiendo por Web DJ y quieres descansar, desconecta tu sesión de locutor después de comprobar la rotación. AutoDJ retoma la señal si ya tiene una lista activa para ese horario.</li>
-          </ol>
-          <p>Necesitas una cuenta de AzuraCast con acceso a la emisora y permiso <strong>Manage Station Media</strong>. El rol DJ del sitio no concede ese permiso.</p>
-          <p class="pro-dj-room-nav">
-            <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
-            <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
-          </p>
-        </section>
-        <section class="panel" id="dj-en-vivo" aria-labelledby="dj-en-vivo-title">
-            <h3 id="dj-en-vivo-title">Salir en vivo · Web DJ</h3>
-            <p>Úsalo solo para locución en directo. Abrir Web DJ no inicia la transmisión: conéctate allí con tu cuenta de locutor de AzuraCast.</p>
-            <button class="cb-action pro-dj-link--secondary" id="dj-web-open" type="button">Cargar Web DJ</button>
-            <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
-            <div id="dj-web-frame"></div>
-        </section>
-        <details id="dj-rehearsal">
-          <summary><span>Ensayo local opcional</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
-          <p>Los archivos que abres aquí suenan solo en tu equipo. Este ensayo no programa ni alimenta la señal de la emisora.</p>
-          <div id="dj-rehearsal-mount" aria-label="Consola de ensayo de dos decks"></div>
+        <section class="panel" id="dj-en-vivo" aria-labelledby="dj-en-vivo-title" data-live-enabled="0"><h3 id="dj-en-vivo-title">Control de emisión</h3><p id="dj-live-status" role="status" aria-live="polite">Estado de emisión sin confirmar.</p><label class="pro-dj-check"><input id="dj-live-rights" type="checkbox"> Confirmo que todo audio que emitiré tiene derechos de difusión autorizados.</label><div class="pro-dj-actions"><button class="cb-action" id="dj-live-start" type="button" disabled>Salir al aire</button><button class="cb-action pro-dj-link--secondary" id="dj-live-stop" type="button" disabled>Detener emisión (seguridad)</button><button id="dj-activate-auto" type="button" class="cb-action" disabled>Volver a AutoDJ</button></div><p class="pro-dj-note">La conexión usa tu misma sesión. No se muestra EN VIVO hasta recibir confirmación del servidor.</p></section>
+        <details id="dj-rehearsal" open>
+          <summary><span>Mesa Colombia Barrista · PRO</span><span id="dj-live-badge" class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
+          <p>Mezcla pistas autorizadas, micrófono y efectos. El bus principal solo se transmite después de confirmación.</p>
           <details id="dj-cloud-library" data-enabled="0" data-upload-enabled="0" class="pro-dj-cloud" hidden>
-            <summary>Biblioteca privada para ensayo</summary>
+            <summary>Agregar canción a la nube · Biblioteca privada A/B</summary>
             <div id="dj-cloud-mount"></div>
           </details>
+          <div id="dj-rehearsal-mount" aria-label="Mesa DJ de dos decks"></div>
         </details>
         <p><a href="#chat-en-vivo" class="cb-action pro-dj-link--secondary">Moderar el chat de la tribuna</a></p>
     </section>
@@ -970,12 +950,13 @@
     <template id="dj-template">
       <div class="pro-dj">
         <header class="pro-dj-console-head">
-          <div><p class="pro-dj-kicker">ESTUDIO LOCAL / 2 DECKS · NO ESTÁ AL AIRE</p><h3>Mesa Colombia Barrista · PRO</h3></div>
-          <button class="cb-action" id="enable" type="button">Activar audio</button>
+          <div><p class="pro-dj-kicker">ESTUDIO / 2 DECKS · MESA ÚNICA</p><h3>Mesa Colombia Barrista · PRO</h3></div>
+          <button class="cb-action" id="enable" type="button">Activar audio</button><button id="dj-add-cloud" type="button" class="cb-action" disabled>Agregar canción a la nube</button><button id="dj-autodj-open" class="cb-action" type="button" disabled>AutoDJ · elegir canciones</button><button id="dj-mode-toggle" type="button" role="switch" aria-checked="false" aria-label="AutoDJ activado" disabled>AutoDJ sin confirmar</button><span id="dj-live-ball" class="cb-dj-live-ball" data-live="0" role="status" aria-live="polite" aria-atomic="true"><span class="cb-dj-live-ball-disc"><img src="/cb-logo-oficial-340.webp" alt="" width="48" height="48" decoding="async"></span><span id="dj-live-ball-text">Sin emisión propia confirmada</span></span>
         </header>
+        <section class="panel" id="dj-programar" data-autodj-enabled="0" aria-labelledby="dj-programar-title"><h3 id="dj-programar-title">AutoDJ · programación</h3><div id="dj-autodj-editor" hidden><label for="dj-autodj-search">Buscar pistas aprobadas</label><input id="dj-autodj-search" type="search" maxlength="120"><label for="dj-autodj-available">Biblioteca aprobada</label><select id="dj-autodj-available"></select><button id="dj-autodj-add" type="button">Añadir a la lista</button><h4>Orden de reproducción</h4><ol id="dj-autodj-order" aria-label="Lista de reproducción ordenada"></ol><button id="dj-autodj-reload" type="button">Recargar lista guardada</button><button id="dj-autodj-done" class="cb-action" type="button" disabled>Terminado · guardar lista</button></div><p id="dj-program-status" role="status" aria-live="polite">Programación AutoDJ no habilitada.</p></section>
         <p id="message" class="pro-dj-status" role="status"></p>
-        <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Web DJ · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
-        <p id="dj-console-station" class="pro-dj-note">Estado de señal no confirmado.</p><p class="pro-dj-note">Las acciones al aire y AutoDJ conservan los permisos de AzuraCast. Esta mesa es de mezcla local: no inicia transmisión.</p>
+        <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Emisión · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
+        <p id="dj-console-station" class="pro-dj-note">Estado de señal no confirmado.</p><p class="pro-dj-note">La mesa se escucha localmente hasta confirmar la conexión de emisión. Las listas de ensayo no modifican AutoDJ.</p>
         <div class="mix pro-dj-decks" aria-label="Dos decks y mezclador">
           <section class="panel deck pro-dj-deck" id="deckA" aria-label="Deck A"></section>
           <section class="panel mixer pro-dj-mixer" aria-labelledby="pro-dj-mixer-title">
@@ -997,31 +978,32 @@
             </fieldset>
             <fieldset class="pro-dj-monitor">
               <legend>Salidas y CUE</legend>
-              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button></div>
-              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label>
+              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button><button id="split-output" type="button">Audífonos: A izquierda / B derecha</button><button id="split-system" type="button">Usar audífonos del sistema (Windows)</button><button id="split-stop" type="button" disabled>Salir de modo separado</button></div>
+              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label><label for="split-a-level">Audífono izquierdo · A<input id="split-a-level" type="range" min="0" max="100" value="75" disabled></label><label for="split-b-level">Audífono derecho · B<input id="split-b-level" type="range" min="0" max="100" value="75" disabled></label>
               <p id="output-status" role="status"></p>
-              <p class="pro-dj-note">Usa audífonos. Las salidas separadas dependen del dispositivo y del navegador.</p>
+              <p class="pro-dj-note">Usa audífonos estéreo. CUE escucha la mezcla seleccionada. Modo separado: A izquierda y B derecha antes del fader. Con una sola salida elegida se silencia el monitor principal del equipo sin cambiar emisión/grabación. Si no puedes escoger la salida, conecta y selecciona tus audífonos en Windows y usa «audífonos del sistema». Verifica físicamente ambos oídos.</p>
             </fieldset>
           </section>
           <section class="panel deck pro-dj-deck" id="deckB" aria-label="Deck B"></section>
         </div>
         <section class="panel pro-dj-instruments" aria-labelledby="pro-dj-instruments-title">
-          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">INSTRUMENTOS ORIGINALES / ENSAYO</p><h3 id="pro-dj-instruments-title">Pads, teclado y muestras</h3></div><label>Nivel de instrumentos<input id="instrument-level" type="range" min="0" max="100" value="38"></label></div>
+          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">INSTRUMENTOS ORIGINALES / EFECTOS</p><h3 id="pro-dj-instruments-title">Pads, teclado y muestras</h3></div><label>Nivel de instrumentos<input id="instrument-level" type="range" min="0" max="100" value="38"></label></div>
           <div class="pro-dj-pads" aria-label="Pads de percusión"><button type="button" data-pad="kick">Bombo</button><button type="button" data-pad="snare">Caja</button><button type="button" data-pad="hat">Hi-hat</button><button type="button" data-pad="tom">Tom</button></div>
           <div id="dj-keys" class="pro-dj-keys" role="group" aria-label="Teclado virtual de una octava"></div>
           <p class="pro-dj-note">Toca una nota o un pad. Sonidos aislados sintetizados, sin melodías precargadas.</p>
           <div class="pro-dj-actions"><label>Tu muestra A, máx. 10s / 2 MiB<input id="sample-a" type="file" accept="audio/*"></label><button id="sample-play-a" type="button" disabled>Disparar muestra A</button><label>Tu muestra B, máx. 10s / 2 MiB<input id="sample-b" type="file" accept="audio/*"></label><button id="sample-play-b" type="button" disabled>Disparar muestra B</button></div>
+          <div class="pro-dj-actions"><label>Banco de saludos y efectos · Pad A<select id="sample-cloud-a" disabled></select></label><button id="sample-cloud-load-a" type="button" disabled>Asignar al pad A</button><button id="sample-cloud-save-a" type="button" disabled>Guardar efecto A en nube</button><label>Banco de saludos y efectos · Pad B<select id="sample-cloud-b" disabled></select></label><button id="sample-cloud-load-b" type="button" disabled>Asignar al pad B</button><button id="sample-cloud-save-b" type="button" disabled>Guardar efecto B en nube</button><label>Efecto sintetizado original<select id="fx-original"><option value="kick">Bombo</option><option value="snare">Caja</option><option value="hat">Hi-hat</option><option value="tom">Tom</option></select></label><button id="fx-original-save" type="button" disabled>Guardar efecto original en nube</button></div><div class="pro-dj-actions"><label>Banco saludo completo (≤60 s)<select id="greeting-cloud" disabled></select></label><button id="greeting-cloud-load" type="button" disabled>Cargar saludo completo</button><button id="greeting-play" type="button" disabled>Disparar saludo</button><button id="greeting-stop" type="button" disabled>Detener saludo</button><label>Nivel del saludo<input id="greeting-level" type="range" min="0" max="100" value="60"></label></div><p class="pro-dj-note">Saludo hasta 60 s; pads hasta 10 s. Los archivos guardados atraviesan revisión antes de aparecer en el banco. Solo material con autorización de emisión vigente suena al aire.</p>
         </section>
         <section class="panel pro-dj-rec" aria-labelledby="pro-dj-rec-title">
           <h3 id="pro-dj-rec-title">Grabación privada de mezcla local</h3><p class="pro-dj-note">Solo bus master de esta cabina. Micrófono desactivado mientras se graba. Máximo 10 minutos; no se sube ni transmite.</p>
           <div class="pro-dj-actions"><button id="record-start" type="button">Iniciar grabación</button><button id="record-stop" type="button" disabled>Detener grabación</button><button id="record-download" type="button" disabled>Descargar grabación</button><output id="record-clock">0:00</output></div><p id="record-status" role="status">Sin grabación.</p>
         </section>
         <section class="panel pro-dj-voice" aria-labelledby="pro-dj-voice-title">
-          <h3 id="pro-dj-voice-title">Micrófono de ensayo</h3>
+          <h3 id="pro-dj-voice-title">Micrófono</h3>
           <div class="pro-dj-actions"><button id="mic" type="button">Activar micrófono</button> <button id="mute" type="button" disabled>Hablar</button></div>
           <label for="micgain">Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label>
           <label class="pro-dj-check"><input id="duck" type="checkbox" checked> Bajar música al hablar</label>
-          <fieldset><legend>Grabar saludo propio · voz local</legend><p class="pro-dj-note">Activa el micrófono con consentimiento; durante la grabación la voz no se envía al master. Detener libera el micrófono. Máximo 60 segundos.</p><div class="pro-dj-actions"><button id="voice-record" type="button" disabled>Grabar voz</button><button id="voice-stop" type="button" disabled>Detener voz</button><button id="voice-download" type="button" disabled>Descargar voz</button><button id="voice-to-pad" type="button" disabled>Usar saludo corto en muestra A</button></div><audio id="voice-preview" controls preload="none"></audio><p id="voice-record-status" role="status">Sin grabación de voz.</p></fieldset>
+          <fieldset><legend>Grabar saludo propio · voz local</legend><p class="pro-dj-note">Activa el micrófono con consentimiento; durante la grabación la voz no se envía al master. Detener libera el micrófono. Máximo 60 segundos.</p><div class="pro-dj-actions"><button id="voice-record" type="button" disabled>Grabar voz</button><button id="voice-stop" type="button" disabled>Detener voz</button><button id="voice-download" type="button" disabled>Descargar voz</button><button id="voice-to-pad" type="button" disabled>Usar saludo corto en muestra A</button><button id="voice-cloud-save" type="button" disabled>Guardar saludo en nube</button></div><audio id="voice-preview" controls preload="none"></audio><p id="voice-record-status" role="status">Sin grabación de voz.</p></fieldset>
         </section>
         <section class="panel pro-dj-library" aria-labelledby="pro-dj-library-title">
           <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">PISTAS / LISTAS PRIVADAS</p><h3 id="pro-dj-library-title">Biblioteca de ensayo</h3></div></div>
@@ -1061,8 +1043,11 @@
 
     <!-- FUNCIONALIDAD DE LA PORTADA -->
     <script src="./dj-pro-engine.js"></script>
+    <script src="./dj-wav.js"></script>
     <script src="./cabina.js"></script>
     <script src="./dj-cloud-panel.js"></script>
+    <script src="./dj-live-panel.js"></script>
+    <script src="./dj-autodj-panel.js"></script>
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
