@@ -18,7 +18,7 @@ export class AutoDjController{
  async getSnapshot(auth){const cfg=parsePlan(await this.adapter.read(auth)),cat=parseCatalog(await this.adapter.catalog(auth));return {cfg,cat};}
  async view(auth,bridge){
    const {cfg,cat}=await this.getSnapshot(auth),state=await bridge.status(auth);
-   return {status:'ok',revision:cfg.revision,tracks:[...cat.values()].map(t=>({id:t.id,title:t.title,artist:t.artist})),sourceIds:[...cfg.sourceIds],enabled:cfg.enabled,mode:state.mode,autoDjReady:state.autoDjReady};
+   return {status:'ok',revision:cfg.revision,draftReady:cfg.sourceIds.length>0&&cfg.sourceIds.every(id=>cat.has(id)),appliedRevision:cfg.appliedRevision??null,appliedSourceIds:cfg.appliedSourceIds??[],tracks:[...cat.values()].map(t=>({id:t.id,title:t.title,artist:t.artist})),sourceIds:[...cfg.sourceIds],enabled:cfg.enabled,mode:state.mode,autoDjReady:state.autoDjReady};
  }
  approvedRows(cfg,cat){check(cfg.sourceIds.length>0&&cfg.sourceIds.every(id=>cat.has(id)),409,'no_approved_program');return cfg.sourceIds.map(id=>cat.get(id));}
  async handle(name,auth,body,bridge,reauthorize){
@@ -35,7 +35,7 @@ export class AutoDjController{
     const saved=parsePlan(await this.adapter.compareAndSet(current,cfg.revision,[...p.sourceIds]));
     check(same(saved.sourceIds,p.sourceIds)&&saved.revision!==cfg.revision,503,'persistence_unconfirmed');
     const readback=parsePlan(await this.adapter.read(current));check(readback.revision===saved.revision&&same(readback.sourceIds,saved.sourceIds),503,'persistence_unconfirmed');
-    const state=await bridge.status(current);return {code:200,body:{status:'ok',saved:true,revision:readback.revision,sourceIds:readback.sourceIds,autoDjReady:state.autoDjReady,mode:state.mode}};
+    const state=await bridge.status(current);return {code:200,body:{status:'ok',saved:true,revision:readback.revision,draftReady:readback.sourceIds.length>0&&readback.sourceIds.every(id=>fresh.has(id)),appliedRevision:readback.appliedRevision??null,appliedSourceIds:readback.appliedSourceIds??[],sourceIds:readback.sourceIds,autoDjReady:state.autoDjReady,mode:state.mode}};
    }finally{this.lock=false;}
   }
   check(name==='auto_activate',405,'method_not_allowed');
@@ -46,6 +46,7 @@ export class AutoDjController{
   this.lock=true;bridge.transitioning=true;
   let prepared=null,committed=false,released=false;
   try{
+   const initialState=await bridge.status(auth);check(lease?initialState.mode==='live'&&initialState.ownLease===true&&initialState.leaseId===lease.id&&bridge.active===lease:initialState.mode==='off'&&!initialState.ownLease&&!bridge.active,409,'signal_state_not_coherent');
    const {cfg,cat}=await this.getSnapshot(auth);check(cfg.revision===p.revision,409,'revision_conflict');
    const rows=this.approvedRows(cfg,cat);
    // No mutation when empty/unapproved. Adapter must implement prepare as isolated reversible transaction,
@@ -56,6 +57,7 @@ export class AutoDjController{
    const fresh=await this.getSnapshot(current);check(fresh.cfg.revision===cfg.revision&&same(fresh.cfg.sourceIds,cfg.sourceIds),409,'revision_conflict');
    const rowsNow=this.approvedRows(fresh.cfg,fresh.cat);check(same(rows.map(x=>[x.id,x.mediaId,x.sha256]),rowsNow.map(x=>[x.id,x.mediaId,x.sha256])),403,'autodj_rights_changed');
    // A playlist ready/committed while live source remains preferred, and independent config readback.
+   if(lease){const stillLive=await bridge.status(current);check(stillLive.mode==='live'&&stillLive.ownLease===true&&stillLive.leaseId===lease.id&&bridge.active===lease,409,'live_not_confirmed');}
    await this.adapter.commit(prepared);
    check(await this.adapter.verifyCommitted(prepared),503,'autodj_commit_unconfirmed');committed=true;
    const finalAuth=await reauthorize();check(finalAuth.sessionValid&&finalAuth.isDJ&&finalAuth.uid===auth.uid&&finalAuth.sid===auth.sid,403,'forbidden');
@@ -63,6 +65,7 @@ export class AutoDjController{
    check(same(rows.map(x=>[x.id,x.mediaId,x.sha256]),this.approvedRows(final.cfg,final.cat).map(x=>[x.id,x.mediaId,x.sha256])),403,'autodj_rights_changed');
    check(await this.adapter.verifyCommitted(prepared),503,'autodj_pre_release_queue_unconfirmed');
    // Never stop another session. If lease independently expired, don't re-open it.
+   if(lease){const stillLive=await bridge.status(finalAuth);check(stillLive.mode==='live'&&stillLive.ownLease===true&&stillLive.leaseId===lease.id&&bridge.active===lease,409,'live_lost_before_release');}
    if(lease&&bridge.active===lease){await bridge.release(lease,'autodj_selected');released=true;}
    check(!bridge.active&&!bridge.closing&&!bridge.poisoned,503,'lease_release_unconfirmed');
    const proof=await this.adapter.proveAuto(prepared);check(proof===true,503,'autodj_signal_unconfirmed');

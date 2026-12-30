@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CB08_CHROMIUM_PATH||undefined,args:['--disable-background-networking','--disable-sync','--no-first-run','--mute-audio']});try{const p=await browser.newPage();await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await p.goto(pathToFileURL(path.join(__dirname,'cb08-webrtc-loopback.html')).href);await p.locator('#run').click();await p.waitForFunction(()=>['pass','fail'].includes(document.querySelector('#result').dataset.state),null,{timeout:40000});const txt=await p.locator('#result').innerText();process.stdout.write(txt+'\n');if(JSON.parse(txt).result!=='PASS')process.exitCode=1;}finally{await browser.close()}})().catch(e=>{console.error('No se pudo ejecutar Chromium aislado:',e.message);process.exitCode=1});

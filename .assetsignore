@@ -102,3 +102,7 @@ dj-cloud-preview-home.mjs
 dj-cloud-upload*.test.*
 dj-cloud-production-release.test.mjs
 dj-cloud-preview-home.test.mjs
+
+# QA-only race tests
+autodj-switch-ui.test.cjs
+cb-radio-call-race.test.cjs

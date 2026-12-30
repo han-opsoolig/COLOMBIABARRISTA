@@ -42,8 +42,10 @@ export async function handleDjLive(request,env,{fetchFn=fetch,clock=Date.now}={}
    const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(content));
    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('response');
    // Explicit projection prevents accidental leakage of upstream/debug data.
-   const b={};for(const k of ['status','mode','leaseId','ownLease','autoDjReady','uploadUrl','chunkBytes','chunkMs','nextSeq','revision','saved','enabled'])if(Object.hasOwn(parsed,k)&&['string','number','boolean'].includes(typeof parsed[k]))b[k]=parsed[k];
+   const b={};for(const k of ['status','mode','leaseId','ownLease','autoDjReady','autoDjAvailable','draftReady','appliedRevision','uploadUrl','chunkBytes','chunkMs','nextSeq','revision','saved','enabled'])if(Object.hasOwn(parsed,k)&&['string','number','boolean'].includes(typeof parsed[k]))b[k]=parsed[k];
    if(parsed.authorization&&typeof parsed.authorization.approvalRevision==='string'&&Array.isArray(parsed.authorization.sourceIds)&&parsed.authorization.sourceIds.length<=200&&parsed.authorization.sourceIds.every(v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,50}$/.test(v))&&typeof parsed.authorization.microphone==='boolean')b.authorization={approvalRevision:parsed.authorization.approvalRevision,sourceIds:parsed.authorization.sourceIds,microphone:parsed.authorization.microphone};
+   if(b.autoDjAvailable===true&&env.CB_DJ_AUTODJ_ENABLED!=='1')b.autoDjAvailable=false;
+   if(isAuto&&Array.isArray(parsed.appliedSourceIds)&&parsed.appliedSourceIds.length<=200&&parsed.appliedSourceIds.every(v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,50}$/.test(v)))b.appliedSourceIds=parsed.appliedSourceIds;
    if(isAuto&&Array.isArray(parsed.sourceIds)&&parsed.sourceIds.length<=200&&parsed.sourceIds.every(v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,50}$/.test(v)))b.sourceIds=parsed.sourceIds;
    if(isAuto&&Array.isArray(parsed.tracks)&&parsed.tracks.length<=200)b.tracks=parsed.tracks.filter(v=>v&&typeof v.id==='string'&&/^[A-Za-z0-9_-]{8,50}$/.test(v.id)&&typeof v.title==='string'&&typeof v.artist==='string').map(v=>({id:v.id,title:v.title.slice(0,120),artist:v.artist.slice(0,100)}));
    return reply(upstream.status,b);

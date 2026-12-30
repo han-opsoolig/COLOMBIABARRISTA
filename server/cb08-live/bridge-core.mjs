@@ -40,7 +40,7 @@ export class LiveBridge{
       else if(p.live===false&&p.autoDjReady===false)mode='off';
    }else if(this.active)mode='connecting';
    const same=owner&&currently===this.active;
-   return {status:'ok',mode,autoDjReady,ownLease:!!same,...(same?{leaseId:currently.id,nextSeq:currently.seq}:{}),...(auth.grant?{authorization:publicGrant(auth.grant)}:{})};
+   return {status:'ok',mode,autoDjReady,autoDjAvailable:!!this.autoDj,ownLease:!!same,...(same?{leaseId:currently.id,nextSeq:currently.seq}:{}),...(auth.grant?{authorization:publicGrant(auth.grant)}:{})};
  }
  async release(lease,reason){
    if(this.active!==lease)return false;
@@ -63,6 +63,7 @@ export class LiveBridge{
     if(r.name==='status')return {code:200,body:await this.status(auth)};
     if(r.name==='start'){
      const plan=json(body);requireCheck(validPlan(plan),400,'invalid_plan');
+     const state=await this.status(auth);requireCheck(!state.ownLease&&(state.mode==='off'||state.mode==='auto'&&state.autoDjReady===true),409,'signal_state_not_coherent');
      requireCheck(grantAllows(auth.grant,plan),403,'broadcast_rights_required');
      requireCheck(!this.poisoned,503,'cleanup_unconfirmed');requireCheck(!this.active&&!this.reservation&&!this.closing&&!this.transitioning,409,'broadcaster_busy');
      const reservation={id:randomUUID()};this.reservation=reservation;let sink;

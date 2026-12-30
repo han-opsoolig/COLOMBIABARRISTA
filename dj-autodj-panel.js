@@ -26,14 +26,14 @@ function mount(root,{client,userId,onRevision=()=>{},onRevoked=()=>{},fetcher=fe
   if(!active||busy)return;if(showEditor)editor.hidden=false;busy=true;revision=null;onRevision(null);render();const gen=++generation;message('Consultando lista aprobada…');
   try{const b=await request();if(!active||gen!==generation)return;if(b?.status!=='ok'||!validRevision(b.revision)||!validIds(b.sourceIds)||!Array.isArray(b.tracks)||b.tracks.length>200)throw Error('Respuesta de programación no válida.');
    const next=b.tracks.filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim()).map(t=>({id:t.id,title:t.title.slice(0,120),artist:typeof t.artist==='string'?t.artist.slice(0,100):''}));if(next.length!==b.tracks.length||new Set(next.map(t=>t.id)).size!==next.length)throw Error('Catálogo no válido.');
-   revision=b.revision;tracks=next;saved=[...b.sourceIds];chosen=[...saved];onRevision(saved.length&&saved.every(id=>tracks.some(t=>t.id===id))?revision:null);message(saved.length?'Lista guardada recuperada. La emisión depende de confirmación del servidor.':'SIN PROGRAMA · Selecciona canciones aprobadas.');
+   revision=b.revision;tracks=next;saved=[...b.sourceIds];chosen=[...saved];onRevision(b.draftReady===true&&saved.length&&saved.every(id=>tracks.some(t=>t.id===id))?revision:null);message(saved.length?(b.appliedRevision&&b.appliedRevision!==revision?'Borrador guardado. La otra lista sigue al aire hasta conmutación confirmada.':'Lista guardada recuperada. La emisión depende de confirmación del servidor.'):'SIN PROGRAMA · Selecciona canciones aprobadas.');
   }catch(err){if(active&&gen===generation){revision=null;onRevision(null);message(err?.message||'No se pudo consultar el programa.');}}
   finally{if(active&&gen===generation){busy=false;render();}}
  }
  async function save(){
   if(!active||busy||done.disabled||!revision)return;const expected=[...chosen],base=revision,gen=++generation;busy=true;onRevision(null);render();message('Guardando lista…');
   try{const b=await request('PUT',{revision:base,sourceIds:expected});if(!active||gen!==generation)return;if(b?.status!=='ok'||b.saved!==true||!validRevision(b.revision)||!validIds(b.sourceIds)||!eq(expected,b.sourceIds))throw Error('El servidor no confirmó el mismo orden de la lista.');
-   revision=b.revision;saved=[...expected];chosen=[...expected];onRevision(saved.length?revision:null);editor.hidden=true;message('Lista guardada y orden confirmado. Aún no significa que esté al aire.');open.focus?.();
+   revision=b.revision;saved=[...expected];chosen=[...expected];onRevision(b.draftReady===true&&saved.length?revision:null);editor.hidden=true;message(b.appliedRevision&&b.appliedRevision!==revision?'Borrador guardado. No se cambió la lista que está al aire.':'Lista guardada y orden confirmado. Aún no significa que esté al aire.');open.focus?.();
   }catch(err){if(active&&gen===generation){revision=null;onRevision(null);message((err?.message||'No se confirmó la lista.')+' Recarga para verificar antes de reintentar.');}}
   finally{if(active&&gen===generation){busy=false;render();}}
  }

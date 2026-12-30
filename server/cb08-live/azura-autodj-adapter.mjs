@@ -7,15 +7,15 @@ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const sorted=a=>[...a].sort((a,b)=>a-b);
 const positive=x=>Number.isSafeInteger(x)&&x>0;
 export class DurablePlan {
- constructor(path){req(typeof path==='string'&&path.startsWith('/'),500,'durable_absolute_path_required');this.db=new DatabaseSync(path);this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS plan(id INTEGER PRIMARY KEY CHECK(id=1),revision TEXT NOT NULL,ids TEXT NOT NULL,enabled INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS operation(id INTEGER PRIMARY KEY CHECK(id=1),ticket TEXT NOT NULL,state TEXT NOT NULL);');this.db.prepare('INSERT OR IGNORE INTO plan VALUES (1,?,?,0)').run(randomUUID(), '[]');}
+ constructor(path){req(typeof path==='string'&&path.startsWith('/'),500,'durable_absolute_path_required');this.db=new DatabaseSync(path);this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS plan(id INTEGER PRIMARY KEY CHECK(id=1),revision TEXT NOT NULL,ids TEXT NOT NULL,enabled INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS operation(id INTEGER PRIMARY KEY CHECK(id=1),ticket TEXT NOT NULL,state TEXT NOT NULL);');this.db.prepare('INSERT OR IGNORE INTO plan(id,revision,ids,enabled) VALUES (1,?,?,0)').run(randomUUID(), '[]');this.tx(()=>{const columns=new Set(this.db.prepare('PRAGMA table_info(plan)').all().map(x=>x.name));if(!columns.has('applied_revision'))this.db.exec('ALTER TABLE plan ADD COLUMN applied_revision TEXT');if(!columns.has('applied_ids'))this.db.exec("ALTER TABLE plan ADD COLUMN applied_ids TEXT NOT NULL DEFAULT '[]'");});}
  close(){this.db.close();}
  tx(fn){this.db.exec('BEGIN IMMEDIATE');try{const val=fn();this.db.exec('COMMIT');return val;}catch(e){this.db.exec('ROLLBACK');throw e;}}
- read(){const p=this.db.prepare('SELECT * FROM plan').get();return {revision:p.revision,sourceIds:JSON.parse(p.ids),enabled:p.enabled===1};}
+ read(){const p=this.db.prepare('SELECT * FROM plan').get();return {revision:p.revision,sourceIds:JSON.parse(p.ids),enabled:p.enabled===1,appliedRevision:p.applied_revision,appliedSourceIds:JSON.parse(p.applied_ids)};}
  pending(){return this.db.prepare('SELECT * FROM operation').get();}
  cas(rev,ids){return this.tx(()=>{req(!this.pending(),409,'reconciliation_required');const result=this.db.prepare('UPDATE plan SET revision=?,ids=? WHERE revision=?').run(randomUUID(),JSON.stringify(ids),rev);req(result.changes===1,409,'revision_conflict');return this.read();});}
  claim(rev){return this.tx(()=>{req(this.read().revision===rev&&!this.pending(),409,'operation_conflict');const id=randomUUID();this.db.prepare('INSERT INTO operation VALUES (1,?,?)').run(id,'claimed');return id;});}
  mark(id,state){const result=this.db.prepare('UPDATE operation SET state=? WHERE ticket=?').run(JSON.stringify(state),id);req(result.changes===1,409,'operation_conflict');}
- finish(id,rev,enabled){this.tx(()=>{req(this.pending()?.ticket===id&&this.read().revision===rev,409,'operation_conflict');this.db.prepare('UPDATE plan SET enabled=?').run(enabled?1:0);this.db.prepare('DELETE FROM operation WHERE ticket=?').run(id);});}
+ finish(id,rev,enabled,{applied=false}={}){this.tx(()=>{const p=this.read();req(this.pending()?.ticket===id&&p.revision===rev,409,'operation_conflict');if(applied){req(enabled&&p.sourceIds.length>0,409,'applied_unconfirmed');this.db.prepare('UPDATE plan SET enabled=1,applied_revision=?,applied_ids=?').run(rev,JSON.stringify(p.sourceIds));}else if(!enabled){this.db.prepare("UPDATE plan SET enabled=0,applied_revision=NULL,applied_ids='[]'").run();}else{this.db.prepare('UPDATE plan SET enabled=1').run();}this.db.prepare('DELETE FROM operation WHERE ticket=?').run(id);});}
 }
 export class AzuraAutoAdapter {
  constructor({baseURL,apiKey,stationID,playlistID,playlistName,store,catalog,prove,fetcher=fetch,exclusiveWindow=false}){
@@ -55,7 +55,7 @@ export class AzuraAutoAdapter {
   const rows=await this.catalog(auth),resolved=plan.media.map(m=>rows.find(r=>r.id===m.id&&r.mediaId===m.mediaId&&r.sha256===m.sha256));req(resolved.every(Boolean)&&new Set(resolved.map(r=>r.mediaId)).size===resolved.length&&resolved.length>0,403,'rights_required');
   const desired=resolved.map(r=>r.mediaId),before=await this.snapshot(desired);
   req(resolved.every(r=>this.approvedMatch(before.files.find(m=>m.id===r.mediaId),r)),409,'media_mapping_changed');
-  req(!before.enabled||eq(before.order.map(x=>x.media),desired),409,'enabled_target_requires_safe_window');
+  req(!before.enabled||!!this.store.read().appliedRevision&&eq(before.order.map(x=>x.media),desired),409,'enabled_target_requires_safe_window');
   const t={ticket:this.store.claim(plan.revision),revision:plan.revision,before,last:before,auth,ids:before.files.map(f=>f.id),desired,rows:resolved};this.mark(t,'snapshot');
   try{
     if(!before.enabled){for(const f of before.files)await this.setMembership(t,f.id,desired.includes(f.id));await this.setOrder(t,desired);await this.write(t,this.path('/reshuffle'));}
@@ -67,5 +67,5 @@ export class AzuraAutoAdapter {
  async commit(t){await this.check(t);await this.assertQueue(t);if(!t.last.enabled)await this.write(t,this.path('/toggle'));req(t.last.enabled,503,'enable_unconfirmed');this.mark(t,'committed');}
  async verifyCommitted(t){await this.check(t);return t.last.enabled&&eq(t.last.order.map(x=>x.media),t.desired)&&await this.assertQueue(t);}
  async rollback(t){await this.check(t);if(t.last.enabled&&!t.before.enabled){await this.write(t,this.path('/toggle'));req(!t.last.enabled,503,'disable_unconfirmed');}if(!t.before.enabled){for(const f of t.before.files)await this.setMembership(t,f.id,f.lists.includes(this.playlistID));await this.setOrder(t,t.before.order.map(x=>x.media),t.before.order.map(x=>x.weight));}req(t.last.enabled===t.before.enabled&&eq(t.last.files.map(f=>f.lists),t.before.files.map(f=>f.lists)),503,'rollback_unconfirmed');this.store.finish(t.ticket,t.revision,t.before.enabled);}
- async proveAuto(t){await this.check(t);const ok=await this.proof({stationID:this.stationID,playlistID:this.playlistID,approvedSongIds:t.rows.map(r=>r.songId),approvedSources:t.rows.map(r=>({id:r.id,mediaId:r.mediaId,sha256:r.sha256,songId:r.songId})),auth:t.auth});if(ok===true){this.store.finish(t.ticket,t.revision,true);return true;}this.mark(t,'signal_unconfirmed_reconciliation_required');return false;}
+ async proveAuto(t){await this.check(t);const ok=await this.proof({stationID:this.stationID,playlistID:this.playlistID,approvedSongIds:t.rows.map(r=>r.songId),approvedSources:t.rows.map(r=>({id:r.id,mediaId:r.mediaId,sha256:r.sha256,songId:r.songId})),auth:t.auth});if(ok===true){this.store.finish(t.ticket,t.revision,true,{applied:true});return true;}this.mark(t,'signal_unconfirmed_reconciliation_required');return false;}
 }

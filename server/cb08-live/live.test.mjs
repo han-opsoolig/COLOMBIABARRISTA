@@ -158,7 +158,7 @@ test('AutoDJ api GET approved catalog and PUT order CAS persist without station 
 });
 test('AutoDJ activation prepares and confirms BEFORE stopping own LIVE; proof required after release',async()=>{
  const x=await autoRig({initial:['trackAAA'],expectLive:true});try{
-  const id=await start(x);
+  const id=await start(x);await x.request(BASE+'/'+id+'/chunk','POST',new Uint8Array(CHUNK),tokA,0);x.setSignal({fresh:true,live:true,match:true});
   assert.equal((await x.request(AUTO+'/activate','POST',{revision:'radio_rev0'})).status,409);assert.ok(x.bridge.active);
   const r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0',leaseId:id});const body=await r.json();assert.equal(r.status,200);assert.equal(body.mode,'auto');assert.equal(body.autoDjReady,true);
   assert.deepEqual(x.events,['prepare','commit','proof']);assert.equal(x.stats.closed,1);assert.equal(x.bridge.active,null);
@@ -167,13 +167,13 @@ test('AutoDJ activation prepares and confirms BEFORE stopping own LIVE; proof re
 test('AutoDJ cannot switch empty or rejected list; failed prepare/commit/rights-change preserves lease and rollback',async()=>{
  for(const o of [{initial:[]},{initial:['unapproved']},{initial:['trackAAA'],prepareFail:true},{initial:['trackAAA'],commitFail:true},{initial:['trackAAA'],revokeOnPrepare:true}]){
   const x=await autoRig({...o,expectLive:true});try{
-   const id=await start(x);const r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0',leaseId:id});assert.ok([403,409,503].includes(r.status));assert.equal(x.bridge.active.id,id);assert.equal(x.stats.closed,0);
+   const id=await start(x);await x.request(BASE+'/'+id+'/chunk','POST',new Uint8Array(CHUNK),tokA,0);x.setSignal({fresh:true,live:true,match:true});const r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0',leaseId:id});assert.ok([403,409,503].includes(r.status));assert.equal(x.bridge.active.id,id);assert.equal(x.stats.closed,0);
    if(o.prepareFail||o.commitFail||o.revokeOnPrepare)assert.equal(x.events.at(-1),'rollback');else assert.deepEqual(x.events,[]);
   }finally{await x.bridge.close();}
  }
 });
 test('after AutoDJ activation signal unconfirmed no fake AUTO and no rollback to prohibited old content',async()=>{
- const x=await autoRig({initial:['trackAAA'],expectLive:true,proofFail:true});try{const id=await start(x);const r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0',leaseId:id});const b=await r.json();assert.equal(r.status,503);assert.notEqual(b.mode,'auto');assert.equal(x.bridge.active,null);assert.deepEqual(x.events,['prepare','commit','proof']);}finally{await x.bridge.close();}
+ const x=await autoRig({initial:['trackAAA'],expectLive:true,proofFail:true});try{const id=await start(x);await x.request(BASE+'/'+id+'/chunk','POST',new Uint8Array(CHUNK),tokA,0);x.setSignal({fresh:true,live:true,match:true});const r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0',leaseId:id});const b=await r.json();assert.equal(r.status,503);assert.notEqual(b.mode,'auto');assert.equal(x.bridge.active,null);assert.deepEqual(x.events,['prepare','commit','proof']);}finally{await x.bridge.close();}
 });
 test('AutoDJ independent feature gate and adapter absent returns unavailable',async()=>{
  const x=rig();try{const r=await x.request(AUTO+'/playlist');assert.equal(r.status,503);assert.equal((await r.json()).status,'autodj_unavailable');
@@ -208,5 +208,12 @@ test('actual greeting fixture + signed LIVE bridge: approved arrival after lease
  const hdr={'x-cb-greeting-claim':c.claimId,'x-cb-greeting-source':c.sourceId};now+=1000;x.tick(1000);assert.equal((await x.request(path,'POST',pcm,tokA,1,hdr)).status,200);
  await g.decide(tokA,id,{decision:'reject',reviewed:true,revision:g.get(id).revision});now+=1000;x.tick(1000);const denied=await x.request(path,'POST',pcm,tokA,2,hdr);assert.equal(denied.status,403);assert.equal((await denied.json()).status,'greeting_claim_invalid');
  assert.equal((await x.request(path,'POST',pcm,tokA,2)).status,200);assert.equal(x.bridge.active.id,lease);assert.equal(x.stats.created,1);assert.equal(x.stats.closed,0);assert.equal(x.stats.written,CHUNK*3);
+ }finally{await x.bridge.close();}
+});
+test('initial OFF→AutoDJ ON allowed only server coherent off; external LIVE or unknown never starts',async()=>{
+ const x=await autoRig({initial:['trackAAA']});try{let r=await x.request(BASE+'/status');assert.equal((await r.json()).autoDjAvailable,true);
+ x.setSignal({fresh:false,live:false});assert.equal((await x.request(AUTO+'/activate','POST',{revision:'radio_rev0'})).status,409);assert.equal((await x.request(BASE+'/start','POST',plan)).status,409);
+ x.setSignal({fresh:true,live:true,leaseId:'external'});assert.equal((await x.request(AUTO+'/activate','POST',{revision:'radio_rev0'})).status,409);assert.equal(x.events.length,0);
+ x.setSignal({fresh:true,live:false,autoDjReady:false});r=await x.request(AUTO+'/activate','POST',{revision:'radio_rev0'});assert.equal(r.status,200);assert.equal((await r.json()).mode,'auto');assert.deepEqual(x.events,['prepare','commit','proof']);assert.equal(x.stats.created,0);
  }finally{await x.bridge.close();}
 });

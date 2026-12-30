@@ -4,6 +4,7 @@ const bearer='Bearer '+Buffer.from(JSON.stringify({alg:'fixture'})).toString('ba
 const secret='a'.repeat(48),preview='https://preview.invalid',bridgeURL='https://bridge-preview.invalid/cb-live-ingress/v1',shortcode='cb08-preview-fixture',playlistName='CB08 QA Synthetic';
 const env={CB_DJ_ENV:'preview',CB_DJ_PREVIEW_ORIGIN:preview,CB_DJ_BRIDGE_URL:bridgeURL,CB_DJ_BRIDGE_KEY:secret,CB_DJ_LIVE_ENABLED:'1',CB_DJ_AUTODJ_ENABLED:'1'};
 const track={stationId:9,id:'trackAAA',title:'synthetic',artist:'QA',sha256:'a'.repeat(64),mediaId:11,uniqueId:'fixture-media',songId:'songA',size:100,mtime:123,allowAutoDJ:true};
+const trackB={...track,id:'trackBBB',mediaId:12,uniqueId:'fixture-media-b',songId:'songB',sha256:'b'.repeat(64)};
 const plan={codec:'pcm_s16le',sampleRate:48000,channels:2,sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false};
 const tone=Buffer.alloc(CHUNK);for(let i=0;i<48000;i++){const x=Math.round(2500*Math.sin(i*2*Math.PI*420/48000));tone.writeInt16LE(x,i*4);tone.writeInt16LE(x,i*4+2);}
 const autoSound=spawnSync('/usr/bin/ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','sine=frequency=700:sample_rate=44100','-t','2','-c:a','libmp3lame','-b:a','128k','-f','mp3','pipe:1'],{maxBuffer:500000}).stdout;
@@ -13,7 +14,7 @@ test('real localhost process composition: signed Worker→HTTP bridge→FFmpeg H
   if(p==='/cb08-preview-synthetic'){assert.equal(req.method,'PUT');assert.equal(req.headers.authorization,'Basic '+Buffer.from('fixture:fixture-only').toString('base64'));live=true;started=now;res.writeHead(200,{'content-type':'text/plain'});res.flushHeaders();req.on('data',b=>audio.push(Buffer.from(b)));req.on('close',()=>{live=false;res.end();});return;}
   if(p==='/listen/'+shortcode+'/radio.mp3'){decodedReads++;res.writeHead(200,{'content-type':'audio/mpeg'});res.end(live?Buffer.concat(audio):enabled?autoSound:Buffer.alloc(0));return;}
   if(p==='/api/nowplaying/'+shortcode){res.setHeader('content-type','application/json');res.end(JSON.stringify({station:{shortcode},is_online:live||enabled,live:{is_live:live,streamer_name:live?'CB08 QA Bridge':'',broadcast_start:started},now_playing:{played_at:Math.floor(now/1000),duration:120,playlist:enabled?playlistName:'',song:{id:enabled?'songA':'none'}}}));return;}
-  if(p.startsWith('/rest/v1/rpc/')){assert.equal(req.headers.authorization,bearer);res.setHeader('content-type','application/json');req.resume();res.end(JSON.stringify(p.endsWith('cb_dj_live_grant')?{uid,sid,is_dj:role,session_valid:true,grant:{sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false}}:role?[track]:[]));return;}
+  if(p.startsWith('/rest/v1/rpc/')){assert.equal(req.headers.authorization,bearer);res.setHeader('content-type','application/json');req.resume();res.end(JSON.stringify(p.endsWith('cb_dj_live_grant')?{uid,sid,is_dj:role,session_valid:true,grant:{sourceIds:['trackAAA'],approvalRevision:'review_v1',microphone:false}}:role?[track,trackB]:[]));return;}
   if(!p.startsWith('/api/station/9/')){res.statusCode=404;res.end('{}');return;}assert.equal(req.headers['x-api-key'],'fixture-azura-key');let b='';for await(const chunk of req)b+=chunk;const body=b?JSON.parse(b):null,path=p.slice('/api/station/9'.length);if(req.method==='PUT')writes.push([path,body]);let out;const pl={id:3,name:playlistName,source:'songs',order:'sequential',type:'default',is_enabled:enabled};
   if(path==='/playlists')out={rows:[{id:1,is_enabled:false},{id:2,is_enabled:false},pl],total:3};
   else if(path==='/playlist/3')out=pl;
@@ -22,6 +23,7 @@ test('real localhost process composition: signed Worker→HTTP bridge→FFmpeg H
   else if(path==='/playlist/3/order'){order=order.map(x=>({...x,weight:body.order[x.id]}));out={success:true};}
   else if(path==='/playlist/3/reshuffle')out={success:true};
   else if(path==='/playlist/3/toggle'){enabled=!enabled;out={success:true};}
+  else if(path==='/file/12'&&req.method==='GET')out={id:12,unique_id:trackB.uniqueId,song_id:trackB.songId,size:trackB.size,mtime:trackB.mtime,playlists:[]};
   else if(path==='/file/11'&&req.method==='GET')out={id:11,unique_id:track.uniqueId,song_id:track.songId,size:track.size,mtime:track.mtime,playlists:files.map(id=>({id,count:1,folder:null}))};
   else if(path==='/file/11'){files=body.playlists;if(files.includes(3)&&order.length===0)order=[{id:nextId++,weight:1,media:{id:11}}];else if(!files.includes(3))order=[];out={success:true};}
   else {res.statusCode=404;out={};}res.setHeader('content-type','application/json');res.end(JSON.stringify(out));
@@ -45,6 +47,19 @@ test('real localhost process composition: signed Worker→HTTP bridge→FFmpeg H
   unsafe=true;r=await call(AUTO+'/activate','POST',{revision:rev,leaseId:lease});assert.equal(r.status,409);assert.equal(runtime.bridge.active.id,lease);assert.equal(enabled,false);assert.equal(runtime.store.pending(),undefined);
   unsafe=false;r=await call(AUTO+'/activate','POST',{revision:rev,leaseId:lease});assert.equal(r.status,200,JSON.stringify(await r.clone().json()));assert.equal((await r.json()).mode,'auto');assert.equal(enabled,true);assert.equal(runtime.bridge.active,null);assert.equal(runtime.store.read().enabled,true);assert.equal(runtime.store.pending(),undefined);assert.ok(decodedReads>=2);
   assert.ok(writes.every(([p])=>p.startsWith('/playlist/3/')||p==='/file/11'));assert.equal((await (await call(BASE+'/status')).json()).mode,'auto');
+  // Draft changes while approved A continues, no Azura mutation, applied A stays authoritative.
+  const beforeWrites=writes.length;let p=await (await call(AUTO+'/playlist')).json();assert.equal(p.appliedRevision,rev);assert.deepEqual(p.appliedSourceIds,['trackAAA']);
+  r=await call(AUTO+'/playlist','PUT',{revision:p.revision,sourceIds:['trackBBB']});assert.equal(r.status,200);const draft=await r.json();assert.equal(draft.draftReady,true);assert.deepEqual(draft.appliedSourceIds,['trackAAA']);assert.notEqual(draft.revision,draft.appliedRevision);assert.equal(writes.length,beforeWrites);assert.equal((await (await call(BASE+'/status')).json()).mode,'auto');
+  // ON while AUTO already active is not allowed: switch OFF to confirmed LIVE first.
+  assert.equal((await call(AUTO+'/activate','POST',{revision:draft.revision})).status,409);assert.equal(enabled,true);assert.equal(writes.length,beforeWrites);
+  r=await call(BASE+'/start','POST',plan);assert.equal(r.status,201);const newLease=(await r.json()).leaseId;assert.equal(enabled,true);
+  // Keep applied fallback enabled; fail-closed changed program while only one managed target exists.
+  for(let i=0;i<5;i++){now+=1000;r=await call(BASE+'/'+newLease+'/chunk','POST',tone,i);assert.equal(r.status,200);}
+  for(let i=0;i<30;i++){r=await call(BASE+'/status');if((await r.clone().json()).mode==='live')break;await new Promise(r=>setTimeout(r,50));}assert.equal((await r.json()).mode,'live');
+  r=await call(AUTO+'/activate','POST',{revision:draft.revision,leaseId:newLease});assert.equal(r.status,409);assert.equal(runtime.bridge.active.id,newLease);assert.equal(enabled,true);assert.equal(writes.length,beforeWrites);assert.deepEqual(runtime.store.read().appliedSourceIds,['trackAAA']);
+  // Revert draft to applied A, then switch ON after LIVE: no rewrite of current fallback, proof again.
+  r=await call(AUTO+'/playlist','PUT',{revision:draft.revision,sourceIds:['trackAAA']});const restored=await r.json();assert.equal(r.status,200);r=await call(AUTO+'/activate','POST',{revision:restored.revision,leaseId:newLease});assert.equal(r.status,200,JSON.stringify(await r.clone().json()));assert.equal((await r.json()).mode,'auto');assert.equal(runtime.store.read().appliedRevision,restored.revision);assert.equal(writes.length,beforeWrites);
+
   console.log(JSON.stringify({protocol:'actual localhost HTTP PUT + FFmpeg',encodedBytes:audio.reduce((n,b)=>n+b.length,0),actualDecodeReads:decodedReads,claimHTTPForwarded:gotClaim,queueUnsafeDenied:true,approvedAutoConfirmed:true}));
  }finally{if(runtime)await runtime.close();s.closeAllConnections();await new Promise(r=>s.close(r));rmSync(dir,{recursive:true,force:true});}
 });
