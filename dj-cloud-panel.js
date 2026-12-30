@@ -6,7 +6,7 @@ const TYPES=/^audio\/(?:mpeg|mp4|ogg|wav|flac|aac)$/;
 function mount(root,{client,studio,userId,uploadEnabled=false}){
  const prod=typeof location!=='undefined'&&location.origin==='https://colombiabarrista.com.co';
  const lab=typeof location!=='undefined'&&location.origin==='https://pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev';
- const diagnostic=(response,body)=>lab?' [QA HTTP '+String(response?.status||0)+(typeof body?.status==='string'&&['ok','unavailable','upload_unavailable','authentication_required','forbidden','not_found','state_conflict','quota_exceeded','invalid_request','invalid_metadata'].includes(body.status)?' · '+body.status:'')+']':'';
+ const diagnostic=(response,body)=>lab?' [QA HTTP '+String(response?.status||0)+(typeof body?.status==='string'&&['ok','unavailable','upload_unavailable','authentication_required','forbidden','not_found','state_conflict','quota_exceeded','invalid_request','invalid_metadata','qa_key_unconfigured','qa_role_transport','qa_role_http','qa_role_shape','qa_identity_transport','qa_identity_http','qa_identity_shape','qa_rpc_transport','qa_rpc_http','qa_rpc_shape'].includes(body.status)?' · '+body.status:'')+']':'';
  if(!root||typeof userId!=='string'||!userId||typeof client?.auth?.getSession!=='function'||typeof studio?.loadCloudBlob!=='function')throw Error('No hay cabina disponible.');
  let active=false,epoch=0,pending=new Set(),byDeck=new Map();
  function clear(){studio.setCloudCatalog?.([],null);studio.setCloudUpload?.(null);root.replaceChildren();for(const op of pending)op.abort();pending.clear();byDeck.clear();}
