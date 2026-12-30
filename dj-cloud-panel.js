@@ -5,6 +5,8 @@ const ID=/^[A-Za-z0-9_-]{8,50}$/;
 const TYPES=/^audio\/(?:mpeg|mp4|ogg|wav|flac|aac)$/;
 function mount(root,{client,studio,userId,uploadEnabled=false}){
  const prod=typeof location!=='undefined'&&location.origin==='https://colombiabarrista.com.co';
+ const lab=typeof location!=='undefined'&&location.origin==='https://pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev';
+ const diagnostic=(response,body)=>lab?' [QA HTTP '+String(response?.status||0)+(typeof body?.status==='string'&&['ok','unavailable','upload_unavailable','authentication_required','forbidden','not_found','state_conflict','quota_exceeded','invalid_request','invalid_metadata'].includes(body.status)?' · '+body.status:'')+']':'';
  if(!root||typeof userId!=='string'||!userId||typeof client?.auth?.getSession!=='function'||typeof studio?.loadCloudBlob!=='function')throw Error('No hay cabina disponible.');
  let active=false,epoch=0,pending=new Set(),byDeck=new Map();
  function clear(){studio.setCloudCatalog?.([],null);studio.setCloudUpload?.(null);root.replaceChildren();for(const op of pending)op.abort();pending.clear();byDeck.clear();}
@@ -29,9 +31,9 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
    const allowedNow=()=>active&&gen===epoch;
    const refresh=async()=>{
      const ctl=new AbortController();pending.add(ctl);
-     try{const res=await request(uploads,ctl.signal,gen);const body=res.ok?await res.json():null;
+     try{const res=await request(uploads,ctl.signal,gen);const body=await res.json().catch(()=>null);
        if(!allowedNow())return;
-       if(!body||body.status!=='ok'||!Array.isArray(body.uploads)){available=false;submit.disabled=true;notice.textContent='Subida privada no disponible.';return;}
+       if(!res.ok||!body||body.status!=='ok'||!Array.isArray(body.uploads)){available=false;submit.disabled=true;notice.textContent='Subida privada no disponible.'+diagnostic(res,body);return;}
        available=true;submit.disabled=false;list.replaceChildren(...body.uploads.slice(0,60).map(x=>e('li',String(x.title||'').slice(0,120)+' — '+String(x.status||'').slice(0,50))));
      }catch{if(allowedNow()){available=false;submit.disabled=true;notice.textContent='No se pudo consultar tu biblioteca.';}}
      finally{pending.delete(ctl);}
@@ -72,9 +74,9 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
   const catalog=new AbortController();pending.add(catalog);
   try{
    const response=await request(ENDPOINT,catalog.signal,gen);
-   const body=response.ok?await response.json():null;
+   const body=await response.json().catch(()=>null);
    if(!active||gen!==epoch)return;
-   if(!body||body.status!=='ok'||!Array.isArray(body.tracks)){state.textContent='Biblioteca privada no disponible. Intenta más tarde.';return;}
+   if(!response.ok||!body||body.status!=='ok'||!Array.isArray(body.tracks)){state.textContent='Biblioteca privada no disponible. Intenta más tarde.'+diagnostic(response,body);return;}
    const tracks=body.tracks.slice(0,60).filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim()&&(!prod||((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false))));
    if(!tracks.length){state.textContent=prod?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
    state.textContent='Elige un disco para cargar una pista; no se reproduce automáticamente.';
