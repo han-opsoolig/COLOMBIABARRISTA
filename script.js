@@ -37,13 +37,15 @@ function showAuthMessage(message) {
     document.getElementById('authMessage').textContent = message;
 }
 
-let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null,djCloud=null,djLive=null,djAutoDJ=null,djGadget=null;
+let currentAccount=null,currentAccountUser=null,currentRole=null,roleSeq=0,rehearsal=null,djCloud=null,djLive=null,djAutoDJ=null,djGadget=null,listenerCall=null,djCall=null;
 function el(id){return document.getElementById(id);}
+function syncListenerCall(){const logo=el('cb-radio-call'),lounge=el('member-tribuna');const allowed=currentRole==='listener'&&currentAccount&&!!authClient&&el('account-radio-enabled')?.checked&&logo?.dataset.callEnabled==='1'&&window.CBRadioCall?.mount;if(!allowed){const old=listenerCall;listenerCall=null;try{old?.destroy();}catch{}return;}if(!listenerCall)try{listenerCall=window.CBRadioCall.mount(lounge,{client:authClient,userId:currentAccount,role:'listener',onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('cb-call-status').textContent='Llamadas no disponibles';}}
 function changeAccountRadio(active){
     el('account-radio-enabled').checked=active;
     el('account-radio-player').hidden=!active;
     el('radio-al-aire').hidden=!active||currentRole!=='listener';
     el('radio-disabled-tip').hidden=active||currentRole!=='listener';
+    syncListenerCall();
 }
 const canDj=()=>currentRole==='dj'||currentRole==='admin-dj';
 const canAdmin=()=>currentRole==='admin'||currentRole==='admin-dj';
@@ -197,6 +199,7 @@ function renderMemberClub(user,allowed) {
 }
 
 function clearRole(){
+    const old=listenerCall;listenerCall=null;try{old?.destroy();}catch{}
     window.CBMemberHome?.clear();
     renderMemberClub(null,false);
     clearRehearsalMount();
@@ -217,6 +220,7 @@ function clearRole(){
     window.dispatchEvent(new Event('cb-radio-stop'));
 }
 function clearRehearsalMount(){
+    const oldCall=djCall;djCall=null;try{oldCall?.destroy();}catch{}
     const gadgets=djGadget;djGadget=null;try{gadgets?.destroy();}catch{}
     const auto=djAutoDJ;djAutoDJ=null;try{auto?.destroy();}catch{}
     const live=djLive;djLive=null;try{live?.destroy();}catch{}
@@ -257,9 +261,10 @@ function mountRehearsal(){
         root.replaceChildren(message,retry);
         return;
     }
-    try{if(el('dj-en-vivo').dataset.liveEnabled==='1'&&window.CBDjLive?.mount)djLive=window.CBDjLive.mount(cabin,{client:authClient,studio:rehearsal,userId:currentAccount,onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-live-status').textContent='Servicio no disponible';}
+    try{if(el('dj-en-vivo').dataset.liveEnabled==='1'&&window.CBDjLive?.mount)djLive=window.CBDjLive.mount(cabin,{client:authClient,studio:rehearsal,userId:currentAccount,onCallInvalid:()=>djCall?.endFromBridge(),onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-live-status').textContent='Servicio no disponible';}
     try{if(el('dj-programar')?.dataset.autodjEnabled==='1'&&window.CBDjAutoDJ?.mount)djAutoDJ=window.CBDjAutoDJ.mount(cabin,{client:authClient,userId:currentAccount,onRevision:value=>djLive?.setPlaylistRevision(value),onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-program-status').textContent='Programación no disponible';}
     try{if(el('dj-gadget-greetings')?.dataset.gadgetEnabled==='1'&&window.CBDjGadget?.mount)djGadget=window.CBDjGadget.mount(cabin,{client:authClient,userId:currentAccount,studio:rehearsal,getAuthorizedLease:()=>djLive?.getAuthorizedLease(),prepareGreetingClaim:(d,lease)=>djLive?.prepareGreetingClaim(d,lease),onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('gadget-queue-status').textContent='Bandeja no disponible.';}
+    try{if(el('dj-call-panel')?.dataset.callEnabled==='1'&&djLive&&window.CBRadioCall?.mount)djCall=window.CBRadioCall.mount(cabin,{client:authClient,userId:currentAccount,role:'dj',studio:rehearsal,getLiveLease:()=>djLive?.getCallLease(),prepareCallPermit:(data,lease)=>djLive?.prepareCallPermit(data,lease),onRevoked:()=>{if(currentAccount)void confirmRole(currentAccount,++roleSeq);}});}catch{el('dj-call-status').textContent='Llamadas no disponibles.';}
     const library=el('dj-cloud-library');
     if(library.dataset.enabled!=='1'||typeof window.CBDjCloud?.mount!=='function')return;
     try{

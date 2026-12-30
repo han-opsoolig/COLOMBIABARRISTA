@@ -7,6 +7,7 @@ import {handleStadiumMedia} from './stadium-media-worker.mjs';
 import {handleDjCloud} from './dj-cloud-worker.mjs';
 import {handleUpload} from './dj-cloud-upload-worker.mjs';
 import {handleDjLive} from './server/cb08-live/dj-live-worker.mjs';
+import {handleCalls} from './server/cb08-live/call-worker.mjs';
 
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
 const PAIRS={page_view:['home','game','culture'],game_click:['home','culture'],radio_start:['home']};
@@ -162,6 +163,8 @@ export default {async fetch(request,env) {
   // Greeting API has no deployed durable adapter yet: reserve paths and fail closed.
   const greetingPath=new URL(request.url).pathname;
   if(['/api/dj/greetings','/api/device/greetings','/api/radio/greetings'].some(base=>greetingPath===base||greetingPath.startsWith(base+'/')))return new Response(JSON.stringify({status:'unavailable'}),{status:503,headers:{...headers,'content-type':'application/json','cache-control':'private, no-store'}});
+  const call=await handleCalls(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
+  if(call)return call;
   const live=await handleDjLive(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
   if(live)return live;
   const upload=await handleUpload(request,env);

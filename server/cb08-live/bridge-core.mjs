@@ -15,13 +15,13 @@ export class LiveBridge{
    this.timer=setInterval(()=>{const l=this.active;if(l&&(this.clock()-l.last>LEASE_MS||l.sink.failed?.()))void this.release(l,'watchdog').catch(()=>{});},200);this.timer.unref?.();
  }
  async verifiedProxy(method,path,h,b){
-  const time=h.get('x-cb-proxy-time')||'',nonce=h.get('x-cb-proxy-nonce')||'',sig=h.get('x-cb-proxy-signature')||'',bearer=h.get('authorization')||'',seq=h.get('x-cb-sequence')||'',greetingClaim=h.get('x-cb-greeting-claim')||'',greetingSource=h.get('x-cb-greeting-source')||'';
+  const time=h.get('x-cb-proxy-time')||'',nonce=h.get('x-cb-proxy-nonce')||'',sig=h.get('x-cb-proxy-signature')||'',bearer=h.get('authorization')||'',seq=h.get('x-cb-sequence')||'',greetingClaim=h.get('x-cb-greeting-claim')||'',greetingSource=h.get('x-cb-greeting-source')||'',callId=h.get('x-cb-call-id')||'';
   requireCheck(h.get('x-cb-environment')===this.mode&&BEARER.test(bearer)&&UUID.test(nonce)&&/^\d{13}$/.test(time)&&Math.abs(this.clock()-Number(time))<=10000&&/^[0-9a-f]{64}$/.test(sig),401,'proxy_auth');
-  const expected=await sign(this.secret,method,path,time,nonce,bearer,seq,b,this.mode,greetingClaim,greetingSource);
+  const expected=await sign(this.secret,method,path,time,nonce,bearer,seq,b,this.mode,greetingClaim,greetingSource,callId);
   requireCheck(timingSafeEqual(Buffer.from(sig,'hex'),Buffer.from(expected,'hex')),401,'proxy_auth');
   for(const [k,expiry] of this.nonces)if(expiry<this.clock())this.nonces.delete(k);
   requireCheck(!this.nonces.has(nonce)&&this.nonces.size<2048,409,'proxy_replay');this.nonces.set(nonce,Number(time)+10001);
-  return {bearer,greetingClaim,greetingSource};
+  return {bearer,greetingClaim,greetingSource,callId};
  }
  async getAuth(bearer){
    let auth;
@@ -44,7 +44,7 @@ export class LiveBridge{
  }
  async release(lease,reason){
    if(this.active!==lease)return false;
-   this.active=null;this.closing=lease;
+   this.active=null;lease.callBearer=null;this.closing=lease;
    try{await lease.sink.close(reason);}catch(e){this.poisoned=true;throw e;}finally{if(this.closing===lease)this.closing=null;}return true;
  }
  async request(method,path,headers,body){
@@ -52,8 +52,9 @@ export class LiveBridge{
    try{
     requireCheck(r,405,'method_not_allowed');
     requireCheck(body.byteLength<=r.max&&(!r.type||headers.get('content-type')===r.type),400,'invalid_body');
-    const {bearer,greetingClaim,greetingSource}=await this.verifiedProxy(method,path,headers,body);
+    const {bearer,greetingClaim,greetingSource,callId}=await this.verifiedProxy(method,path,headers,body);
     requireCheck(!(greetingClaim||greetingSource)||(r.name==='chunk'&&UUID.test(greetingClaim)&&UUID.test(greetingSource)),400,'invalid_greeting_headers');
+    requireCheck(!callId||(r.name==='chunk'&&UUID.test(callId)&&!greetingClaim&&!greetingSource),400,'invalid_call_header');
     let auth;try{auth=await this.getAuth(bearer);}catch(e){throw e;}
     // Confirm role and session on EACH packet. Revoked authenticated same session closes immediately.
     if(!auth.sessionValid||!auth.isDJ){if(own(this.active,auth))await this.release(this.active,'role_or_session_revoked');throw error(403,'forbidden');}
@@ -80,12 +81,15 @@ export class LiveBridge{
     requireCheck(l.seq===0||this.clock()-l.last>=550,429,'packet_too_fast');
     l.busy=true; // One packet in flight, no retries or unbounded buffering.
     try{
+     if(callId){let allowed=false;try{allowed=typeof this.validateCallChunk==='function'&&await this.validateCallChunk(callId,auth,l.id)===true}catch{}
+       requireCheck(this.active===l&&this.clock()-l.last<=LEASE_MS,409,'expired');
+       if(!allowed)return {code:403,body:{status:'call_claim_invalid',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
      if(greetingClaim){let allowed=false;
        try{allowed=typeof this.validateGreetingClaim==='function'&&await this.validateGreetingClaim({uid:auth.uid,sid:auth.sid,leaseId:l.id,claimId:greetingClaim,sourceId:greetingSource},AbortSignal.timeout(this.checkTimeout))===true;}catch{}
        requireCheck(this.active===l&&this.clock()-l.last<=LEASE_MS,409,'expired');
        if(!allowed)return {code:403,body:{status:'greeting_claim_invalid',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};
      }
-     await l.sink.write(body);requireCheck(this.active===l&&!l.sink.failed?.(),503,'source_unavailable');l.seq++;l.last=this.clock();return {code:200,body:{status:'ok',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
+     await l.sink.write(body);requireCheck(this.active===l&&!l.sink.failed?.(),503,'source_unavailable');l.seq++;l.last=this.clock();if(this.callAdapter?.controller.enabled&&l.plan.microphone)l.callBearer=bearer;return {code:200,body:{status:'ok',mode:'connecting',ownLease:true,leaseId:l.id,nextSeq:l.seq,autoDjReady:false}};}
     catch(e){await this.release(l,'write_failed');throw e;}finally{l.busy=false;}
    }catch(e){return {code:e.code||503,body:{status:e.status||'live_unavailable',mode:'unknown',autoDjReady:false,ownLease:false}};}
  }

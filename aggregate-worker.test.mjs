@@ -44,3 +44,7 @@ test('greeting preview and production APIs reserve paths fail-closed before any 
  }
  assert.equal(assets,0);
 });
+test('call routes remain gated and cannot fall through to assets',async()=>{
+ let count=0;const env={ASSETS:{fetch:()=>{count++;return new Response('not allowed');}},CB_RADIO_CALL_ENABLED:'0',CB_RADIO_CALL_PROOF:'0',CB_DJ_LIVE_ENABLED:'0'};
+ const r=await worker.fetch(new Request(ROOT+'/api/radio/call'),env);assert.equal(r.status,503);assert.equal((await r.json()).enabled,false);assert.equal(count,0);
+});

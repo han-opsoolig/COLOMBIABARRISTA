@@ -720,7 +720,8 @@
     </section>
 
     <section id="member-tribuna" class="container" aria-labelledby="member-tribuna-title" hidden>
-        <header class="cb-radio-lounge-head"><img src="/cb-logo-oficial-340.webp" width="64" height="64" alt="" decoding="async"><div><p class="cb-radio-lounge-kicker">COLOMBIA BARRISTA · CONECTADOS POR EL FÚTBOL</p><h2 id="member-tribuna-title" tabindex="-1">Radio Barrista · La tribuna</h2><p>Participa en el chat sin dejar de escuchar.</p></div><a href="#cb-member-home" class="cb-radio-lounge-back">Mi cuenta</a></header>
+        <header class="cb-radio-lounge-head"><button id="cb-radio-call" type="button" class="cb-member-service-icon cb-call-logo" data-call-enabled="0" disabled aria-label="Llamar al DJ en vivo"><img src="/cb-logo-oficial-340.webp" width="64" height="64" alt="" decoding="async"></button><div><p class="cb-radio-lounge-kicker">COLOMBIA BARRISTA · CONECTADOS POR EL FÚTBOL</p><h2 id="member-tribuna-title" tabindex="-1">Radio Barrista · La tribuna</h2><p>Participa en el chat sin dejar de escuchar.</p></div><a href="#cb-member-home" class="cb-radio-lounge-back">Mi cuenta</a></header>
+        <section id="cb-call-controls" aria-label="Llamada al DJ"><label class="cb-preference"><input id="cb-call-consent" type="checkbox"> Quiero hablar con el DJ y autorizo que mi voz se emita al público si acepta.</label><p id="cb-call-status" role="status" aria-live="polite">Llamadas no habilitadas.</p><p>Para evitar retorno acústico, usa audífonos. El retorno digital contiene solo la voz del DJ.</p><button id="cb-call-connect" type="button" disabled>Conectar micrófono</button><button id="cb-call-hear" type="button" disabled>Escuchar retorno del DJ</button><button id="cb-call-end" type="button" disabled>Cancelar / colgar</button></section>
 <div id="member-chat" class="cb-chat-room" hidden role="region" aria-labelledby="cb-chat-title">
         <div id="listener-chat-slot">
         <section class="cb-chat" id="chat-en-vivo" data-chat-controls-enabled="0" data-greetings-enabled="0" aria-labelledby="cb-chat-title">
@@ -860,11 +861,7 @@
         <p>Los oyentes escuchan y participan en la tribuna. Los DJs operan la cabina. Los administradores gestionan permisos y consultan totales; el permiso de DJ se otorga por separado.</p>
 <section class="cb-admin-station" aria-labelledby="admin-programar-title">
   <h3 id="admin-programar-title">Programar la emisora · AutoDJ</h3>
-  <p>La señal pública sale de la lista habilitada en AzuraCast. Para cargar pistas o cambiar horarios necesitas permiso <strong>Manage Station Media</strong> en esa emisora; ser administrador del sitio no concede acceso en AzuraCast.</p>
-  <p class="pro-dj-room-nav">
-    <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
-    <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
-  </p>
+  <p>La programación y el catálogo de la emisora se gestionan con la sesión de Colombia Barrista. Los controles técnicos avanzados quedan reservados a la administración autorizada fuera de la cabina.</p>
 </section>
 <section class="cb-admin-station" aria-labelledby="admin-station-title">
   <h3 id="admin-station-title">Emisora ahora</h3>
@@ -872,7 +869,7 @@
     <div><dt>Estado de la emisión</dt><dd id="admin-station-mode" role="status">Sin consultar</dd></div>
     <div><dt>Conexiones de escucha simultáneas</dt><dd id="admin-station-listeners" class="cb-admin-station__count">No disponible</dd></div>
   </dl>
-  <p>Conteo agregado informado por AzuraCast. No equivale a personas únicas ni a cuentas registradas.</p>
+  <p>Conteo agregado informado por la emisora. No equivale a personas únicas ni a cuentas registradas.</p>
   <p id="admin-station-checked" hidden>Última consulta: <time id="admin-station-time"></time> (hora de Bogotá).</p>
 </section>
 <section id="weekly-away-admin" class="cb-team-route cb-weekly" hidden></section>
@@ -943,7 +940,6 @@
             <ul>
                 <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare · tráfico y rendimiento del sitio</a></li>
                 <li><a href="https://search.google.com/search-console?resource_id=sc-domain%3Acolombiabarrista.com.co" target="_blank" rel="noopener noreferrer">Search Console · impresiones y clics de Google</a></li>
-                <li><a href="https://radio.colombiabarrista.com.co/dashboard" target="_blank" rel="noopener noreferrer">AzuraCast · audiencia y estado de la emisora</a></li>
             </ul><p>Estos paneles conservan su propio inicio de sesión. Sus cifras no se suman a las de registro y conversación.</p>
         </details>
         <p id="admin-status" role="status"></p>
@@ -957,6 +953,7 @@
           <button class="cb-action" id="enable" type="button">Activar audio</button><button id="dj-add-cloud" type="button" class="cb-action" disabled>Agregar canción a la nube</button><button id="dj-autodj-open" class="cb-action" type="button" disabled>AutoDJ · elegir canciones</button><button id="dj-mode-toggle" type="button" role="switch" aria-checked="false" aria-label="AutoDJ activado" disabled>AutoDJ sin confirmar</button><span id="dj-live-ball" class="cb-dj-live-ball" data-live="0" role="status" aria-live="polite" aria-atomic="true"><span class="cb-dj-live-ball-disc"><img src="/cb-logo-oficial-340.webp" alt="" width="48" height="48" decoding="async"></span><span id="dj-live-ball-text">Sin emisión propia confirmada</span></span>
         </header>
         <section class="panel" id="dj-programar" data-autodj-enabled="0" aria-labelledby="dj-programar-title"><h3 id="dj-programar-title">AutoDJ · programación</h3><div id="dj-autodj-editor" hidden><label for="dj-autodj-search">Buscar pistas aprobadas</label><input id="dj-autodj-search" type="search" maxlength="120"><label for="dj-autodj-available">Biblioteca aprobada</label><select id="dj-autodj-available"></select><button id="dj-autodj-add" type="button">Añadir a la lista</button><h4>Orden de reproducción</h4><ol id="dj-autodj-order" aria-label="Lista de reproducción ordenada"></ol><button id="dj-autodj-reload" type="button">Recargar lista guardada</button><button id="dj-autodj-done" class="cb-action" type="button" disabled>Terminado · guardar lista</button></div><p id="dj-program-status" role="status" aria-live="polite">Programación AutoDJ no habilitada.</p></section>
+        <section id="dj-call-panel" class="panel" data-call-enabled="0"><h3>Llamada en vivo de oyentes</h3><label><input id="dj-call-consent" type="checkbox"> Acepto activar mi voz y emitir la conversación al público.</label><p id="dj-call-status" role="status" aria-live="polite">Llamadas no habilitadas.</p><div class="pro-dj-actions"><button id="dj-call-accept" type="button" disabled>Aceptar y conectar micrófono</button><button id="dj-call-reject" type="button" disabled>Rechazar</button><button id="dj-call-end" type="button" disabled>Colgar</button></div><label>Nivel del oyente<input id="dj-call-remote-level" type="range" min="0" max="100" value="65"></label><label>Nivel de mi voz en emisión<input id="dj-call-mic-level" type="range" min="0" max="100" value="65"></label><label><input id="dj-call-duck" type="checkbox"> Bajar música durante llamada</label><p class="pro-dj-note">Retorno privado: el oyente escucha exclusivamente tu micrófono, no la mezcla de radio.</p></section>
         <section id="dj-gadget-greetings" data-gadget-enabled="0" class="panel cb-gadget-tv" aria-labelledby="gadget-queue-title"><h3 id="gadget-queue-title">Bandeja de saludos · oyentes y dispositivos · máximo 1000</h3><p class="pro-dj-note">Oyentes web hasta 60 s y gadgets hasta 20 s. Un saludo pendiente por oyente, verificado servidor. Preescucha en audífonos, revisa y asigna a uno de cinco pads. Nunca se transmite automáticamente.</p><p id="gadget-queue-status" role="status" aria-live="polite">Recepción de dispositivos aún no habilitada.</p><div class="pro-dj-actions"><button id="gadget-queue-refresh" type="button" disabled>Actualizar bandeja</button><button id="gadget-queue-first" type="button" disabled>Primera página</button><button id="gadget-queue-next" type="button" disabled>Siguiente</button><label>Nivel preview<input id="gadget-preview-level" type="range" min="0" max="80" value="55"></label><button id="gadget-preview-stop" type="button" disabled>Detener preescucha</button></div><ol id="gadget-queue-list" aria-label="Saludo por dispositivo"></ol><h4>Cinco pads de saludos</h4><ol id="gadget-queue-pads" class="cb-gadget-pads" aria-label="Cinco espacios de saludos"></ol><div class="pro-dj-actions"><button id="gadget-speech-stop" type="button" disabled>Detener saludo al aire</button><button id="gadget-queue-clear" type="button" disabled>Vaciar cinco pads</button></div></section>
         <p id="message" class="pro-dj-status" role="status"></p>
         <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Emisión · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
@@ -1067,6 +1064,7 @@
     <!-- Módulos editoriales y patrocinio reservados hasta validación de servicios en producción. -->
     <script src="./cb-member-home.js"></script>
     <script src="./cb-chat-greetings.js"></script>
+    <script src="./cb-radio-call.js"></script>
     <script src="./script.js"></script>
 </body>
 </html>

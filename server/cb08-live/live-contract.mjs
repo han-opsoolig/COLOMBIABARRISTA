@@ -23,9 +23,9 @@ export const noStore={'cache-control':'private, no-store','x-content-type-option
 export const reply=(status,body)=>Response.json(body,{status,headers:noStore});
 const enc=new TextEncoder();
 export async function sha256(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',typeof bytes==='string'?enc.encode(bytes):bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');}
-export async function sign(secret,method,path,ts,nonce,auth,seq,body,environment,greetingClaim="",greetingSource=""){
+export async function sign(secret,method,path,ts,nonce,auth,seq,body,environment,greetingClaim="",greetingSource="",callId=""){
  const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
- const canonical=['cb-dj-live-v2',environment,method,path,ts,nonce,await sha256(auth),seq,greetingClaim,greetingSource,await sha256(body)].join('\n');
+ const canonical=['cb-dj-live-v2',environment,method,path,ts,nonce,await sha256(auth),seq,greetingClaim,greetingSource,callId,await sha256(body)].join('\n');
  return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(canonical)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 export const validSecret=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{43,128}$/.test(s);

@@ -84,3 +84,5 @@
 @media(max-height:620px){#member-tribuna #radio-al-aire{position:relative;bottom:auto}}
 @media(prefers-reduced-motion:reduce){#member-tribuna *{scroll-behavior:auto!important;animation:none!important}}
 @media(forced-colors:active){#member-tribuna,#chat-en-vivo,.cb-radio-lounge-back,.cb-greeting-recorder{border:1px solid CanvasText}}
+
+.cb-call-logo{min-width:52px;min-height:52px;cursor:pointer}.cb-call-logo:disabled{cursor:not-allowed} #cb-call-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center} #cb-call-controls button,#dj-call-panel button{min-height:44px;white-space:normal} #cb-call-controls [role=status]{flex-basis:100%}

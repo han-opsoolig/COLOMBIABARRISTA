@@ -28,13 +28,15 @@ export async function handleDjLive(request,env,{fetchFn=fetch,clock=Date.now}={}
  if(r.type&&request.headers.get('content-type')!==r.type)return reply(415,{status:'unsupported_type'});
  const seq=request.headers.get('x-cb-sequence')||'';
  if(r.name==='chunk'&&!validSeq(seq)||r.name!=='chunk'&&seq)return reply(400,{status:'invalid_sequence'});
+ const callId=request.headers.get('x-cb-call-id')||'';
+ if(callId&&!(r.name==='chunk'&&UUID.test(callId)&&!request.headers.get('x-cb-greeting-claim')&&!request.headers.get('x-cb-greeting-source')))return reply(400,{status:'invalid_call_header'});
  const greetingClaim=request.headers.get('x-cb-greeting-claim')||'',greetingSource=request.headers.get('x-cb-greeting-source')||'';
  if((greetingClaim||greetingSource)&&!(r.name==='chunk'&&UUID.test(greetingClaim)&&UUID.test(greetingSource)))return reply(400,{status:'invalid_greeting_headers'});
  try{
    const data=await bounded(request,r.max);
    if(r.name==='chunk'&&data.length!==CHUNK)return reply(400,{status:'invalid_chunk'});
-   const ts=String(clock()),nonce=crypto.randomUUID(),signature=await sign(env.CB_DJ_BRIDGE_KEY,request.method,u.pathname,ts,nonce,bearer,seq,data,scoped.mode,greetingClaim,greetingSource);
-   const head={'authorization':bearer,'x-cb-environment':scoped.mode,'x-cb-proxy-time':ts,'x-cb-proxy-nonce':nonce,'x-cb-proxy-signature':signature,...(r.type?{'content-type':r.type}:{}),...(seq?{'x-cb-sequence':seq}:{}),...(greetingClaim?{'x-cb-greeting-claim':greetingClaim,'x-cb-greeting-source':greetingSource}:{})};
+   const ts=String(clock()),nonce=crypto.randomUUID(),signature=await sign(env.CB_DJ_BRIDGE_KEY,request.method,u.pathname,ts,nonce,bearer,seq,data,scoped.mode,greetingClaim,greetingSource,callId);
+   const head={'authorization':bearer,'x-cb-environment':scoped.mode,'x-cb-proxy-time':ts,'x-cb-proxy-nonce':nonce,'x-cb-proxy-signature':signature,...(r.type?{'content-type':r.type}:{}),...(seq?{'x-cb-sequence':seq}:{}),...(callId?{'x-cb-call-id':callId}:{}),...(greetingClaim?{'x-cb-greeting-claim':greetingClaim,'x-cb-greeting-source':greetingSource}:{})};
    const upstream=await fetchFn(scoped.bridge+u.pathname,{method:request.method,headers:head,body:r.max?data:undefined,signal:AbortSignal.timeout(7000),redirect:'error',cache:'no-store'});
    const content=await bounded(upstream,65536); // only bounded small JSON, never headers/credentials
    const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(content));

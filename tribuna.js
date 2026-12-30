@@ -9,7 +9,7 @@
   const canReadStation=()=>canPlay()||document.getElementById('cabina-dj')?.hidden===false;
   const icecastPublicMount='https://radio.colombiabarrista.com.co/listen/colombiabarrista/radio.mp3';
   const icecastStatusUrl='https://radio.colombiabarrista.com.co/radio/8000/status-json.xsl';
-  let wantsAudio=false, pending=false, countPending=false;
+  let wantsAudio=false, pending=false, countPending=false,callHold=null;
   let icecastCheckedAt=-Infinity, icecastTrack=null;
   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
   const titleOf=track=>safeText(track?.title,safeText(track?.text));
@@ -119,7 +119,7 @@
   }
   button.hidden=false;
   const toggle=event=>{
-    if(event?.isTrusted!==true||!canPlay())return;
+    if(event?.isTrusted!==true||!canPlay()||callHold)return;
     if(wantsAudio){stop('Reproducción pausada.');return;}
     wantsAudio=true;
     retries=0;
@@ -127,6 +127,7 @@
     setButton('Pausar radio','Ⅱ');
     return connect(false);
   };
+  window.CBRadioCallHold=Object.freeze({hold(){if(callHold)return null;const token=Symbol('caller-radio-hold'),wasListening=wantsAudio&&!audio.paused&&audio.hasAttribute('src');callHold={token,wasListening};stop('Radio pausada durante tu llamada.');button.disabled=true;if(accountButton)accountButton.disabled=true;return token;},release(token,{restore=true}={}){if(!callHold||callHold.token!==token)return false;const prior=callHold;callHold=null;button.disabled=false;if(accountButton)accountButton.disabled=false;if(!restore||!prior.wasListening||!canPlay()||document.hidden){setButton('Escuchar en vivo','▶');say('Llamada terminada. Pulsa Escuchar en vivo si quieres volver a la radio.');return false;}wantsAudio=true;retries=0;countPending=false;setButton('Pausar radio','Ⅱ');void connect(false);return true;}});
   button.addEventListener('click',toggle);
   if(accountButton){accountButton.hidden=false;accountButton.addEventListener('click',toggle);}
   window.addEventListener('cb-radio-stop',()=>{if(wantsAudio)stop('Reproducción detenida.');});

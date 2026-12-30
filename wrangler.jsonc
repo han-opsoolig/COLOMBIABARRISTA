@@ -25,7 +25,9 @@
       "/api/ball-collection/*",
       "/max-caiman/*",
       "/",
-      "/index.html"
+      "/index.html",
+      "/api/radio/call",
+      "/api/radio/call/*"
     ]
   },
   "previews": {
@@ -44,7 +46,9 @@
       "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr",
       "CB_DJ_UPLOAD_ENABLED": "0",
       "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "0",
-      "CB_DJ_REVIEW_ENABLED": "0"
+      "CB_DJ_REVIEW_ENABLED": "0",
+      "CB_RADIO_CALL_ENABLED": "0",
+      "CB_RADIO_CALL_PROOF": "0"
     }
   },
   "r2_buckets": [
@@ -71,7 +75,9 @@
     "CB_DJ_UPLOAD_ENABLED": "0",
     "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "0",
     "CB_DJ_REVIEW_ENABLED": "0",
-    "CB_DJ_GREETINGS_ENABLED": "0"
+    "CB_DJ_GREETINGS_ENABLED": "0",
+    "CB_RADIO_CALL_ENABLED": "0",
+    "CB_RADIO_CALL_PROOF": "0"
   },
   "durable_objects": {
     "bindings": [
