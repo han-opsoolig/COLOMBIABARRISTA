@@ -93,6 +93,19 @@ jobs:
           console.log('36 equipos, barras de cada club, PNG autorizados y ficha privada: OK');
           NODE
 
+      - name: Preparar FFmpeg libre para prueba de audio sintético
+        shell: bash
+        run: |
+          probe() {
+            head -c 192000 /dev/zero | /usr/bin/ffmpeg -hide_banner -loglevel error -nostdin -f s16le -ar 48000 -ac 2 -i pipe:0 -c:a libmp3lame -b:a 192k -ar 44100 -write_xing 0 -f mp3 pipe:1 > "$RUNNER_TEMP/cb08-probe.mp3"
+            test -s "$RUNNER_TEMP/cb08-probe.mp3"
+          }
+          if ! probe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          /usr/bin/ffmpeg -version | sed -n '1,2p'
+          probe
       - name: Comprobar JavaScript y ensayos privados sin red
         shell: bash
         run: |
