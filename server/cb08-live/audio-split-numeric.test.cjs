@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');let count=0;function test(n,f){f();count++;console.log('PASS',n)}; function splitSources(mode){return ({ab:['A','B'],'program-b':['program','B'],'a-program':['A','program'],'mono-a':['A','A'],'mono-b':['B','B']})[mode]||['A','B'];}
+function ceilingCurve(size=2049){let a=new Float32Array(size);for(let i=0;i<size;i++){let x=2*i/(size-1)-1,m=Math.abs(x);a[i]=Math.sign(x)*(m<=.85?m:.85+.13*Math.tanh((m-.85)/.13));}return a;}
+const c=ceilingCurve(),n=48000,wave=(hz,amp)=>Array.from({length:n},(_,i)=>amp*Math.sin(2*Math.PI*hz*i/n)),W={A:wave(173,.95),B:wave(1237,.95),program:wave(401,.98)};const shape=x=>c[Math.min(c.length-1,Math.max(0,Math.round((x+1)*(c.length-1)/2)))];function render(mode,gL=.66,gR=.66,global=1){return splitSources(mode).map((k,ch)=>W[k].map(x=>shape(shape(x)*(ch?gR:gL)*global)))};const rms=x=>Math.sqrt(x.reduce((a,v)=>a+v*v,0)/x.length),peak=x=>Math.max(...x.map(Math.abs));const tone=(x,hz)=>2*Math.abs(x.reduce((sum,v,i)=>sum+v*Math.sin(2*Math.PI*hz*i/n),0))/n;
+for(const [mode,expect] of Object.entries({ab:['A','B'],'program-b':['program','B'],'a-program':['A','program'],'mono-a':['A','A'],'mono-b':['B','B']}))test(mode,()=>assert.deepEqual(splitSources(mode),expect));
+test('unknown safe fallback',()=>assert.deepEqual(splitSources('evil'),['A','B']));
+test('A/B separation 173 Hz L, 1237 Hz R',()=>{let [L,R]=render('ab');assert(tone(L,173)>.5&&tone(R,1237)>.5&&tone(L,1237)<.0001&&tone(R,173)<.0001);console.log('cross-talk ideal numerical dB',20*Math.log10(Math.max(tone(L,1237),tone(R,173))/.5))});
+test('program/B distinct',()=>{let [L,R]=render('program-b');assert(tone(L,401)>.5&&tone(R,1237)>.5&&tone(L,1237)<.0001)});
+test('mono fallback equal ears',()=>{const [L,R]=render('mono-a');assert.deepEqual(L,R)});
+test('L zero independent',()=>{let [L,R]=render('ab',0,.66);assert(peak(L)===0&&rms(R)>.3)});
+test('global mute all',()=>{let [L,R]=render('ab',.66,.66,0);assert(peak(L)===0&&peak(R)===0)});
+test('peak safe every mode',()=>{for(const mode of ['ab','program-b','a-program','mono-a','mono-b'])for(const lane of render(mode))assert(peak(lane)<.66);console.log('ideal max peak dBFS',20*Math.log10(Math.max(...render('program-b').map(peak))))});
+console.log(count+' PASS; ideal DSP numerical only');

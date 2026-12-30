@@ -7,7 +7,7 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
  const fmt=s=>Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'--:--';
  const activeContext=window.AudioContext||window.webkitAudioContext;
  let ctx,master,masterLow,masterMid,masterHigh,preLimiter,analyser,limiter,ceiling,instruments,micStream,micNode,micGain,talking=false,authorized=true,queue=[],cursor=-1,animation=0,micPending=false,micEpoch=0;
- let pOutput,cOutput,cGain,splitMerger,splitGain,splitActive=false,splitMuteProgram=false,programId='',cueId='',outputBusy=false,deviceEpoch=0;
+ let pOutput,cOutput,cGain,splitMerger,splitGain,splitProgramL,splitProgramR,splitActive=false,splitMuteProgram=false,programLost=false,programId='',cueId='',outputBusy=false,deviceEpoch=0;
  let recorder=null,recordDest=null,recordKind='',recorded=null,voiceRecorded=null,recordURL=null,voiceURL=null,recordTimer=0,recordStarted=0,history=[],sampleBuffers={a:null,b:null},sampleEpoch={a:0,b:0},sampleCatalogIds={a:null,b:null},sampleLabels={a:'',b:''},cloudUpload=null,greetingBuffer=null,greetingCatalogId=null,greetingLabel='',greetingEpoch=0,greetingNode=null,greetingGain=null;
  const pAudio=document.createElement('audio'), cAudio=document.createElement('audio'),gadgetPreviewAudio=document.createElement('audio');
  let gadgetPreviewEpoch=0,gadgetPreviewUrl=null,gadgetPreviewDone=null,gadgetSpeech=null,gadgetSpeechGain=null,gadgetSpeechDone=null,gadgetSpeechEpoch=0;
@@ -23,14 +23,17 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
  function clearCue(){
    stopGadgetPreview();
    for(const d of Object.values(decks))stopBeat(d);
-   cueId='';splitActive=false;cAudio.pause();if(splitMuteProgram){splitMuteProgram=false;try{analyser?.connect(ctx.destination);}catch{}}levels();renderOutputs();
+   cueId='';splitActive=false;cAudio.pause();if(splitMuteProgram){splitMuteProgram=false;if(!programLost)try{analyser?.connect(ctx.destination);}catch{}}levels();renderOutputs();
  }
+ function splitSelection(){const v=$('split-mode')?.value;return ['ab','program-b','a-program','mono-a','mono-b'].includes(v)?v:'ab';}
+ function splitSources(mode){return ({ab:['A','B'],'program-b':['program','B'],'a-program':['A','program'],'mono-a':['A','A'],'mono-b':['B','B']})[mode]||['A','B'];}
+ function splitLabels(){const [l,r]=splitSources(splitSelection());const name=k=>k==='program'?'Programa':k;for(const [id,key] of [['split-left-label',l],['split-right-label',r]]){const n=$(id);if(n)n.textContent=(id==='split-left-label'?'Izquierda · ':'Derecha · ')+name(key);}return 'Izquierda: '+name(l)+' / derecha: '+name(r);}
  function renderOutputs(){
    const routing=window.isSecureContext && typeof pAudio.setSinkId==='function' && Boolean(navigator.mediaDevices?.enumerateDevices);
-   for(const [id,disabled] of [['program-output',!routing],['cue-output',!routing||!programId],['cue-level',!cueId],['split-output',!routing||!!ctx&&!splitMerger],['split-system',!activeContext||!!ctx&&!splitMerger||!!programId],['split-a-level',!splitActive],['split-b-level',!splitActive],['split-stop',!splitActive]]){
+   for(const [id,disabled] of [['program-output',!routing],['cue-output',!routing||!programId],['cue-level',!cueId],['split-output',!routing||!!ctx&&!splitMerger],['split-system',!activeContext||!!ctx&&!splitMerger||!!programId],['split-mode',!splitActive],['split-a-level',!splitActive],['split-b-level',!splitActive],['split-stop',!splitActive],['program-restore',!programLost||splitActive]]){
      const el=$(id);if(el)el.disabled=disabled||outputBusy;
    }
-   for(const d of Object.values(decks))d.q('.monitor').disabled=!cueId||outputBusy||!d.track||splitActive;
+   splitLabels();for(const d of Object.values(decks))d.q('.monitor').disabled=!cueId||outputBusy||!d.track||splitActive;
  }
  function deckUI(d){
    const {q,a}=d;
@@ -111,7 +114,7 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
    if(!ctx){
      try{ctx=new activeContext({sampleRate:48000});}catch{ctx=new activeContext();}
      master=ctx.createGain();masterLow=ctx.createBiquadFilter();masterLow.type='lowshelf';masterLow.frequency.value=220;masterMid=ctx.createBiquadFilter();masterMid.type='peaking';masterMid.frequency.value=1100;masterMid.Q.value=.8;masterHigh=ctx.createBiquadFilter();masterHigh.type='highshelf';masterHigh.frequency.value=4200;
-     preLimiter=ctx.createAnalyser();preLimiter.fftSize=256;analyser=ctx.createAnalyser();analyser.fftSize=256;
+     preLimiter=ctx.createAnalyser();preLimiter.fftSize=2048;analyser=ctx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.72;
      limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=8;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.22;
      ceiling=ctx.createWaveShaper();ceiling.curve=pro.ceilingCurve();try{ceiling.oversample='2x';}catch{}
      master.connect(masterLow).connect(masterMid).connect(masterHigh).connect(preLimiter).connect(limiter).connect(ceiling).connect(analyser).connect(ctx.destination);
@@ -122,7 +125,9 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
        const cLimiter=ctx.createDynamicsCompressor();
        cLimiter.threshold.value=-12;cLimiter.ratio.value=10;
        cGain.connect(cLimiter).connect(cOutput);pAudio.srcObject=pOutput.stream;cAudio.srcObject=cOutput.stream;
-       try{splitMerger=ctx.createChannelMerger(2);splitGain=ctx.createGain();splitGain.gain.value=0;splitMerger.connect(splitGain).connect(cOutput);}catch{splitMerger=null;splitGain=null;}
+       try{splitMerger=ctx.createChannelMerger(2);splitGain=ctx.createGain();splitGain.gain.value=0;const safety=ctx.createWaveShaper();safety.curve=pro.ceilingCurve();splitMerger.connect(splitGain).connect(safety).connect(cOutput);
+       const fold=ctx.createGain();fold.channelCount=1;fold.channelCountMode='explicit';fold.channelInterpretation='speakers';splitProgramL=ctx.createGain();splitProgramR=ctx.createGain();splitProgramL.gain.value=splitProgramR.gain.value=0;analyser.connect(fold);fold.connect(splitProgramL).connect(splitMerger,0,0);fold.connect(splitProgramR).connect(splitMerger,0,1);
+       }catch{splitMerger=null;splitGain=null;splitProgramL=null;splitProgramR=null;}
      }
      for(const d of Object.values(decks)){
        d.source=ctx.createMediaElementSource(d.a);
@@ -139,7 +144,7 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
        d.filter.connect(d.dry).connect(d.level);d.filter.connect(d.delay).connect(d.wet).connect(d.level);
        d.delay.connect(d.feedback).connect(d.delay);
        if(cGain)d.filter.connect(d.tap).connect(cGain);
-       if(splitMerger){d.splitFold=ctx.createGain();d.splitFold.channelCount=1;d.splitFold.channelCountMode='explicit';d.splitFold.channelInterpretation='speakers';d.splitCeiling=ctx.createWaveShaper();d.splitCeiling.curve=pro.ceilingCurve();d.splitMono=ctx.createGain();d.splitMono.gain.value=0;d.filter.connect(d.splitFold).connect(d.splitCeiling).connect(d.splitMono).connect(splitMerger,0,d===decks.A?0:1);}
+       if(splitMerger){d.splitFold=ctx.createGain();d.splitFold.channelCount=1;d.splitFold.channelCountMode='explicit';d.splitFold.channelInterpretation='speakers';d.splitCeiling=ctx.createWaveShaper();d.splitCeiling.curve=pro.ceilingCurve();d.splitL=ctx.createGain();d.splitR=ctx.createGain();d.splitL.gain.value=d.splitR.gain.value=0;d.filter.connect(d.splitFold).connect(d.splitCeiling);d.splitCeiling.connect(d.splitL).connect(splitMerger,0,0);d.splitCeiling.connect(d.splitR).connect(splitMerger,0,1);}
        d.level.connect(d.meter).connect(d.fader).connect(master);
        d.samples=new Float32Array(d.meter.fftSize);
      }
@@ -153,28 +158,30 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
         animation=requestAnimationFrame(tick);
      };tick();
    }
-   await ctx.resume();if(!authorized)throw Error('Sesión DJ cerrada');const ms=(ctx.baseLatency||0)+(ctx.outputLatency||0);$('latency-status').textContent=ms>0?'Latencia Web Audio estimada '+Math.round(ms*1000)+' ms (sin medición física).':'Latencia de salida no informada por el navegador.';levels();
+   await ctx.resume();if(!authorized)throw Error('Sesión DJ cerrada');const ms=(ctx.baseLatency||0)+(ctx.outputLatency||0);$('latency-status').textContent='Motor '+ctx.sampleRate+' Hz · '+(ms>0?'Latencia Web Audio estimada '+Math.round(ms*1000)+' ms (sin medición física).':'Latencia de salida no informada por el navegador.');levels();
  }
  function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
  function levels(){
    if(!ctx||ctx.state==='closed')return;
    const x=num($('cross'),0,100,50)/100,xf=pro.crossGains(x,$('cross-curve').value,$('cross-reverse').checked);
+   const [leftSrc,rightSrc]=splitSources(splitSelection()),activeSplit=Boolean(splitActive&&cueId&&!gadgetPreviewUrl),leftGain=.66*num($('split-a-level'),0,100,75)/100,rightGain=.66*num($('split-b-level'),0,100,75)/100;
    for(const [key,d] of Object.entries(decks)){
      if(!d.trim)continue;
      const amount=num(d.q('.echo'),0,100)/100;
      param(d.trim.gain,num(d.q('.gain'),0,100,80)/100);
      param(d.level.gain,num(d.q('.volume'),0,100,100)/100);
      param(d.fader.gain,xf[key==='A'?0:1]*(callActive&&$('dj-call-duck')?.checked?.45:talking&&$('duck').checked?.25:1));
-     param(d.tap.gain,d.monitor&&cueId&&!splitActive?0.66:0);if(d.splitMono)param(d.splitMono.gain,splitActive&&cueId&&d.track?0.66*num($(key==='A'?'split-a-level':'split-b-level'),0,100,75)/100:0);
+     param(d.tap.gain,d.monitor&&cueId&&!splitActive?0.66:0);if(d.splitL){param(d.splitL.gain,activeSplit&&d.track&&leftSrc===key?leftGain:0);param(d.splitR.gain,activeSplit&&d.track&&rightSrc===key?rightGain:0);}
      param(d.filter.frequency,20*Math.pow(60,num(d.q('.highpass'),0,100)/100));
      param(d.dry.gain,1-amount*.25);param(d.wet.gain,amount*.36);param(d.feedback.gain,amount*.34);
      for(const h of ['low','mid','high'])param(d[h].gain,num(d.q('.'+h),-12,12));
    }
    param(master.gain,num($('master'),0,100,80)/100);for(const [id,node] of [['master-low',masterLow],['master-mid',masterMid],['master-high',masterHigh]])param(node.gain,num($(id),-12,6,0));param(limiter.threshold,num($('comp-threshold'),-40,-3,-12));param(limiter.ratio,num($('comp-ratio'),1,20,8));instruments?.setLevel(num($('instrument-level'),0,100,38)/100);
-   if(cGain)param(cGain.gain,cueId&&!splitActive?num($('cue-level'),0,100,65)/100:0);if(splitGain)param(splitGain.gain,cueId&&splitActive?num($('cue-level'),0,100,65)/100:0);
+   if(cGain)param(cGain.gain,cueId&&!splitActive&&!gadgetPreviewUrl?num($('cue-level'),0,100,65)/100:0);if(splitGain)param(splitGain.gain,activeSplit?num($('cue-level'),0,100,65)/100:0);if(splitProgramL){param(splitProgramL.gain,activeSplit&&leftSrc==='program'?leftGain:0);param(splitProgramR.gain,activeSplit&&rightSrc==='program'?rightGain:0);}
    if(micGain)param(micGain.gain,!callActive&&talking?num($('micgain'),0,100,50)/100:0);if(callRemoteGain)param(callRemoteGain.gain,callActive?num($('dj-call-remote-level'),0,100,65)/100:0);if(callMicGain)param(callMicGain.gain,callActive?num($('dj-call-mic-level'),0,100,65)/100:0);
  }
  for(const id of ['cross','cross-curve','cross-reverse','master','master-low','master-mid','master-high','comp-threshold','comp-ratio','instrument-level','micgain','duck','cue-level','split-a-level','split-b-level','dj-call-remote-level','dj-call-mic-level','dj-call-duck']){const el=$(id);if(el)el.oninput=levels;}
+ const sm=$('split-mode');if(sm)sm.onchange=()=>{levels();outputStatus(splitLabels()+' · solo monitor local. Confirma físicamente ambos oídos.');};
  $('enable').onclick=()=>run(init);$('master-reset').onclick=()=>{for(const [id,v] of [['master-low',0],['master-mid',0],['master-high',0],['comp-threshold',-12],['comp-ratio',8]])$(id).value=v;levels();};
  function cleanURL(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
  function clearDeck(key){if(!authorized)return;const d=decks[key];if(!d)return;if(key==='A')cursor=-1;finishDrag(d,false);d.epoch++;d.scratch?.stop();d.a.pause();d.a.removeAttribute('src');d.a.load();if(d.blob)URL.revokeObjectURL(d.blob);d.blob=null;d.track=null;d.buffer=null;d.peaks=null;d.decoding=false;d.taps=[];d.q('.tap-value').textContent='BPM manual —';d.cue=0;d.seeking=false;d.a.loop=false;stopBeat(d);d.q('.track').textContent='Sin canción';levels();deckUI(d);}
@@ -255,24 +262,18 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
         clearCue();const previous=programId,hadProgram=Boolean(previous);pAudio.pause();
         try{
           await pAudio.setSinkId(id);if(!authorized)return;if(epoch!==deviceEpoch)throw Error('Los dispositivos cambiaron durante la selección.');
-          if(!hadProgram){analyser.connect(pOutput);analyser.disconnect(ctx.destination);}
+          if(!hadProgram){analyser.connect(pOutput);try{analyser.disconnect(ctx.destination);}catch{}}
           await pAudio.play();
           if(!authorized){pAudio.pause();return;}
           if(epoch!==deviceEpoch)throw Error('Los dispositivos cambiaron durante la selección.');
-          programId=id;clearCue();outputStatus('Salida principal elegida. Selecciona audífonos distintos para preescuchar.');
+          programLost=false;programId=id;clearCue();outputStatus('Salida principal elegida. Selecciona audífonos distintos para preescuchar.');
         }catch(e){
           if(!authorized)return;
           // Never route cue to the default output on device failure.
-          pAudio.pause();pausePage();
-          if(hadProgram){
-            try{analyser.disconnect(pOutput);}catch{}
-            analyser.connect(ctx.destination);
-          }else{
-            try{analyser.disconnect(pOutput);}catch{}
-            try{analyser.disconnect(ctx.destination);}catch{}
-            analyser.connect(ctx.destination);
-          }
-          programId='';throw e;
+          pAudio.pause();clearCue();
+          try{analyser.disconnect(pOutput);}catch{}
+          try{analyser.disconnect(ctx.destination);}catch{}
+          programLost=true;programId='';throw Error('Salida principal no disponible; monitor local silenciado. La mezcla al aire no se modificó.');
         }
       }else{
         clearCue();
@@ -282,8 +283,8 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
         if(epoch!==deviceEpoch||document.hidden){cAudio.pause();throw Error('Los dispositivos cambiaron durante la selección.');}
         if(kind==='split'){
           if(!splitMerger||!splitGain){cAudio.pause();throw Error('Este navegador no permite separar A/B en estéreo.');}
-          if(!programId){try{analyser.disconnect(ctx.destination);splitMuteProgram=true;}catch{cAudio.pause();throw Error('No se pudo aislar el monitor principal.');}}
-          splitActive=true;cueId=id;outputStatus('Audífonos separados: A izquierda / B derecha. Prueba físicamente cada oído.');
+          if(!programId){try{if(!programLost)analyser.disconnect(ctx.destination);splitMuteProgram=true;}catch{cAudio.pause();throw Error('No se pudo aislar el monitor principal.');}}
+          splitActive=true;cueId=id;outputStatus('Audífonos separados: '+splitLabels()+'. Prueba físicamente cada oído.');
         }else{cueId=id;outputStatus('Dos salidas activas. Preescucha no se envía a la salida principal.');}
       }
     }finally{outputBusy=false;levels();renderOutputs();}
@@ -311,14 +312,14 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
    box.append(menu);panel.append(box);menu.focus();
  }
  for(const [id,k] of [['program-output','program'],['cue-output','cue'],['split-output','split']]){const b=$(id);if(b)b.onclick=()=>run(async()=>{try{await choose(k);}catch(e){outputStatus(e?.name==='NotAllowedError'?'Permiso de selección de salida no concedido.':e.message||'No se pudo asignar la salida.');}});}
- async function routeSystemSplit(){if(!authorized||outputBusy||programId)throw Error('Usa una salida de audífonos diferente si ya elegiste la principal.');outputBusy=true;const epoch=deviceEpoch;renderOutputs();try{await init();if(!authorized||epoch!==deviceEpoch||document.hidden||!splitMerger||!splitGain||!cOutput)throw Error('Modo estéreo no disponible.');clearCue();if(typeof cAudio.setSinkId==='function')await cAudio.setSinkId('');if(!authorized||epoch!==deviceEpoch||document.hidden)throw Error('Selección cancelada.');await cAudio.play();if(!authorized||epoch!==deviceEpoch||document.hidden){cAudio.pause();throw Error('Selección cancelada.');}try{analyser.disconnect(ctx.destination);splitMuteProgram=true;}catch{cAudio.pause();throw Error('No se pudo aislar la mezcla principal.');}cueId='system-default';splitActive=true;outputStatus('Salida del sistema: confirma audífonos estéreo en Windows. A izquierda / B derecha; monitor principal silenciado.');}finally{outputBusy=false;levels();renderOutputs();}}
+ async function routeSystemSplit(){if(!authorized||outputBusy||programId)throw Error('Usa una salida de audífonos diferente si ya elegiste la principal.');outputBusy=true;const epoch=deviceEpoch;renderOutputs();try{await init();if(!authorized||epoch!==deviceEpoch||document.hidden||!splitMerger||!splitGain||!cOutput)throw Error('Modo estéreo no disponible.');clearCue();if(typeof cAudio.setSinkId==='function')await cAudio.setSinkId('');if(!authorized||epoch!==deviceEpoch||document.hidden)throw Error('Selección cancelada.');await cAudio.play();if(!authorized||epoch!==deviceEpoch||document.hidden){cAudio.pause();throw Error('Selección cancelada.');}try{if(!programLost)analyser.disconnect(ctx.destination);splitMuteProgram=true;}catch{cAudio.pause();throw Error('No se pudo aislar la mezcla principal.');}cueId='system-default';splitActive=true;outputStatus('Salida del sistema: elige tus audífonos estéreo en Windows. '+splitLabels()+'; monitor principal silenciado.');}finally{outputBusy=false;levels();renderOutputs();}}
  $('split-system').onclick=()=>run(async()=>{try{await routeSystemSplit();}catch(e){outputStatus(e?.message||'No se pudo activar el modo estéreo.');}});
- $('split-stop').onclick=()=>run(()=>{clearCue();outputStatus('Modo separado terminado. Monitor principal restaurado; selecciona CUE si necesitas preescuchar.');});
+ $('split-stop').onclick=()=>run(()=>{clearCue();outputStatus(programLost?'Modo separado terminado. Monitor principal silenciado hasta restauración explícita.':'Modo separado terminado. Monitor principal restaurado; selecciona CUE si necesitas preescuchar.');});
+ const restore=$('program-restore');if(restore)restore.onclick=()=>run(async()=>{if(!authorized||!programLost||splitActive||outputBusy||document.hidden)return;await init();if(!authorized||document.hidden||splitActive)return;try{analyser.disconnect(ctx.destination);}catch{};analyser.connect(ctx.destination);programLost=false;levels();renderOutputs();outputStatus('Monitor principal restaurado en salida del sistema.');});
  function deviceChange(){
     if(!authorized)return;
-    deviceEpoch++;if(splitActive)pausePage();else clearCue();
-    outputStatus('Cambió un dispositivo de audio. Vuelve a seleccionar las salidas antes de preescuchar.');
-    if(programId){pAudio.pause();pausePage();try{analyser.disconnect(pOutput);}catch{} analyser.connect(ctx.destination);programId='';renderOutputs();}
+    deviceEpoch++;const hadPhysical=Boolean(programId||splitActive||cueId);if(hadPhysical){programLost=true;clearCue();pAudio.pause();try{analyser?.disconnect(pOutput);}catch{};try{analyser?.disconnect(ctx.destination);}catch{};programId='';renderOutputs();}
+    outputStatus('Cambió un dispositivo: monitores locales silenciados. Selecciona nuevamente la salida o restaura la del sistema. La mezcla y emisión siguen independientes.');
  }
  navigator.mediaDevices?.addEventListener?.('devicechange',deviceChange);
  renderOutputs();
@@ -341,8 +342,8 @@ void refresh().catch(()=>say('No se pudieron cargar tus listas. Usa Consultar li
 function renderCloudChoices(d){const sel=d.q('.cloud-select'),search=d.q('.cloud-search'),load=d.q('.cloud-load'),previous=sel.value;sel.replaceChildren();const q=String(search.value||'').trim().toLowerCase(),placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=cloudLoader?'Selecciona una pista autorizada':'Biblioteca aún no disponible';sel.append(placeholder);for(const t of cloudChoices){const label=t.title+(t.artist?' · '+t.artist:'')+(t.localOnly?' · SOLO ENSAYO':'');if(q&&!label.toLowerCase().includes(q))continue;const o=document.createElement('option');o.value=t.id;o.textContent=label;sel.append(o);}if([...sel.options].some(o=>o.value===previous))sel.value=previous;search.disabled=sel.disabled=!cloudLoader;load.disabled=!cloudLoader||!sel.value;}
 function renderSampleChoices(){for(const k of ['a','b']){const sel=$('sample-cloud-'+k),btn=$('sample-cloud-load-'+k);if(!sel||!btn)continue;const prior=sel.value;sel.replaceChildren();const base=document.createElement('option');base.value='';base.textContent='Selecciona saludo o efecto aprobado';sel.append(base);for(const t of cloudChoices){if(t.localOnly||!/^\[(SALUDO|EFECTO)\]\s*/i.test(t.title))continue;const o=document.createElement('option');o.value=t.id;o.textContent=t.title+(t.artist?' · '+t.artist:'');sel.append(o);}if([...sel.options].some(o=>o.value===prior))sel.value=prior;sel.disabled=!cloudLoader;btn.disabled=!cloudLoader||!sel.value;}}
 function setCloudCatalog(tracks,loader){if(!authorized)return;cloudChoices=Array.isArray(tracks)?tracks.filter(t=>typeof t?.id==='string'&&typeof t.title==='string').slice(0,60):[];cloudLoader=typeof loader==='function'?loader:null;for(const d of Object.values(decks))renderCloudChoices(d);renderSampleChoices();renderGreetingChoices();}
-function stopGadgetPreview(){++gadgetPreviewEpoch;const done=gadgetPreviewDone;gadgetPreviewDone=null;gadgetPreviewAudio.onended=null;gadgetPreviewAudio.onerror=null;gadgetPreviewAudio.pause();gadgetPreviewAudio.removeAttribute('src');gadgetPreviewAudio.load();if(gadgetPreviewUrl)URL.revokeObjectURL(gadgetPreviewUrl);gadgetPreviewUrl=null;done?.('cancelled');}
-async function previewGadget(blob,{sourceKind,onPlaying=()=>{},volume=.55}={}){const cap=sourceKind==='listener'?1920044:sourceKind==='gadget'?640044:0;if(!cap||!authorized||document.hidden||!cueId||!(blob instanceof Blob)||blob.type!=='audio/wav'||blob.size<44||blob.size>cap)throw Error('Selecciona primero audífonos privados y un saludo válido.');const output=cueId,epoch=deviceEpoch;if(output==='system-default'&&!splitMuteProgram)throw Error('La preescucha del sistema no está aislada.');if(output!=='system-default'&&(!programId&&!splitMuteProgram||typeof gadgetPreviewAudio.setSinkId!=='function'))throw Error('No hay salida auricular aislada.');stopGadgetPreview();const gen=++gadgetPreviewEpoch;try{if(typeof gadgetPreviewAudio.setSinkId==='function')await gadgetPreviewAudio.setSinkId(output==='system-default'?'':output);if(!authorized||document.hidden||epoch!==deviceEpoch||gen!==gadgetPreviewEpoch||cueId!==output)throw Error('Selección auricular cancelada.');gadgetPreviewUrl=URL.createObjectURL(blob);gadgetPreviewAudio.volume=Math.max(0,Math.min(.8,Number.isFinite(volume)?volume:.55));gadgetPreviewAudio.src=gadgetPreviewUrl;const result=new Promise(resolve=>{gadgetPreviewDone=resolve;gadgetPreviewAudio.onended=()=>{if(gen===gadgetPreviewEpoch){gadgetPreviewDone=null;stopGadgetPreview();resolve('ended');}};gadgetPreviewAudio.onerror=()=>{if(gen===gadgetPreviewEpoch)stopGadgetPreview();};});await gadgetPreviewAudio.play();if(!authorized||gen!==gadgetPreviewEpoch||epoch!==deviceEpoch||document.hidden){if(gen===gadgetPreviewEpoch)stopGadgetPreview();return 'cancelled';}onPlaying();return await result;}catch(e){if(gen===gadgetPreviewEpoch)stopGadgetPreview();throw e;}}
+function stopGadgetPreview(){++gadgetPreviewEpoch;const done=gadgetPreviewDone;gadgetPreviewDone=null;gadgetPreviewAudio.onended=null;gadgetPreviewAudio.onerror=null;gadgetPreviewAudio.pause();gadgetPreviewAudio.removeAttribute('src');gadgetPreviewAudio.load();if(gadgetPreviewUrl)URL.revokeObjectURL(gadgetPreviewUrl);gadgetPreviewUrl=null;levels();done?.('cancelled');}
+async function previewGadget(blob,{sourceKind,onPlaying=()=>{},volume=.55}={}){const cap=sourceKind==='listener'?1920044:sourceKind==='gadget'?640044:0;if(!cap||!authorized||document.hidden||!cueId||!(blob instanceof Blob)||blob.type!=='audio/wav'||blob.size<44||blob.size>cap)throw Error('Selecciona primero audífonos privados y un saludo válido.');const output=cueId,epoch=deviceEpoch;if(output==='system-default'&&!splitMuteProgram)throw Error('La preescucha del sistema no está aislada.');if(output!=='system-default'&&(!programId&&!splitMuteProgram||typeof gadgetPreviewAudio.setSinkId!=='function'))throw Error('No hay salida auricular aislada.');stopGadgetPreview();const gen=++gadgetPreviewEpoch;try{if(typeof gadgetPreviewAudio.setSinkId==='function')await gadgetPreviewAudio.setSinkId(output==='system-default'?'':output);if(!authorized||document.hidden||epoch!==deviceEpoch||gen!==gadgetPreviewEpoch||cueId!==output)throw Error('Selección auricular cancelada.');gadgetPreviewUrl=URL.createObjectURL(blob);levels();gadgetPreviewAudio.volume=Math.max(0,Math.min(.8,Number.isFinite(volume)?volume:.55));gadgetPreviewAudio.src=gadgetPreviewUrl;const result=new Promise(resolve=>{gadgetPreviewDone=resolve;gadgetPreviewAudio.onended=()=>{if(gen===gadgetPreviewEpoch){gadgetPreviewDone=null;stopGadgetPreview();resolve('ended');}};gadgetPreviewAudio.onerror=()=>{if(gen===gadgetPreviewEpoch)stopGadgetPreview();};});await gadgetPreviewAudio.play();if(!authorized||gen!==gadgetPreviewEpoch||epoch!==deviceEpoch||document.hidden){if(gen===gadgetPreviewEpoch)stopGadgetPreview();return 'cancelled';}onPlaying();return await result;}catch(e){if(gen===gadgetPreviewEpoch)stopGadgetPreview();throw e;}}
 function isBroadcastSourceAllowed(id){return !!(authorized&&broadcastLock&&broadcastLock.ids.has(id));}
 function stopGadgetSpeech(){++gadgetSpeechEpoch;const done=gadgetSpeechDone;gadgetSpeechDone=null;const old=gadgetSpeech;gadgetSpeech=null;if(old){old.onended=null;try{old.stop();old.disconnect();}catch{}}try{gadgetSpeechGain?.disconnect();}catch{}gadgetSpeechGain=null;done?.('cancelled');}
 async function playGadgetSpeech({blob,sourceId,sourceKind,claim,onPlaying=()=>{},volume=.7}){const cap=sourceKind==='listener'?1920044:sourceKind==='gadget'?640044:0,maxSeconds=sourceKind==='listener'?60:20;if(!cap||!authorized||!broadcastLock||document.hidden||!claim||claim.sourceId!==sourceId||!claim.valid?.()||!(blob instanceof Blob)||blob.type!=='audio/wav'||blob.size<44||blob.size>cap)throw Error('Saludo sin autorización temporal.');stopGadgetSpeech();const gen=++gadgetSpeechEpoch;await init();const b=await pro.decodeBlob(ctx,blob,{maxBytes:cap,maxSeconds});if(!authorized||gen!==gadgetSpeechEpoch||document.hidden||!broadcastLock||!claim.valid())return 'cancelled';stopGreeting();const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=b;gain.gain.value=Math.max(0,Math.min(.8,Number.isFinite(volume)?volume:.7));source.connect(gain).connect(master);gadgetSpeech=source;gadgetSpeechGain=gain;const result=new Promise(resolve=>{gadgetSpeechDone=resolve;source.onended=()=>{if(gadgetSpeech===source){gadgetSpeechDone=null;stopGadgetSpeech();resolve('played');}};});try{claim.arm();source.start();onPlaying();}catch(e){stopGadgetSpeech();throw e;}return await result;}

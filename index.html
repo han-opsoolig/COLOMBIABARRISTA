@@ -980,8 +980,8 @@
             </fieldset>
             <fieldset class="pro-dj-monitor">
               <legend>Salidas y CUE</legend>
-              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button><button id="split-output" type="button">Audífonos: A izquierda / B derecha</button><button id="split-system" type="button">Usar audífonos del sistema (Windows)</button><button id="split-stop" type="button" disabled>Salir de modo separado</button></div>
-              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label><label for="split-a-level">Audífono izquierdo · A<input id="split-a-level" type="range" min="0" max="100" value="75" disabled></label><label for="split-b-level">Audífono derecho · B<input id="split-b-level" type="range" min="0" max="100" value="75" disabled></label>
+              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button><button id="split-output" type="button">Audífonos: A izquierda / B derecha</button><button id="split-system" type="button">Usar audífonos del sistema (Windows)</button><button id="split-stop" type="button" disabled>Salir de modo separado</button><button id="program-restore" type="button" disabled>Restaurar monitor del sistema</button></div>
+              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label><label for="split-mode">Modo de audífonos<select id="split-mode" disabled><option value="ab">A izquierda / B derecha</option><option value="program-b">Programa izquierda / B derecha</option><option value="a-program">A izquierda / programa derecha</option><option value="mono-a">Solo A en ambos oídos (mono)</option><option value="mono-b">Solo B en ambos oídos (mono)</option></select></label><label for="split-a-level"><span id="split-left-label">Izquierda · A</span><input id="split-a-level" type="range" min="0" max="100" value="75" disabled></label><label for="split-b-level"><span id="split-right-label">Derecha · B</span><input id="split-b-level" type="range" min="0" max="100" value="75" disabled></label><small>Si el dispositivo solo admite mono, selecciona un plato: no es posible separar dos señales físicamente. Desactiva audio mono del sistema para separar A y B.</small>
               <p id="output-status" role="status"></p>
               <p class="pro-dj-note">Usa audífonos estéreo. CUE escucha la mezcla seleccionada. Modo separado: A izquierda y B derecha antes del fader. Con una sola salida elegida se silencia el monitor principal del equipo sin cambiar emisión/grabación. Si no puedes escoger la salida, conecta y selecciona tus audífonos en Windows y usa «audífonos del sistema». Verifica físicamente ambos oídos.</p>
             </fieldset>
@@ -1047,7 +1047,7 @@
     <script src="./dj-pro-engine.js"></script>
     <script src="./dj-wav.js"></script>
     <script src="./cb-stadium-spectrum.js"></script>
-    <script src="./cabina.js?v=cb08-d7qa-20261230"></script>
+    <script src="./cabina.js?v=cb08-integral-20261230"></script>
     <script src="./dj-cloud-panel.js?v=cb08-d7qa-20261230"></script>
     <script src="./dj-live-panel.js"></script>
     <script src="./dj-autodj-panel.js"></script>
