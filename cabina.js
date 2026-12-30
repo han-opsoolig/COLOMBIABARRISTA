@@ -1,7 +1,7 @@
 (()=>{'use strict';
 function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
  if(!root||!db||!userId||!window.CBDjPro)throw Error('No se pudo preparar el estudio.');
- const pro=window.CBDjPro;
+ const pro=window.CBDjPro;window.CBStadiumSpectrum?.mountStudio(root);
  const $=id=>root.querySelector('#'+id), say=t=>{if(authorized)$('message').textContent=t};
  const num=(el,lo,hi,f=0)=>{const n=Number(el?.value);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):f};
  const fmt=s=>Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'--:--';
@@ -145,7 +145,7 @@ function mount(root,{client:db,userId,demoUrl='./radio/intro.mp3'}){
      }
      const samples=new Float32Array(analyser.fftSize),preSamples=new Float32Array(preLimiter.fftSize);
      const rms=(node,ar)=>{node.getFloatTimeDomainData(ar);let peak=0;for(const v of ar)peak=Math.max(peak,Math.abs(v));return clamp(peak,0,1);};
-     const tick=()=>{if(!authorized)return;
+     const tick=()=>{if(!authorized)return;window.CBStadiumSpectrum?.readStudio(root,analyser,ctx);
         const outPeak=rms(analyser,samples);$('meter').value=outPeak;const inputPeak=rms(preLimiter,preSamples);
         $('master-readout').textContent='Pico '+(outPeak>0?(20*Math.log10(outPeak)).toFixed(1):'−∞')+' dBFS · Reducción '+Number(limiter.reduction||0).toFixed(1)+' dB'+(inputPeak>=.99?' · Entrada alta':'');
         if(recorder&&recorder.state!=='inactive')$('record-clock').textContent=fmt((performance.now()-recordStarted)/1000);
@@ -379,7 +379,7 @@ return Object.freeze({getCallMic,attachCallAudio,detachCallAudio,previewGadget,s
  setTrack(key,{name:t.name,url:t.url});
 },destroy(){
  if(!authorized)return;
- authorized=false;closeBroadcast();window.removeEventListener('pagehide',pausePage);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('cb-station-mode',stationStatus);
+ authorized=false;window.CBStadiumSpectrum?.clearStudio(root);closeBroadcast();window.removeEventListener('pagehide',pausePage);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('cb-station-mode',stationStatus);
  navigator.mediaDevices?.removeEventListener?.('devicechange',deviceChange);
  cancelAnimationFrame(animation);pausePage();
  for (const d of Object.values(decks)){d.epoch++;d.buffer=null;d.peaks=null;d.a.removeAttribute('src');d.a.load();if(d.blob)URL.revokeObjectURL(d.blob);}

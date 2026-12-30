@@ -1,6 +1,7 @@
 // Isolated candidate: only explicit approved public mount/status paths. No admin/API/general forward proxy.
 import http from 'node:http';
 import {pipeline} from 'node:stream';
+import {projectedSpectrum} from './station-spectrum.mjs';
 const HOST='radio.colombiabarrista.com.co';
 const PROD_ORIGINS=['https://colombiabarrista.com.co','https://www.colombiabarrista.com.co','https://radio.colombiabarrista.com.co'];
 const STATUS='/api/nowplaying/colombiabarrista',MP3='/listen/colombiabarrista/radio.mp3';
@@ -26,7 +27,7 @@ function cfgCheck(cfg){
 }
 const headers=(req,cfg)=>{const o=req.headers.origin,allow=Array.isArray(cfg?.origins)&&cfg.origins.includes(o);return {'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','cross-origin-resource-policy':'same-site','x-robots-tag':'noindex, nofollow',vary:'Origin',...(allow?{'access-control-allow-origin':o}:{})};};
 const response=(req,res,cfg,status,body)=>{const b=Buffer.from(JSON.stringify(body));res.writeHead(status,{...headers(req,cfg),'content-type':'application/json; charset=utf-8','content-length':b.length});res.end(req.method==='HEAD'?undefined:b);};
-export function gateway(cfg){const enabled=cfgCheck(cfg);let active=0,cached=null,pending=null;
+export function gateway(cfg,{stationSpectrum=null,clock=Date.now}={}){const enabled=cfgCheck(cfg);let active=0,cached=null,pending=null;
  const upstream=(path,method,done)=>http.request(new URL(path,cfg.upstream),{method,headers:{host:cfg.upstreamHost??HOST,accept:path===STATUS?'application/json':'audio/mpeg','icy-metadata':'0','accept-encoding':'identity','user-agent':'CB-Public-Radio/1'},timeout:6000},done);
  const status=()=>{if(cached&&Date.now()-cached.at<4000)return Promise.resolve(cached.value);if(pending)return pending;
  pending=new Promise((resolve,reject)=>{let length=0,parts=[];let deadline;const r=upstream(STATUS,'GET',u=>{if(u.statusCode!==200||!/^application\/json(?:;|$)/i.test(u.headers['content-type']||'')||u.headers['content-encoding']&&u.headers['content-encoding']!=='identity'){u.destroy();reject(Error('bad_status_upstream'));return;}u.on('data',buf=>{length+=buf.length;if(length>LIMIT){u.destroy(Error('status_limit'));return;}parts.push(buf);});u.on('error',reject);u.on('end',()=>{try{const value=sanitizeStatus(JSON.parse(Buffer.concat(parts).toString('utf8')));cached={at:Date.now(),value};resolve(value);}catch(e){reject(e);}});});r.setTimeout(6000,()=>r.destroy(Error('status_timeout')));r.on('error',reject);r.once('close',()=>clearTimeout(deadline));deadline=setTimeout(()=>r.destroy(Error('status_deadline')),6500);r.end();}).finally(()=>pending=null);return pending;};
@@ -37,7 +38,7 @@ export function gateway(cfg){const enabled=cfgCheck(cfg);let active=0,cached=nul
  if(!['GET','HEAD'].includes(req.method))return fail(405,'method_not_allowed');
  if(!['/estado.json','/escuchar.mp3',...(cfg.hdMount?['/escuchar-hd.mp3']:[])].includes(req.url))return fail(404,'not_found');
  if(req.headers.range)return fail(416,'live_stream_not_seekable');
- if(req.url==='/estado.json'){try{return response(req,res,cfg,200,await status());}catch{return fail(503,'status_unavailable');}}
+ if(req.url==='/estado.json'){try{const current=await status();const spectrum=current.is_online?projectedSpectrum(stationSpectrum,clock()):null;return response(req,res,cfg,200,{...current,...(spectrum?{spectrum}:{})});}catch{return fail(503,'status_unavailable');}}
  if(active>=cfg.maxStreams)return fail(503,'capacity_reached');active++;
  let u=null,closed=false,ready=false;const finish=()=>{if(closed)return;closed=true;active--;u?.destroy();up.destroy();};res.once('close',finish);
  const path=req.url==='/escuchar.mp3'?MP3:cfg.hdMount;
