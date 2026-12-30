@@ -29,6 +29,7 @@
     }
   },
   "r2_buckets": [
+    {"binding":"CB_DJ_PRIVATE_MEDIA","bucket_name":"colombiabarrista-dj-production"},
     {
       "binding": "CB_STADIUM_MEDIA",
       "bucket_name": "colombiabarrista-estadios"
@@ -44,7 +45,22 @@
     "CB_GAME_ENV": "production",
     "CB_GAME_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p",
     "CB_MAX_RUNTIME_ENABLED": "1",
-    "CB_MAX_TOUR_ENABLED": "1"
+    "CB_MAX_TOUR_ENABLED": "1",
+    "CB_DJ_ENV": "production",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p",
+    "CB_DJ_PROD_RELEASE_ENABLED": "1",
+    "CB_DJ_CLOUD_ENABLED": "1",
+    "CB_DJ_UPLOAD_ENABLED": "1",
+    "CB_DJ_STORAGE_ISOLATION_CONFIRMED": "1",
+    "CB_DJ_OWN_PREVIEW_ENABLED": "1",
+    "CB_DJ_TRACK_CATALOG": "[]",
+    "CB_DJ_R2_PREFIX": "dj-approved-production/",
+    "CB_DJ_REVIEW_ENABLED": "0",
+    "CB_DJ_LIVE_ENABLED": "0",
+    "CB_DJ_AUTODJ_ENABLED": "0",
+    "CB_DJ_GREETINGS_ENABLED": "0",
+    "CB_RADIO_CALL_ENABLED": "0",
+    "CB_RADIO_CALL_PROOF": "0"
   },
   "durable_objects": {
     "bindings": [

@@ -772,7 +772,7 @@
             </div>
           </div>
           <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
-            <a class="cb-action" href="#dj-programar">Programar la emisora</a>
+            <button type="button" class="cb-action" id="dj-cloud-open">Agregar canción a la nube</button><a class="cb-action" href="#dj-programar">Programar la emisora</a>
             <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a><a class="cb-action pro-dj-link--secondary" href="#dj-rehearsal">Mesa de mezclas</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat y moderación</a>
           </nav>
         </header>
@@ -801,8 +801,8 @@
           <summary><span>Ensayo local opcional</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
           <p>Los archivos que abres aquí suenan solo en tu equipo. Este ensayo no programa ni alimenta la señal de la emisora.</p>
           <div id="dj-rehearsal-mount" aria-label="Consola de ensayo de dos decks"></div>
-          <details id="dj-cloud-library" data-enabled="0" class="pro-dj-cloud" hidden>
-            <summary>Biblioteca privada para ensayo</summary>
+          <details id="dj-cloud-library" data-enabled="0" data-upload-enabled="0" class="pro-dj-cloud" hidden>
+            <summary>Agregar canción a la nube · Biblioteca privada A/B</summary>
             <div id="dj-cloud-mount"></div>
           </details>
         </details>
@@ -1064,7 +1064,7 @@
     <script src="./dj-pro-engine.js"></script>
     <script src="./cb-stadium-spectrum.js"></script>
     <script src="./cabina.js"></script>
-    <script src="./dj-cloud-panel.js"></script>
+    <script src="./dj-cloud-panel.js?v=cb08-d7prod-20261230"></script>
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
@@ -1078,7 +1078,7 @@
     <script src="./cards-profile.js"></script>
     <!-- Módulos editoriales y patrocinio reservados hasta validación de servicios en producción. -->
     <script src="./cb-member-home.js"></script>
-    <script src="./script.js"></script>
+    <script src="./script.js?v=cb08-d7prod-20261230"></script>
 </body>
 </html>
 
