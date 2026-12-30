@@ -6,6 +6,7 @@ document.addEventListener('mouseup', () => document.body.classList.remove('kicki
 const fechaLanzamiento = new Date("2026-12-15T12:00:00-05:00").getTime();
 
 function switchTab(tab) {
+    if(CB_DJ_TEST_PREVIEW)tab='login'; // isolated fixture access only
     const btnLogin = document.getElementById('btnTabLogin');
     const btnRegister = document.getElementById('btnTabRegister');
     const formLogin = document.getElementById('formLogin');
@@ -25,7 +26,8 @@ function switchTab(tab) {
 }
 
 // CONEXIÓN SUPABASE Y GESTIÓN DE SESIÓN
-const CB_DJ_TEST_PREVIEW = location.hostname === 'pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev';
+const CB_DJ_TEST_PREVIEW = location.origin === 'https://pluto-dj-upload-20261229-colombiabarrista.promotoresdeculturabga.workers.dev';
+const isDjFixtureEmail=email=>/^cb08-lab-[a-z0-9-]{1,55}@example\.invalid$/i.test(String(email||''));
 const SUPABASE_URL = CB_DJ_TEST_PREVIEW ? 'https://gltchebgbopeppejhevi.supabase.co' : 'https://cubrswxcnhvmltlnbmtg.supabase.co';
 const SUPABASE_PUBLIC_KEY = CB_DJ_TEST_PREVIEW ? "sb_publishable_mGZA34aXJJBMA2fBJIQ9og_6TIpXRmr" : 'sb_publishable_A4k9IfdLCFGd9eA4kQw_0A_rpZUFH7p';
 let authClient = null;
@@ -373,7 +375,7 @@ async function updateGameDevicePanel(owner){
     }catch{/* Feature stays hidden and disabled if availability is not verified. */}
 }
 function renderSession(session,force=false){
-    const user=session?.user??null,signedIn=!!user&&!user.is_anonymous;
+    const user=session?.user??null,signedIn=!!user&&!user.is_anonymous&&(!CB_DJ_TEST_PREVIEW||isDjFixtureEmail(user.email));
     currentAccountUser=signedIn?user:null;
     el('sessionPanel').hidden=!signedIn;
     // Only a coarse presentation state for the public guide; no account identifier or token.
@@ -469,6 +471,7 @@ function authError(error) {
 
 async function submitAuth(event, mode) {
     event.preventDefault();
+    if(CB_DJ_TEST_PREVIEW&&(mode!=='login'||!isDjFixtureEmail(el('loginEmail').value.trim()))){showAuthMessage('Laboratorio DJ: exclusivamente identidades ficticias autorizadas. No ingreses cuentas reales.');return;}
     const form = event.currentTarget || event.target;
     if (!form.reportValidity()) return;
     if (!authClient) { showAuthMessage('No se pudo cargar Supabase. Comprueba Internet y recarga la página.'); return; }
@@ -573,7 +576,12 @@ async function initializeAuth() {
     }
     try {
         if (!window.supabase) throw new Error('SDK unavailable');
-        if(location.origin!=='https://colombiabarrista.com.co'){showAuthMessage('La autenticación no está habilitada en vistas previas.');return;}
+        if(location.origin!=='https://colombiabarrista.com.co'&&!CB_DJ_TEST_PREVIEW){showAuthMessage('La autenticación no está habilitada en vistas previas.');return;}
+        if(CB_DJ_TEST_PREVIEW){
+            el('btnTabRegister').hidden=true;el('btnTabRegister').disabled=true;
+            const recovery=el('formLogin').querySelector('a[href*="recuperar"]');if(recovery)recovery.hidden=true;
+            switchTab('login');
+        }
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         window.CBMemberHome?.mount(authClient,CB_MEMBER_CLUBS);
         window.CBLiveChat?.mount(authClient);
@@ -590,9 +598,9 @@ async function initializeAuth() {
         window.CBCounts?.settleHomeVisit(!data.session?.user||data.session.user.is_anonymous===true);
         renderSession(data.session);
         for (const button of document.querySelectorAll('#auth-section form button[type="submit"]')) {
-            button.disabled = false;
+            button.disabled = CB_DJ_TEST_PREVIEW&&!el('formLogin').contains(button);
         }
-        showAuthMessage('');
+        showAuthMessage(CB_DJ_TEST_PREVIEW?'Laboratorio DJ: sólo identidades ficticias autorizadas. No ingreses cuentas reales.':'');
     } catch (error) {
         showAuthMessage(authError(error));
     }
