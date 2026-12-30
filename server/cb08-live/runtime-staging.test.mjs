@@ -105,3 +105,15 @@ test('Harbor source survives delayed response while bytes flow, never claims LIV
   console.log(JSON.stringify({protocol:'local delayed HTTP fixture',responseDelayMs:responseAt-firstDataAt,encodedBytes:bytes,accepted:true}));
  }finally{clearTimeout(timer);if(sink)await sink.close();liveResponse?.destroy();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
+
+test('read-only integrated preflight pins staging and refuses station 1 or enabled inventory',async()=>{
+ const {preflight}=await import('./preflight-staging.mjs');
+ const cfg={enabled:true,environment:'preview',syntheticOnly:true,exclusiveWindow:true,projectURL:PREVIEW_PROJECT,shortcode:'cb08-preview-fixture',stationID:9,playlistID:3,playlistName:'CB08 QA Synthetic',azuraBase:'http://127.0.0.1:19090/',harborURL:'http://127.0.0.1:19091/cb08-preview-synthetic',nowPlayingURL:'http://127.0.0.1:19090/api/nowplaying/cb08-preview-fixture',mountURL:'http://127.0.0.1:19090/listen/cb08-preview-fixture/radio.mp3',planDB:'/tmp/preview-test.sqlite',azuraKey:'fixture-only'};
+ const calls=[];const get=(url,o)=>{assert.equal(o.method,'GET');assert.equal(o.redirect,'error');assert.equal(url,PREVIEW_PROJECT+'/rest/v1/');assert.equal(o.headers,undefined);return Promise.resolve(new Response(null,{status:401}));};
+ const pl={id:3,name:cfg.playlistName,source:'songs',order:'sequential',type:'default',is_enabled:false};
+ let externalEnabled=false;
+ const local=(url,o)=>{assert.equal(o.method,'GET');assert.equal(o.redirect,'error');assert.equal(new URL(url).origin,'http://127.0.0.1:19090');calls.push(url);const p=new URL(url).pathname;if(p.startsWith('/api/nowplaying/'))return Promise.resolve(Response.json({station:{id:9,shortcode:cfg.shortcode}}));assert.equal(o.headers['X-API-Key'],'fixture-only');assert.ok(p.startsWith('/api/station/9/'));return Promise.resolve(Response.json(p.endsWith('/playlist/3')?pl:{total:2,rows:[pl,{id:1,is_enabled:externalEnabled}]}));};
+ const bad=await preflight({config:{...cfg,stationID:1},fetcher:get,stationFetch:local});assert.equal(bad.station,false);assert.equal(calls.length,0);
+ const good=await preflight({config:cfg,fetcher:get,stationFetch:local});assert.equal(good.station,true);assert.equal(good.playlist,true);assert.equal(good.readyForIntegratedTest,false);assert.equal(calls.length,3);
+ externalEnabled=true;const unsafe=await preflight({config:cfg,fetcher:get,stationFetch:local});assert.equal(unsafe.playlist,false);assert.equal(unsafe.readyForIntegratedTest,false);
+});
