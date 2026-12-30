@@ -1,8 +1,7 @@
-import {createHash,randomUUID} from 'node:crypto';
-import {checkWav} from './greetings-core.mjs';
+import {checkWavPortable as checkWav,sha256Portable as sha} from './greetings-portable-wav.mjs';
 const E=(code,status)=>Object.assign(Error(status),{code,status}),must=(v,c,s)=>{if(!v)throw E(c,s)};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, HASH=/^[0-9a-f]{64}$/;
-const keyFor=id=>'cb08-private/greetings/'+id+'.wav',sha=b=>createHash('sha256').update(b).digest('hex');
+const keyFor=id=>'cb08-private/greetings/'+id+'.wav';
 const slotOK=x=>Number.isInteger(x)&&x>=1&&x<=5;
 const clipLimit=1920044;
 export class DurableGreetingStore {
@@ -24,13 +23,13 @@ export class DurableGreetingStore {
  async readExact(key,hash,bytes){must(typeof key==='string'&&HASH.test(hash||'')&&Number.isInteger(bytes)&&bytes>=8044&&bytes<=clipLimit,503,'audio_integrity');let ob;
   try{ob=await this.bucket.get(key);}catch{throw E(503,'audio_integrity');}
   must(ob,503,'audio_integrity');let data;
-  if(Buffer.isBuffer(ob)){data=ob;}
-  else{must(ob.size===bytes&&typeof ob.arrayBuffer==='function',503,'audio_integrity');data=Buffer.from(await ob.arrayBuffer());}
-  must(data.length===bytes&&sha(data)===hash,503,'audio_integrity');return data;
+  if(ob instanceof Uint8Array){data=ob;}
+  else{must(ob.size===bytes&&typeof ob.arrayBuffer==='function',503,'audio_integrity');data=new Uint8Array(await ob.arrayBuffer());}
+  must(data.length===bytes&&await sha(data)===hash,503,'audio_integrity');return data;
  }
  async ingestKind(token,b,consent={},kind){const listener=kind==='listener',a=listener?await this.listener(token):await this.device(token);
   must(consent.consentVersion==='CB08-GREETING-1'&&consent.recorded===true&&consent.send===true&&consent.publicBroadcast===true,403,'explicit_consent_required');
-  const durationMs=checkWav(b,kind),id=randomUUID(),hash=sha(b),owner=listener?a.uid:a.id,sid=listener?a.sid:null;
+  const durationMs=checkWav(b,kind),id=crypto.randomUUID(),hash=await sha(b),owner=listener?a.uid:a.id,sid=listener?a.sid:null;
   const reserve=await this.call(listener?'reserve_listener':'reserve_gadget',owner,sid,{id,sha256:hash,bytes:b.length,durationMs,...consent});
   if(reserve.duplicate===true){must(UUID.test(reserve.id||'')&&reserve.status==='received',503,'reservation_conflict');return {id:reserve.id,status:'received',duplicate:true};}
   must(reserve.id===id&&reserve.key===keyFor(id)&&UUID.test(reserve.revision||''),503,'reservation_conflict');

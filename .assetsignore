@@ -95,3 +95,10 @@ dj-stage-auth.test.cjs
 cb-dj-wav.test.cjs
 
 chat-room-dj-controls-v1.sql
+
+# D7 production modules and tests must remain private
+dj-cloud-production-home.mjs
+dj-cloud-preview-home.mjs
+dj-cloud-upload*.test.*
+dj-cloud-production-release.test.mjs
+dj-cloud-preview-home.test.mjs

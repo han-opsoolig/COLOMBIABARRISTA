@@ -10,6 +10,7 @@ import {handleDjCloud} from './dj-cloud-worker.mjs';
 import {handleUpload} from './dj-cloud-upload-worker.mjs';
 import {handleDjLive} from './server/cb08-live/dj-live-worker.mjs';
 import {handleCalls} from './server/cb08-live/call-worker.mjs';
+import {handleGreetingStageRequest,decorateGreetingStageHome} from './server/cb08-live/greetings-edge-worker.mjs';
 
 const PATH='/_cb/count', PROD='https://colombiabarrista.com.co', HOUR=3600000;
 const PAIRS={page_view:['home','game','culture'],game_click:['home','culture'],radio_start:['home']};
@@ -150,9 +151,9 @@ export class ColombiaBarristaHourlyCounter{
 }
 export default {async fetch(request,env) {
   const djPreview=await handleDjPreviewHome(request,env);
-  if(djPreview)return djPreview;
+  if(djPreview)return decorateGreetingStageHome(request,env,djPreview);
   const home=await handleMaxHome(request,env);
-  if(home)return decorateDjProductionHome(request,env,home);
+  if(home)return decorateGreetingStageHome(request,env,await decorateDjProductionHome(request,env,home));
   const max=await handleMaxRuntime(request,env);
   if(max)return max;
   const balls=await handleBallCollection(request,env);
@@ -164,9 +165,8 @@ export default {async fetch(request,env) {
   const response=await collector(request,env);
   if(response)return response;
   // Live uses a named environment independent from the cloud-upload stage mode.
-  // Greeting API has no deployed durable adapter yet: reserve paths and fail closed.
-  const greetingPath=new URL(request.url).pathname;
-  if(['/api/dj/greetings','/api/device/greetings','/api/radio/greetings'].some(base=>greetingPath===base||greetingPath.startsWith(base+'/')))return new Response(JSON.stringify({status:'unavailable'}),{status:503,headers:{...headers,'content-type':'application/json','cache-control':'private, no-store'}});
+  const greetings=await handleGreetingStageRequest(request,env);
+  if(greetings)return greetings;
   const call=await handleCalls(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
   if(call)return call;
   const live=await handleDjLive(request,{...env,CB_DJ_ENV:env.CB_DJ_LIVE_ENV});
@@ -174,6 +174,6 @@ export default {async fetch(request,env) {
   const upload=await handleUpload(request,env);
   if(upload)return upload;
   const library=await handleDjCloud(request,env);
-  if(library)return library;let assetRequest=request;if(isDjProdHome(request,env)){const h=new Headers(request.headers);for(const k of ['if-none-match','if-modified-since','range'])h.delete(k);assetRequest=new Request(request.url,{method:'GET',headers:h});}return decorateDjProductionHome(request,env,await env.ASSETS.fetch(assetRequest));
+  if(library)return library;let assetRequest=request;if(isDjProdHome(request,env)){const h=new Headers(request.headers);for(const k of ['if-none-match','if-modified-since','range'])h.delete(k);assetRequest=new Request(request.url,{method:'GET',headers:h});}return decorateGreetingStageHome(request,env,await decorateDjProductionHome(request,env,await env.ASSETS.fetch(assetRequest)));
 }};
 

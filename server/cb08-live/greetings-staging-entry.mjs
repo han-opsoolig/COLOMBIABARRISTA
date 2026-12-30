@@ -10,7 +10,7 @@ export function createDurableGreetingRpc({projectUrl,serviceRoleKey,fetchImpl=fe
  return async(args,signal)=>{
   let body;try{body=JSON.stringify(args);if(new TextEncoder().encode(body).length>10000||signal?.aborted)throw unavailable();}catch{throw unavailable();}
   const abort=new AbortController(),onAbort=()=>abort.abort();if(signal)signal.addEventListener('abort',onAbort,{once:true});const timer=setTimeout(()=>abort.abort(),deadlineMs);
-  try{const r=await fetchImpl(RPC,{method:'POST',headers:{apikey:serviceRoleKey,Authorization:'Bearer '+serviceRoleKey,'Content-Type':'application/json',Accept:'application/json'},body,signal:abort.signal,cache:'no-store',redirect:'error'});if(!r.ok||abort.signal.aborted)throw unavailable();const data=await limited(r,65536);if(abort.signal.aborted||!data||typeof data!=='object'||Array.isArray(data))throw unavailable();return data;}
+  try{const r=await fetchImpl(RPC,{method:'POST',headers:{apikey:serviceRoleKey,Authorization:'Bearer '+serviceRoleKey,'Content-Type':'application/json',Accept:'application/json'},body,signal:abort.signal,cache:'no-store',redirect:'manual'});if(!r.ok||abort.signal.aborted)throw unavailable();const data=await limited(r,65536);if(abort.signal.aborted||!data||typeof data!=='object'||Array.isArray(data))throw unavailable();return data;}
   catch{throw unavailable();}finally{clearTimeout(timer);signal?.removeEventListener('abort',onAbort);}
  };
 }
