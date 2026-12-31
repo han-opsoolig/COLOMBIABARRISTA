@@ -104,6 +104,23 @@ begin
  on conflict(forum_id,user_id) do update set revoked_at=null,accepted_at=null,invited_by=excluded.invited_by,invited_at=now();
  insert into cb_chat_private.world_audit(forum_id,actor,action) values(p_forum,u,'invite');return true;
 end $$;
+create function public.cb_world_revoke_invite(p_forum uuid,p_email text) returns boolean
+language plpgsql security definer set search_path='' as $
+declare u uuid:=cb_chat_private.world_admin(); target uuid; n integer;
+begin
+ if p_email is null or char_length(p_email) not between 3 and 254 then raise exception using errcode='22023',message='Revisa el correo';end if;
+ perform 1 from cb_chat_private.world_forums where id=p_forum and status<>'closed' for update;
+ if not found then raise exception using errcode='22023',message='Foro no disponible';end if;
+ select count(*),(array_agg(id))[1] into n,target from auth.users where lower(email)=lower(btrim(p_email)) and not is_anonymous;
+ if n<>1 then raise exception using errcode='22023',message='No se completó la revocación';end if;
+ update cb_chat_private.world_moderators set revoked_at=clock_timestamp() where forum_id=p_forum and user_id=target and revoked_at is null;
+ if not found then raise exception using errcode='22023',message='No se completó la revocación';end if;
+ if not exists(select 1 from cb_chat_private.world_moderators where forum_id=p_forum and accepted_at is not null and revoked_at is null) then
+  update cb_chat_private.world_forums set status='closed',updated_at=now() where id=p_forum and status='open';
+  if found then update cb_chat_private.world_turns set state='released',changed_at=now() where forum_id=p_forum and state in ('pending','granted'); end if;
+ end if;
+ insert into cb_chat_private.world_audit(forum_id,actor,action) values(p_forum,u,'revoke_invite');return true;
+end $;
 create function public.cb_world_accept_invite(p_forum uuid) returns boolean
 language plpgsql security definer set search_path='' as $$
 declare u uuid:=cb_chat_private.require_account();
@@ -192,7 +209,7 @@ begin
  insert into cb_chat_private.world_audit(forum_id,actor,action) values(p_forum,u,'hide_message');return true;
 end $$;
 revoke execute on function cb_chat_private.world_admin(),cb_chat_private.world_moderator(uuid,uuid),cb_chat_private.world_lock_open(uuid),cb_chat_private.world_require_moderator(uuid) from public,anon,authenticated;
-revoke execute on function public.cb_world_public_agenda(),public.cb_world_member_agenda(),public.cb_world_admin_agenda(),public.cb_world_create(text,text,timestamptz),public.cb_world_invite(uuid,text),public.cb_world_accept_invite(uuid),public.cb_world_admin_status(uuid,text),public.cb_world_room(uuid),public.cb_world_post(uuid,text),public.cb_world_request_turn(uuid),public.cb_world_grant_turn(uuid,uuid),public.cb_world_release_turn(uuid),public.cb_world_present(uuid,text),public.cb_world_hide_message(uuid,uuid) from public,anon,authenticated;
+revoke execute on function public.cb_world_public_agenda(),public.cb_world_member_agenda(),public.cb_world_admin_agenda(),public.cb_world_create(text,text,timestamptz),public.cb_world_invite(uuid,text),public.cb_world_revoke_invite(uuid,text),public.cb_world_accept_invite(uuid),public.cb_world_admin_status(uuid,text),public.cb_world_room(uuid),public.cb_world_post(uuid,text),public.cb_world_request_turn(uuid),public.cb_world_grant_turn(uuid,uuid),public.cb_world_release_turn(uuid),public.cb_world_present(uuid,text),public.cb_world_hide_message(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.cb_world_public_agenda() to anon,authenticated;
-grant execute on function public.cb_world_member_agenda(),public.cb_world_admin_agenda(),public.cb_world_create(text,text,timestamptz),public.cb_world_invite(uuid,text),public.cb_world_accept_invite(uuid),public.cb_world_admin_status(uuid,text),public.cb_world_room(uuid),public.cb_world_post(uuid,text),public.cb_world_request_turn(uuid),public.cb_world_grant_turn(uuid,uuid),public.cb_world_release_turn(uuid),public.cb_world_present(uuid,text),public.cb_world_hide_message(uuid,uuid) to authenticated;
+grant execute on function public.cb_world_member_agenda(),public.cb_world_admin_agenda(),public.cb_world_create(text,text,timestamptz),public.cb_world_invite(uuid,text),public.cb_world_revoke_invite(uuid,text),public.cb_world_accept_invite(uuid),public.cb_world_admin_status(uuid,text),public.cb_world_room(uuid),public.cb_world_post(uuid,text),public.cb_world_request_turn(uuid),public.cb_world_grant_turn(uuid,uuid),public.cb_world_release_turn(uuid),public.cb_world_present(uuid,text),public.cb_world_hide_message(uuid,uuid) to authenticated;
 commit;
