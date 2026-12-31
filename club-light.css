@@ -20,8 +20,8 @@
 .club--light :is(#public-intro,#public-header) .club-nav a{color:#254736}
 .club--light :is(#public-intro,#public-header) .club-nav a:hover{color:#14376f}
 .club--light #public-intro .club-hero{gap:clamp(1.4rem,4vw,4rem)}
-.club--light #public-intro h1{color:#103924}
-.club--light #public-intro h1 em{color:#255bb0}
+.club--light #public-intro h1:where(:not(#cb-national-title)),.club--light #public-intro h2:where(#club-title){color:#103924}
+.club--light #public-intro h1:where(:not(#cb-national-title)) em,.club--light #public-intro h2:where(#club-title) em{color:#255bb0}
 .club--light #public-intro .club-lead{color:#1a4730}
 .club--light #public-intro .club-btn--primary{
  background:var(--cl-yellow);color:#221b05;border-color:#a67406;box-shadow:0 3px 0 #c58d12;
@@ -70,7 +70,7 @@
  .club--light #public-intro .club-score{transform:none}
 }
 @media (max-width:34rem){
- .club--light #public-intro h1{font-size:clamp(3.1rem,14vw,6rem)}
+ .club--light #public-intro h1:where(:not(#cb-national-title)),.club--light #public-intro h2:where(#club-title){font-size:clamp(3.1rem,14vw,6rem)}
  .club--light :is(#public-intro,#public-header) .club-header .club-btn{padding-inline:.72rem}
 }
 
