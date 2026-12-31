@@ -209,7 +209,7 @@ export async function driveAutoDJRows({session,provider,readLease,verifyLease,st
   if(!m||m.stationId!==stationId||m.playlistId!==playlistId||m.sourceSha256!==row.sourceSha256||m.sourceSize!==row.sourceSize||m.sourceVersion!==row.version||!SHA.test(m.mediaSha256||'')||!pos(m.mediaId)||!str(m.uniqueId,200)||!m.uniqueId||!str(m.songId,200)||!m.songId||!sizeOk(m.size)||!pos(m.mtime)||!Number.isSafeInteger(m.createdAt)||!Number.isSafeInteger(m.expiresAt)||m.createdAt>now||m.expiresAt<=now||m.expiresAt-m.createdAt>30*60*1000)continue;
   require(used+m.size<=maxCacheBytes&&out.length<maxCacheEntries,503,'autodj_cache_limit');
   // Must verify actual station identity, media ID and exact bytes SHA from filesystem; no claim-only adapter.
-  if(await verifyLease(Object.freeze({...m}),Object.freeze({...row}))!==true)continue;
+  if(await verifyLease(Object.freeze({...m}),Object.freeze({...row}),Object.freeze({...session}))!==true)continue;
   used+=m.size;
   out.push({id:row.id,title:row.title,artist:row.artist,allowAutoDJ:true,stationId,mediaId:m.mediaId,uniqueId:m.uniqueId,songId:m.songId,size:m.size,mtime:m.mtime,sha256:m.mediaSha256,sourceSha256:row.sourceSha256});
  }

@@ -20,9 +20,16 @@ test('one explicit synthetic selection, exact content and safe retirement',async
  const cache=new DriveAutoDJCache({config,provider,azura,clock:()=>now});
  try{
   permission=false;await assert.rejects(cache.materializeSelected(s,id),/rights_or_synthetic_gate/);assert.equal(reads,0);
-  permission=true;const lease=await cache.materializeSelected(s,id);assert.equal(lease.mediaId,71);assert.equal(lease.mediaSha256,sha);assert.equal(await cache.verifyLease(lease,row),true);
+  permission=true;const lease=await cache.materializeSelected(s,id);assert.equal(lease.mediaId,71);assert.equal(lease.mediaSha256,sha);assert.equal(await cache.verifyLease(lease,row,s),true);
   assert.deepEqual(await cache.materializeSelected(s,id),lease);assert.equal(reads,1);assert.equal(indexes,1);
+  const another={uid:'fixture-other-dj',sessionValid:true,isDJ:true};
+  const originalRights=row.rights;
+  row.rights={...originalRights,recording:false};assert.equal(await cache.verifyLease(lease,row,s),false);
+  row.rights=originalRights;assert.equal(await cache.verifyLease(lease,row,another),false);
+  assert.equal(await cache.verifyLease(lease,row,{...s,sessionValid:false}),false);
+  await assert.rejects(cache.retire(another,id),/retirement_forbidden/);assert.equal(retired,0);
+  assert.equal(await cache.readLease(id)!==null,true);
   await assert.rejects(cache.retire(s,id),/active_or_queued_media_preserved/);assert.equal(retired,0);assert.equal(existsSync(path),true);
-  queued=false;assert.equal(await cache.retire(s,id),true);assert.equal(await cache.readLease(id),null);assert.equal(existsSync(path),false);assert.equal(retired,1);
+  queued=false;permission=false;assert.equal(await cache.retire(s,id),true);assert.equal(await cache.readLease(id),null);assert.equal(existsSync(path),false);assert.equal(retired,1);
  }finally{cache.close();rmSync(root,{recursive:true,force:true});}
 });

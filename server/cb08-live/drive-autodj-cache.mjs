@@ -18,8 +18,8 @@ function privatePath(p,directory){
  const st=lstatSync(p);good(!st.isSymbolicLink()&&(directory?st.isDirectory():st.isFile())&&(st.mode&0o077)===0,'private_path_required');
  return st;
 }
-const sourceIdentity=(r,s,clock,allowed)=>Boolean(r&&ID.test(r.id||'')&&SHA.test(r.sourceSha256||'')&&r.id==='drv_'+Buffer.from(r.sourceSha256,'hex').toString('base64url')&&pos(r.sourceSize)&&r.sourceSize<=MAX_TRACK&&/^[0-9]+$/.test(r.version||'')&&FMT.has(r.format)&&r.status==='approved_broadcast'&&r.revokedAt==null&&r.allowLocalPlayback===true&&r.allowAutoDJ===true&&(r.ownerUid===s.uid||r.sharedWithDJ===true||s.isAdmin===true)&&r.rights?.composition===true&&r.rights?.recording===true&&r.rights?.internetRadioColombia===true&&str(r.rights.evidenceRef)&&r.rights.sourceSha256===r.sourceSha256&&Number.isSafeInteger(r.rights.validUntil)&&r.rights.validUntil>clock()&&allowed.has(r.sourceSha256));
-const sameSource=(a,b)=>a.id===b.id&&a.sourceSha256===b.sourceSha256&&a.sourceSize===b.sourceSize&&a.version===b.version&&a.format===b.format;
+const sourceIdentity=(r,s,clock,allowed)=>Boolean(r&&ID.test(r.id||'')&&SHA.test(r.sourceSha256||'')&&r.id==='drv_'+Buffer.from(r.sourceSha256,'hex').toString('base64url')&&pos(r.sourceSize)&&r.sourceSize<=MAX_TRACK&&/^[0-9]+$/.test(r.version||'')&&FMT.has(r.format)&&r.status==='approved_broadcast'&&r.revokedAt==null&&r.allowLocalPlayback===true&&r.allowAutoDJ===true&&str(r.ownerUid)&&(r.ownerUid===s.uid||r.sharedWithDJ===true||s.isAdmin===true)&&r.rights?.composition===true&&r.rights?.recording===true&&r.rights?.internetRadioColombia===true&&str(r.rights.evidenceRef)&&r.rights.sourceSha256===r.sourceSha256&&Number.isSafeInteger(r.rights.validUntil)&&r.rights.validUntil>clock()&&allowed.has(r.sourceSha256));
+const sameSource=(a,b)=>a.id===b.id&&a.sourceSha256===b.sourceSha256&&a.sourceSize===b.sourceSize&&a.version===b.version&&a.format===b.format&&a.ownerUid===b.ownerUid;
 function auth(s){good(s?.isDJ===true&&s.sessionValid===true&&str(s.uid),'dj_session_required');}
 async function shaFile(p){
  const st=lstatSync(p);good(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&st.size<=MAX_TRACK&&(st.mode&0o077)===0,'cache_file_invalid');
@@ -67,9 +67,9 @@ export class DriveAutoDJCache {
   try {
    await this.isolate();const row=await this.approved(session,id),now=this.clock();
    const old=this.get(id);
-   if(old){good(old.state==='ready'&&await this.verifyLease(old.record,row),'reconciliation_required');return publicLease(old.record);}
+   if(old){good(old.state==='ready'&&await this.verifyLease(old.record,row,session),'reconciliation_required');return publicLease(old.record);}
    const p=this.path(row);this.free(row.sourceSize);
-   const r={id,format:row.format,stationId:this.c.stationID,playlistId:this.c.playlistID,sourceSha256:row.sourceSha256,sourceVersion:row.version,sourceSize:row.sourceSize,createdAt:now,expiresAt:Math.min(now+TTL,row.rights.validUntil)};
+   const r={id,format:row.format,ownerUid:row.ownerUid,stationId:this.c.stationID,playlistId:this.c.playlistID,sourceSha256:row.sourceSha256,sourceVersion:row.version,sourceSize:row.sourceSize,createdAt:now,expiresAt:Math.min(now+TTL,row.rights.validUntil)};
    this.tx(()=>{
     const q=this.db.prepare('SELECT COUNT(*) AS n,COALESCE(SUM(bytes),0) AS bytes FROM leases').get();
     good(q.n<MAX_ENTRIES&&q.bytes+row.sourceSize<=MAX_BYTES,'global_cache_quota');
@@ -94,7 +94,7 @@ export class DriveAutoDJCache {
     good(m&&pos(m.mediaId)&&str(m.uniqueId)&&str(m.songId)&&pos(m.size)&&pos(m.mtime)&&m.size===f.size,'azura_index_unconfirmed');
     const record={...r,localFile:f,mediaSha256:f.sha,mediaId:m.mediaId,uniqueId:m.uniqueId,songId:m.songId,size:m.size,mtime:m.mtime};
     this.write(id,'registered',record);
-    const fresh=await this.approved(session,id);good(sameSource(row,fresh)&&await this.verifyRegistered(record,fresh,true),'azura_readback_unconfirmed');
+    const fresh=await this.approved(session,id);good(sameSource(row,fresh)&&await this.verifyRegistered(record,fresh,session,true),'azura_readback_unconfirmed');
     this.write(id,'ready',record);
     return publicLease(record);
    }catch(e){
@@ -107,15 +107,32 @@ export class DriveAutoDJCache {
   }finally{this.busy=false;}
  }
  async readLease(id){const x=this.get(id);return x?.state==='ready'&&x.record.expiresAt>this.clock()?publicLease(x.record):null;}
- async verifyLease(lease,row){return this.verifyRegistered(lease,row,false);}
- async verifyRegistered(lease,row,registration){
+ async verifyLease(lease,row,session){return this.verifyRegistered(lease,row,session,false);}
+ async verifyRegistered(lease,row,session,registration){
   try{
-   await this.isolate();const x=this.get(row.id),m=x?.record;
-   good(m&&x.state===(registration?'registered':'ready')&&m.expiresAt>this.clock()&&m.expiresAt<=row.rights?.validUntil&&row.status==='approved_broadcast'&&row.revokedAt==null&&row.allowAutoDJ===true&&m.stationId===this.c.stationID&&m.playlistId===this.c.playlistID&&m.sourceSha256===row.sourceSha256&&m.sourceSize===row.sourceSize&&m.sourceVersion===row.version&&m.format===row.format&&m.mediaSha256===row.sourceSha256&&lease.mediaId===m.mediaId&&lease.songId===m.songId&&lease.uniqueId===m.uniqueId&&lease.mtime===m.mtime,'lease_mismatch');
+   auth(session);await this.isolate();
+   // Never trust an old catalogue row or a source/rights tuple cached by a caller.
+   const fresh=await this.approved(session,row.id);
+   good(sameSource(row,fresh)&&sourceIdentity(row,session,this.clock,this.allowed),'rights_or_owner_changed');
+   const x=this.get(row.id),m=x?.record;
+   good(m&&x.state===(registration?'registered':'ready')&&m.expiresAt>this.clock()&&m.expiresAt<=fresh.rights.validUntil&&m.ownerUid===fresh.ownerUid&&m.stationId===this.c.stationID&&m.playlistId===this.c.playlistID&&m.sourceSha256===fresh.sourceSha256&&m.sourceSize===fresh.sourceSize&&m.sourceVersion===fresh.version&&m.format===fresh.format&&m.mediaSha256===fresh.sourceSha256&&Object.entries(publicLease(m)).every(([key,value])=>lease?.[key]===value),'lease_mismatch');
    const p=this.path(m),exact=await shaFile(p),remote=await this.azura.inspect({stationId:m.stationId,playlistId:m.playlistId,mediaId:m.mediaId,path:p});
    good(sameFile(exact,m.localFile)&&remote?.stationId===m.stationId&&remote.mediaId===m.mediaId&&remote.uniqueId===m.uniqueId&&remote.songId===m.songId&&remote.size===m.size&&remote.mtime===m.mtime&&remote.path===p&&remote.privateOnly===true&&remote.samePhysicalFile===true&&remote.otherConsumers===false,'index_or_file_changed');
-   return this.get(row.id)?.state===(registration?'registered':'ready');
+   // Recheck authoritative rights, owner and session after the asynchronous index
+   // inspection, before handing a ready lease to the controller.
+   const final=await this.approved(session,row.id);
+   good(sameSource(fresh,final)&&m.expiresAt>this.clock()&&m.expiresAt<=final.rights.validUntil,'rights_or_owner_changed');
+   const current=this.get(row.id);
+   return current?.state===(registration?'registered':'ready')&&JSON.stringify(current.record)===JSON.stringify(m);
   }catch{return false;}
+ }
+ async authorizeRetirement(session,m){
+  auth(session);
+  // Ownership of the immutable reservation or a verified DJ administrator;
+  // rights revocation must not prevent the authorized owner from retiring.
+  good(str(m?.ownerUid)&&(m.ownerUid===session.uid||session.isAdmin===true),'retirement_forbidden');
+  const rows=await this.provider.catalog(session);
+  good(Array.isArray(rows)&&rows.length<=200,'dj_session_unconfirmed');
  }
  // Explicit cleanup, never on-air deletion or global queue mutation. A retirement
  // callback must detach only this cache ID in the dedicated playlist and prove no active decoder or queue references.
@@ -123,10 +140,11 @@ export class DriveAutoDJCache {
   auth(session);good(!this.busy,'cache_busy');this.busy=true;
   try{
    await this.isolate();const x=this.get(id);good(x?.state==='ready','reconciliation_required');
-   const m=x.record,p=this.path(m),f=await shaFile(p);good(sameFile(f,m.localFile),'cache_file_changed');
+   const m=x.record;await this.authorizeRetirement(session,m);const p=this.path(m),f=await shaFile(p);good(sameFile(f,m.localFile),'cache_file_changed');
    good(this.db.prepare("UPDATE leases SET state='reconciling' WHERE id=? AND state='ready'").run(id).changes===1,'cache_busy');
    const proof=await this.azura.isUnreferenced({stationId:m.stationId,playlistId:m.playlistId,mediaId:m.mediaId,path:p});
    if(proof!==true){this.db.prepare("UPDATE leases SET state='ready' WHERE id=? AND state='reconciling'").run(id);throw Error('active_or_queued_media_preserved');}
+   await this.authorizeRetirement(session,m);
    good(await this.azura.retire({stationId:m.stationId,playlistId:m.playlistId,mediaId:m.mediaId,path:p})===true,'retirement_unconfirmed');
    good(await this.azura.isUnreferenced({stationId:m.stationId,playlistId:m.playlistId,mediaId:m.mediaId,path:p})===true,'retirement_unconfirmed');
    good(sameFile(await shaFile(p),m.localFile),'cache_file_changed');
