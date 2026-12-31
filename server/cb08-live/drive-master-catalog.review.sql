@@ -9,9 +9,7 @@ do $migration$ declare def text; marker constant text := $marker$ admin_ok:=exis
  if p_action='authorize_catalog' then
   if p_data <> '{}'::jsonb then return jsonb_build_object('ok',false,'code',400);end if;
   -- JWT validity alone does not prove the session has not been revoked.
-  if coalesce(auth.jwt()->>'session_id','') !~* '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}
- end if;
- then
+  if coalesce(auth.jwt()->>'session_id','') !~* '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' then
    return jsonb_build_object('ok',false,'code',403);
   end if;
   if not exists(select 1 from auth.sessions s join auth.users a on a.id=s.user_id
@@ -29,7 +27,7 @@ begin
   raise exception 'gateway definition changed: inspect new source; not applying';
  end if;
  execute replace(def, marker, insertion||marker);
- if md5(pg_get_functiondef('cb_chat_private.dj_upload_action(text,jsonb)'::regprocedure))<>'7f32485f19718e0598a4553915b83abe' then raise exception 'unexpected gateway definition'; end if;
+ if md5(pg_get_functiondef('cb_chat_private.dj_upload_action(text,jsonb)'::regprocedure))<>'c2e6be6adcaa45c66c3c76f67cc32392' then raise exception 'unexpected gateway definition'; end if;
 end $migration$;
 
 do $$begin
