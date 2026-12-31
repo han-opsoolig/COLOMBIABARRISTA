@@ -249,6 +249,7 @@ function mountRehearsal(){
     if(!studio?.open||cabin.hidden||rehearsal||!canDj()||!currentAccount||!authClient)return;
     const root=el('dj-rehearsal-mount');
     root.replaceChildren(el('dj-template').content.cloneNode(true));
+    showAzuraFallback();
     try{
         rehearsal=window.CBStudioDJ.mount(root,{client:authClient,userId:currentAccount});
     }catch{
@@ -295,7 +296,13 @@ function openAccountView(id,force){
     panel.querySelector('h2,h3,summary')?.focus({preventScroll:true});
     panel.scrollIntoView({block:'start'});
 }
+// Legacy external access is production-only; no microphone iframe, token forwarding or automatic action.
+function showAzuraFallback(){
+    const production=location.origin==='https://colombiabarrista.com.co'||location.origin==='https://www.colombiabarrista.com.co';
+    for(const node of document.querySelectorAll('[data-cb-azura-fallback]'))node.hidden=!production;
+}
 function placeLiveChat(){
+    showAzuraFallback();
     const chat=el('chat-en-vivo');const target=canDj()&&!el('cabina-dj').hidden?el('dj-chat-slot'):(canAdmin()||canDj())?el('staff-chat-slot'):el('listener-chat-slot');
     if(chat&&target&&chat.parentElement!==target)target.append(chat);
 }
