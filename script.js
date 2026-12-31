@@ -194,6 +194,7 @@ function renderMemberClub(user,allowed) {
 
 function clearRole(){
     window.CBMemberHome?.clear();
+    window.CBBarrismoMundial?.setAccount(null,false);
     renderMemberClub(null,false);
     clearRehearsalMount();
     el('dj-web-frame').replaceChildren();
@@ -306,6 +307,7 @@ function showAccountRole(role,move){
     el('member-tribuna').hidden=!listener;
     renderMemberClub(currentAccountUser,listener);
     window.CBMemberHome?.setAccount(currentAccountUser,listener);
+    window.CBBarrismoMundial?.setAccount(valid?currentAccountUser:null,admin,role);
     el('member-chat').hidden=!listener;
     el('account-chat-link').hidden=!listener;
     el('staff-moderation').hidden=!(dj||admin);
@@ -576,6 +578,7 @@ async function initializeAuth() {
         if(location.origin!=='https://colombiabarrista.com.co'){showAuthMessage('La autenticación no está habilitada en vistas previas.');return;}
         authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
         window.CBMemberHome?.mount(authClient,CB_MEMBER_CLUBS);
+        window.CBBarrismoMundial?.mount(authClient);
         window.CBLiveChat?.mount(authClient);
         window.CBPortalSponsors?.mount(authClient);
         window.CBPortalContent?.mount(authClient);

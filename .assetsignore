@@ -80,3 +80,9 @@ dj-cloud-upload-worker.mjs
 dj-cloud-upload-rpc.mjs
 dj-cloud-upload*.test.*
 dj-cloud-production-release.test.mjs
+
+# Barrismo Mundial — staging server-only SQL/tests/documentation
+cb-barrismo-mundial.sql
+test-cb-barrismo-mundial.sql
+cb-barrismo-mundial.test.cjs
+BARRISMO-MUNDIAL.md
