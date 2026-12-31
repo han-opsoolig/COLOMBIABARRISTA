@@ -6,6 +6,13 @@
  const $=id=>document.getElementById('team-route-'+id);
  const ui={team:$('team'),date:$('date'),prev:$('prev'),today:$('today'),next:$('next'),status:$('status'),retry:$('retry'),result:$('result'),title:$('title'),place:$('place'),note:$('note'),source:$('source')};
  if(Object.values(ui).some(n=>!n))return;
+ // Optional external navigation for published, allowlisted public venues only.
+ // Build no link until a deliberate user click; no Google SDK, key or geolocation.
+ const maps=document.createElement('button');
+ maps.id='team-route-maps';maps.type='button';maps.hidden=true;
+ maps.textContent='Cómo llegar con Google Maps (servicio externo)';
+ ui.result.append(maps);
+ let publicMapDestination=null;
  const labels=Object.freeze({
    AtleticoBucaramanga:'Atlético Bucaramanga',AtleticoNacional:'Atlético Nacional',AmericaDeCali:'América de Cali',
    Millonarios:'Millonarios',SantaFe:'Independiente Santa Fe',Junior:'Junior',DeportivoCali:'Deportivo Cali',
@@ -29,6 +36,7 @@
  function wipe(){
    ui.retry.hidden=true;ui.result.hidden=true;ui.title.textContent='';ui.note.textContent='';ui.note.hidden=true;
    ui.place.textContent='';ui.place.hidden=true;ui.source.removeAttribute('href');ui.source.hidden=true;
+   publicMapDestination=null;maps.hidden=true;
  }
  function dateChange(n){
    const d=parse(ui.date.value)||parse(today());d.setUTCDate(d.getUTCDate()+n);
@@ -43,6 +51,19 @@
      return u.href;
    }catch{return null;}
  }
+ const foldPlace=value=>typeof value==='string'&&value.length<=180?value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' '):'';
+ function allowlistedPublicDestination(row){
+   // Fixed project-approved public location: no route/private address is forwarded.
+   if(foldPlace(row.city)!=='bucaramanga')return null;
+   if(!['estadio americo jose montanini','estadio americo montanini'].includes(foldPlace(row.venue)))return null;
+   return 'Estadio Américo José Montanini, Bucaramanga, Colombia';
+ }
+ function openPublicMap(event){
+   if(event?.isTrusted!==true||!uid||root.hidden||!root.open||ui.result.hidden||maps.hidden||!publicMapDestination)return;
+   const url=new URL('https://www.google.com/maps/dir/');
+   url.searchParams.set('api','1');url.searchParams.set('destination',publicMapDestination);
+   window.open(url.href,'_blank','noopener,noreferrer');
+ }
  function paint(row){
    const canonicalTeam=textOf(row.team_name,120);if(canonicalTeam)ui.team.textContent=canonicalTeam;
    ui.title.textContent=textOf(row.title,160)||'Ruta publicada';
@@ -51,7 +72,11 @@
    const note=textOf(row.details,3000);
    ui.note.textContent=note;ui.note.hidden=!note;
    const url=officialLink(row.source_url);
-   if(url){ui.source.href=url;ui.source.hidden=false;}
+   if(url){
+     ui.source.href=url;ui.source.hidden=false;
+     publicMapDestination=allowlistedPublicDestination(row);
+     maps.hidden=!publicMapDestination;
+   }
    ui.result.hidden=false;
  }
  async function lookup(){
@@ -94,6 +119,7 @@
    root.addEventListener('toggle',()=>{if(root.open)void lookup();else{stop();wipe();say('');}});
    ui.date.addEventListener('change',lookup);ui.prev.addEventListener('click',()=>dateChange(-1));ui.next.addEventListener('click',()=>dateChange(1));
    ui.today.addEventListener('click',()=>schedule(today()));ui.retry.addEventListener('click',lookup);
+   maps.addEventListener('click',openPublicMap);
    if(uid&&root.open)void lookup();
  }
  window.CBTeamRoute=Object.freeze({mount,setAccount});

@@ -21,9 +21,9 @@ body.club{margin:0;color:var(--club-text);background:var(--club-bg);font-family:
 .club-hero__copy{min-width:0}
 .club-eyebrow{display:flex;gap:.6rem;align-items:center;margin:.4rem 0 1rem;color:var(--club-orange);font-size:clamp(.68rem,1vw,.78rem);letter-spacing:.12em;font-weight:800;text-transform:uppercase}
 .club-eyebrow span{width:.55rem;height:.55rem;flex:0 0 .55rem;border:1px solid currentColor;transform:rotate(45deg)}
-.club h1,.club-section h2,.club #auth-section .auth-box h2{font-family:var(--club-display);font-weight:400;letter-spacing:0;text-transform:none;text-shadow:none;color:var(--club-text)}
-.club h1{margin:0 0 .75rem;font-size:clamp(3.8rem,8.8vw,8.35rem);line-height:.83}
-.club h1 em{font-style:normal;color:var(--club-lime)}
+.club h1:where(:not(#cb-national-title)),.club h2:where(#club-title),.club-section h2,.club #auth-section .auth-box h2{font-family:var(--club-display);font-weight:400;letter-spacing:0;text-transform:none;text-shadow:none;color:var(--club-text)}
+.club h1:where(:not(#cb-national-title)),.club h2:where(#club-title){margin:0 0 .75rem;font-size:clamp(3.8rem,8.8vw,8.35rem);line-height:.83}
+.club h1:where(:not(#cb-national-title)) em,.club h2:where(#club-title) em{font-style:normal;color:var(--club-lime)}
 .club-lead{font-size:clamp(1.22rem,2vw,1.78rem);font-weight:800;line-height:1.27;letter-spacing:-.035em;margin:1.3rem 0 .55rem}
 .club-hero__copy>p:not(.club-eyebrow):not(.club-lead),.club-section p:not(.club-eyebrow):not(.club-card__tag){color:var(--club-soft);max-width:57ch}
 .club-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.5rem}
@@ -46,5 +46,5 @@ body.club{margin:0;color:var(--club-text);background:var(--club-bg);font-family:
 .club .club-footer p{margin:.15rem}
 @media(pointer:fine){.club .club-public{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='0 0 27 27'%3E%3Ccircle cx='13' cy='13' r='10.7' fill='%23dcff70' stroke='%230a0f0c' stroke-width='1.5'/%3E%3Cpath d='m13 9 4 3-1.5 4.5h-5L9 12l4-3Zm0 0V3m4 9 6-2m-7.5 6.5 4 5m-9-5-4 5m2.5-9.5-6-2' fill='%230a0f0c' stroke='%230a0f0c' stroke-width='1.05' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 13 13,auto}.club-public :where(a,button){cursor:pointer}}
 @media(max-width:49rem){.club-hero{grid-template-columns:1fr}.club-score{width:min(100%,39rem);transform:none}.club-grid{grid-template-columns:1fr 1fr}.club-feature{grid-template-columns:1fr}.club-nav{order:3;flex-basis:100%;justify-content:flex-start}.club-header{flex-wrap:wrap;gap:.4rem .8rem}.club-header>.club-btn{margin-left:auto}}
-@media(max-width:34rem){.club-grid,.club-social{grid-template-columns:1fr}.club-social .club-btn{justify-self:start}.club h1{font-size:clamp(3.5rem,15vw,5.7rem)}.club-actions>.club-btn{flex:1 1 9rem}.club-nav a{min-height:44px;display:flex;align-items:center}.club-score__top,.club-score__bottom{letter-spacing:0}.club-card a{margin-top:.25rem}}
+@media(max-width:34rem){.club-grid,.club-social{grid-template-columns:1fr}.club-social .club-btn{justify-self:start}.club h1:where(:not(#cb-national-title)),.club h2:where(#club-title){font-size:clamp(3.5rem,15vw,5.7rem)}.club-actions>.club-btn{flex:1 1 9rem}.club-nav a{min-height:44px;display:flex;align-items:center}.club-score__top,.club-score__bottom{letter-spacing:0}.club-card a{margin-top:.25rem}}
 @media(prefers-reduced-motion:reduce){.club{scroll-behavior:auto}.club *, .club *::before,.club *::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
