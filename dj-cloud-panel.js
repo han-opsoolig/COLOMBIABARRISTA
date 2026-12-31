@@ -2,6 +2,7 @@
 'use strict';
 const ENDPOINT='/api/dj/cloud',MAX=32*1024*1024;
 const ID=/^[A-Za-z0-9_-]{8,50}$/;
+const DRIVE_ID=/^drv_[A-Za-z0-9_-]{43}$/;
 const TYPES=/^audio\/(?:mpeg|mp4|ogg|wav|flac|aac)$/;
 function mount(root,{client,studio,userId,uploadEnabled=false}){
  const prod=typeof location!=='undefined'&&location.origin==='https://colombiabarrista.com.co';
@@ -77,7 +78,17 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
    const body=await response.json().catch(()=>null);
    if(!active||gen!==epoch)return;
    if(!response.ok||!body||body.status!=='ok'||!Array.isArray(body.tracks)){state.textContent='Biblioteca privada no disponible. Intenta más tarde.'+diagnostic(response,body);return;}
-   const tracks=body.tracks.slice(0,60).filter(t=>ID.test(t?.id||'')&&typeof t.title==='string'&&t.title.trim()&&(!(prod||lab)||((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false))));
+   const seenIds=new Set();
+   const tracks=body.tracks.slice(0,60).filter(t=>{
+    if(!ID.test(t?.id||'')||typeof t.title!=='string'||!t.title.trim()||seenIds.has(t.id))return false;
+    // Drive is always a local rehearsal source, even if the editorial record
+    // has local/broadcast approval. Live authorization has its own server gate.
+    if(DRIVE_ID.test(t.id)){
+     if(t.localOnly!==true||!['pending_review','approved_local_playback'].includes(t.reviewStatus))return false;
+    }else if((prod||lab)&&!((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false)))return false;
+    seenIds.add(t.id);return true;
+   });
+   if(body.driveStatus==='unavailable'){const driveNotice=e('p','Drive privado no disponible. Las otras pistas mostradas conservan sus permisos.');driveNotice.setAttribute('role','status');root.append(driveNotice);}
    if(!tracks.length){state.textContent=(prod||lab)?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
    state.textContent='Elige un disco para cargar una pista; no se reproduce automáticamente.';
    const list=document.createElement('ul'),filter=document.createElement('input'),count=e('output','');filter.type='search';filter.maxLength=120;filter.placeholder='Buscar título o artista';filter.setAttribute('aria-label','Buscar pistas privadas aprobadas');const rows=[];root.append(filter,count);
@@ -92,7 +103,7 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
    }
    studio.setCloudCatalog?.(tracks,(deck,id)=>loadDeck(deck,id));
    for(const track of tracks){
-    const row=document.createElement('li');row.append(e('strong',track.title.slice(0,120)+(track.localOnly?' · PENDIENTE / SOLO ENSAYO':'')));
+    const row=document.createElement('li');row.append(e('strong',track.title.slice(0,120)+(track.localOnly?(track.reviewStatus==='pending_review'?' · PENDIENTE / SOLO ENSAYO':' · SOLO ENSAYO'):'')));
     if(typeof track.artist==='string'&&track.artist.trim())row.append(e('span',' · '+track.artist.slice(0,100)));
     for(const deck of ['A','B']){const btn=e('button','Cargar en '+deck);btn.type='button';btn.className='cb-action';btn.setAttribute('aria-label','Cargar '+track.title.slice(0,120)+' en disco '+deck);btn.addEventListener('click',()=>loadDeck(deck,track.id,btn).catch(()=>{}));row.append(btn);}
     list.append(row);rows.push({node:row,text:(track.title+' '+(typeof track.artist==='string'?track.artist:'')).toLowerCase()});
