@@ -2,6 +2,24 @@
 -- The Drive file IDs never belong in the repo or the public catalogue. Load metadata privately at deployment.
 -- Requires the existing DJ-upload gateway and authoritative staff/session checks.
 begin;
+-- PR62 delta: staging only; review transaction, no persistent writes.
+-- Prerequisite: approved Drive backend secret and explicitly mapped source owner DJ.
+-- Keeps original function OID and grants (CREATE OR REPLACE), does not bypass guards.
+do $migration$ declare def text; marker constant text := $marker$ admin_ok:=exists(select 1 from cb_chat_private.staff_admins a where a.user_id=u);$marker$; insertion constant text := $branch$ -- CB08 Drive catalogue authorization: all existing gateway checks precede this branch.
+ if p_action='authorize_catalog' then
+  if p_data <> '{}'::jsonb then return jsonb_build_object('ok',false,'code',400);end if;
+  return jsonb_build_object('ok',true,'value',true);
+ end if;
+$branch$;
+begin
+ def:=pg_get_functiondef('cb_chat_private.dj_upload_action(text,jsonb)'::regprocedure);
+ if md5(def)<>'a786ea3a6fcecb1c2380bf04fe73bf08' or position(marker in def)=0 or position('authorize_catalog' in def)>0 then
+  raise exception 'gateway definition changed: inspect new source; not applying';
+ end if;
+ execute replace(def, marker, insertion||marker);
+ if md5(pg_get_functiondef('cb_chat_private.dj_upload_action(text,jsonb)'::regprocedure))<>'4bc87c4d5ffa5de8aab731c50dd1d56c' then raise exception 'unexpected gateway definition'; end if;
+end $migration$;
+
 do $$begin
   if to_regprocedure('cb_chat_private.dj_upload_action(text,jsonb)') is null then
     raise exception 'existing DJ gateway required';
