@@ -21,10 +21,10 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
    const allowed={mp3:'audio/mpeg',wav:'audio/wav'},uploads=ENDPOINT+'/uploads';
    const uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
    const wrap=e('section',''),form=e('form',''),notice=e('p',''),list=e('ul','');
-   wrap.append(e('h4','Subir música desde USB o dispositivo'),e('p','Archivo propio o autorizado. Queda en tu biblioteca privada pendiente de revisión; no se emite ni se programa automáticamente.'));
+   wrap.append(e('h4','Agregar canción'),e('p','Archivo propio o autorizado. Queda en tu biblioteca privada pendiente de revisión; no se emite ni se programa automáticamente.'));
    notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
    const field=(name,tag,type,maxLength)=>{const label=e('label',name),el=e(tag,'');if(tag==='input')el.type=type;el.required=true;if(maxLength)el.maxLength=maxLength;label.append(el);form.append(label);return el;};
-   const file=field('Seleccionar archivo MP3 o WAV del USB o dispositivo','input','file');file.accept='.mp3,.wav,audio/mpeg,audio/wav';let generatedFile=null;const prepared=e('p','');prepared.setAttribute('role','status');form.append(prepared);file.addEventListener('change',()=>{generatedFile=null;file.required=true;prepared.textContent='';});
+   const file=field('Seleccionar archivo MP3 o WAV','input','file');file.accept='.mp3,.wav,audio/mpeg,audio/wav';let generatedFile=null;const prepared=e('p','');prepared.setAttribute('role','status');form.append(prepared);file.addEventListener('change',()=>{generatedFile=null;file.required=true;prepared.textContent='';});
    const title=field('Título','input','text',120),artist=field('Artista','input','text',100),provenance=field('Procedencia y titularidad','textarea','text',600),license=field('Evidencia de licencia','textarea','text',1000);
    const submit=e('button','Guardar archivo privado');submit.type='submit';let available=false;submit.disabled=true;form.append(submit);
    wrap.append(form,notice,list);root.append(wrap);
