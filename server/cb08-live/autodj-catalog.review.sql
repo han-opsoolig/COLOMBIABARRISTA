@@ -29,13 +29,15 @@ begin
  if (g->>'session_valid')::boolean is distinct from true or (g->>'is_dj')::boolean is distinct from true then
   raise exception 'dj_required' using errcode='42501';
  end if;
+ if jsonb_typeof(g->'grant') is distinct from 'object' or jsonb_typeof(g#>'{grant,sourceIds}') is distinct from 'array' then return '[]'::jsonb; end if;
  return coalesce((select jsonb_agg(jsonb_build_object(
   'id',m.source_id,'stationId',m.station_id,'mediaId',m.media_id,'uniqueId',m.media_unique_id,'songId',m.song_id,
   'size',m.media_size,'mtime',m.media_mtime,'sha256',m.media_sha256,
   'title',m.title,'artist',m.artist,'allowAutoDJ',true) order by m.source_id)
  from cb_live_private.autodj_media_mapping m
  join cb_live_private.broadcast_sources s on s.source_id=m.source_id and s.media_sha256=m.media_sha256
- where m.revoked_at is null and m.approved_until>now()
+ where m.source_id in (select jsonb_array_elements_text(g#>'{grant,sourceIds}'))
+ and m.revoked_at is null and m.approved_until>now()
  and s.revoked_at is null and s.approved_until>now()),'[]'::jsonb);
 end $$;
 revoke all on function cb_live_private.autodj_catalog() from public,anon,authenticated;
