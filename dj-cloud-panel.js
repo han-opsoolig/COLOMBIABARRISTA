@@ -51,6 +51,10 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
        const payload={...formMeta,sha256:hash,format,size:f.size};
        const reserve=await request(uploads,ctl.signal,gen,'POST',JSON.stringify(payload),'application/json'),body=await reserve.json();
        if(!allowedNow()||ctl.signal.aborted)return;
+       if(reserve.status===429&&body?.status==='quota_exceeded'){
+         notice.textContent='La biblioteca alcanzó su límite de almacenamiento. El archivo no se cargó; conserva las canciones existentes y solicita ampliar el cupo al administrador.';
+         return;
+       }
        if(!reserve.ok||!uid.test(body?.upload?.id||''))throw Error('reserve');
        if(body.upload.status==='reserved'){
          notice.textContent='Guardando archivo en privado…';
