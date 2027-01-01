@@ -73,10 +73,40 @@ max-ux.test.mjs
 # QA-only synthetic radio tests
 cb-member-radio.test.cjs
 
-# CB08 D7 server-only modules and tests
-dj-cloud-environment.mjs
-dj-cloud-production-home.mjs
+# DJ private upload server and verification, never static assets
 dj-cloud-upload-worker.mjs
 dj-cloud-upload-rpc.mjs
+dj-cloud-upload-worker.test.mjs
+dj-cloud-upload-panel.test.cjs
+dj-cloud-upload-rpc.test.mjs
+cb-dj-upload.sql
+CB-DJ-UPLOAD-QA.md
+
+# Server-only environment pair
+dj-cloud-environment.mjs
+
+cb-dj-staging-baseline.sql
+
+# CB08 server bridge, review SQL and synthetic QA (never served)
+server/cb08-live/
+cb-dj-live-worklet.test.cjs
+dj-stage-auth.test.cjs
+
+cb-dj-wav.test.cjs
+
+chat-room-dj-controls-v1.sql
+
+# D7 production modules and tests must remain private
+dj-cloud-production-home.mjs
+dj-cloud-preview-home.mjs
 dj-cloud-upload*.test.*
 dj-cloud-production-release.test.mjs
+dj-cloud-preview-home.test.mjs
+
+# QA-only race tests
+autodj-switch-ui.test.cjs
+cb-radio-call-race.test.cjs
+
+# Drive master catalogue provider: server-only, never static assets
+dj-drive-provider.mjs
+dj-drive-runtime.mjs

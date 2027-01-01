@@ -17,14 +17,14 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
   if(error||!active||gen!==epoch||signal.aborted||data?.session?.user?.id!==userId||!data.session.access_token)throw Error('Sesión de cabina no disponible.');
   return fetch(path,{signal,method,body,mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+data.session.access_token,...(contentType?{'Content-Type':contentType}:{})}});
  }
- function uploadForm(gen){
+ function uploadForm(gen,onStored){
    const allowed={mp3:'audio/mpeg',wav:'audio/wav'},uploads=ENDPOINT+'/uploads';
    const uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
    const wrap=e('section',''),form=e('form',''),notice=e('p',''),list=e('ul','');
-   wrap.append(e('h4','Agregar canción a la nube'),e('p','Archivo propio o autorizado. Queda pendiente de revisión; no se emite ni se programa automáticamente.'));
+   wrap.append(e('h4','Agregar canción'),e('p','Archivo propio o autorizado. Queda en tu biblioteca privada pendiente de revisión; no se emite ni se programa automáticamente.'));
    notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
    const field=(name,tag,type,maxLength)=>{const label=e('label',name),el=e(tag,'');if(tag==='input')el.type=type;el.required=true;if(maxLength)el.maxLength=maxLength;label.append(el);form.append(label);return el;};
-   const file=field('Archivo MP3 o WAV','input','file');file.accept='.mp3,.wav,audio/mpeg,audio/wav';let generatedFile=null;const prepared=e('p','');prepared.setAttribute('role','status');form.append(prepared);file.addEventListener('change',()=>{generatedFile=null;file.required=true;prepared.textContent='';});
+   const file=field('Seleccionar archivo MP3 o WAV','input','file');file.accept='.mp3,.wav,audio/mpeg,audio/wav';let generatedFile=null;const prepared=e('p','');prepared.setAttribute('role','status');form.append(prepared);file.addEventListener('change',()=>{generatedFile=null;file.required=true;prepared.textContent='';});
    const title=field('Título','input','text',120),artist=field('Artista','input','text',100),provenance=field('Procedencia y titularidad','textarea','text',600),license=field('Evidencia de licencia','textarea','text',1000);
    const submit=e('button','Guardar archivo privado');submit.type='submit';let available=false;submit.disabled=true;form.append(submit);
    wrap.append(form,notice,list);root.append(wrap);
@@ -51,6 +51,10 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
        const payload={...formMeta,sha256:hash,format,size:f.size};
        const reserve=await request(uploads,ctl.signal,gen,'POST',JSON.stringify(payload),'application/json'),body=await reserve.json();
        if(!allowedNow()||ctl.signal.aborted)return;
+       if(reserve.status===429&&body?.status==='quota_exceeded'){
+         notice.textContent='La biblioteca alcanzó su límite de almacenamiento. El archivo no se cargó; conserva las canciones existentes y solicita ampliar el cupo al administrador.';
+         return;
+       }
        if(!reserve.ok||!uid.test(body?.upload?.id||''))throw Error('reserve');
        if(body.upload.status==='reserved'){
          notice.textContent='Guardando archivo en privado…';
@@ -59,8 +63,8 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
          notice.textContent='Guardado. Pendiente de revisión.';
        }else notice.textContent='Archivo ya registrado: '+String(body.upload.status).slice(0,50)+'. No se duplicó.';
        if(generatedFile===f){generatedFile=null;file.required=true;prepared.textContent='';}
-       await refresh();
-     }catch{if(allowedNow()&&!ctl.signal.aborted){notice.textContent='No se confirmó la carga. Consulta el estado antes de reintentar.';await refresh();}}
+       await refresh();if(allowedNow()&&!ctl.signal.aborted)await onStored();
+     }catch{if(allowedNow()&&!ctl.signal.aborted){notice.textContent='No se confirmó la carga. Consulta el estado antes de reintentar.';await refresh();if(allowedNow()&&!ctl.signal.aborted)await onStored();}}
      finally{pending.delete(ctl);if(allowedNow())submit.disabled=!available;}
    });
    void refresh();
@@ -70,14 +74,19 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
   const gen=++epoch;clear();
   const head=e('h3','Biblioteca privada de la emisora');
   const label=e('p',(prod||lab)?'Biblioteca privada: lo pendiente se escucha solo en ensayo local; emisión exige autorización independiente.':'Carga pistas autorizadas; emisión únicamente con permiso vigente del servidor.');
-  const state=e('p','Consultando biblioteca…');state.setAttribute('role','status');root.append(head,label,state);
-  if(uploadEnabled===true)uploadForm(gen);
-  const catalog=new AbortController();pending.add(catalog);
-  try{
+  const state=e('p','Consultando biblioteca…');state.setAttribute('role','status');state.setAttribute('aria-live','polite');root.append(head,label,state);
+  let currentCatalog=null;
+  const catalogRoot=e('section',''),reload=e('button','Actualizar biblioteca');reload.type='button';reload.className='cb-action';
+  async function refreshCatalog(){
+   if(!active||gen!==epoch)return;
+   currentCatalog?.abort();const catalog=new AbortController();currentCatalog=catalog;pending.add(catalog);reload.disabled=true;
+   const stillCurrent=()=>active&&gen===epoch&&currentCatalog===catalog&&!catalog.signal.aborted;
+   catalogRoot.replaceChildren();state.textContent='Consultando biblioteca…';
+   try{
    const response=await request(ENDPOINT,catalog.signal,gen);
    const body=await response.json().catch(()=>null);
-   if(!active||gen!==epoch)return;
-   if(!response.ok||!body||body.status!=='ok'||!Array.isArray(body.tracks)){state.textContent='Biblioteca privada no disponible. Intenta más tarde.'+diagnostic(response,body);return;}
+   if(!stillCurrent())return;
+   if(!response.ok||!body||body.status!=='ok'||!Array.isArray(body.tracks)){studio.setCloudCatalog?.([],null);state.textContent='Biblioteca privada no disponible. Intenta más tarde.'+diagnostic(response,body);return;}
    const seenIds=new Set();
    const tracks=body.tracks.slice(0,60).filter(t=>{
     if(!ID.test(t?.id||'')||typeof t.title!=='string'||!t.title.trim()||seenIds.has(t.id))return false;
@@ -88,10 +97,10 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
     }else if((prod||lab)&&!((t.reviewStatus==='pending_review'&&t.localOnly===true)||(t.reviewStatus==='approved_local_playback'&&t.localOnly===false)))return false;
     seenIds.add(t.id);return true;
    });
-   if(body.driveStatus==='unavailable'){const driveNotice=e('p','Drive privado no disponible. Las otras pistas mostradas conservan sus permisos.');driveNotice.setAttribute('role','status');root.append(driveNotice);}
-   if(!tracks.length){state.textContent=(prod||lab)?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
+   if(body.driveStatus==='unavailable'){const driveNotice=e('p','Drive privado no disponible. Las otras pistas mostradas conservan sus permisos.');driveNotice.setAttribute('role','status');catalogRoot.append(driveNotice);}
+   if(!tracks.length){studio.setCloudCatalog?.([],null);state.textContent=(prod||lab)?'Todavía no hay archivos privados para cargar.':'No hay pistas aprobadas para cargar.';return;}
    state.textContent='Elige un disco para cargar una pista; no se reproduce automáticamente.';
-   const list=document.createElement('ul'),filter=document.createElement('input'),count=e('output','');filter.type='search';filter.maxLength=120;filter.placeholder='Buscar título o artista';filter.setAttribute('aria-label','Buscar pistas privadas aprobadas');const rows=[];root.append(filter,count);
+   const list=document.createElement('ul'),filter=document.createElement('input'),count=e('output','');filter.type='search';filter.maxLength=120;filter.placeholder='Buscar título o artista';filter.setAttribute('aria-label','Buscar pistas privadas aprobadas');const rows=[];catalogRoot.append(filter,count);
    async function loadDeck(deck,id,button){
     const track=tracks.find(t=>t.id===id);if(!track||!['A','B','sample-a','sample-b','greeting'].includes(deck)||!active||gen!==epoch)throw Error('Pista no disponible.');
     if(track.localOnly&&!['A','B'].includes(deck))throw Error('Archivo pendiente: solo ensayo en disco A/B.');
@@ -108,10 +117,14 @@ function mount(root,{client,studio,userId,uploadEnabled=false}){
     for(const deck of ['A','B']){const btn=e('button','Cargar en '+deck);btn.type='button';btn.className='cb-action';btn.setAttribute('aria-label','Cargar '+track.title.slice(0,120)+' en disco '+deck);btn.addEventListener('click',()=>loadDeck(deck,track.id,btn).catch(()=>{}));row.append(btn);}
     list.append(row);rows.push({node:row,text:(track.title+' '+(typeof track.artist==='string'?track.artist:'')).toLowerCase()});
    }
-   root.append(list);const apply=()=>{if(!active||gen!==epoch)return;const q=String(filter.value||'').toLowerCase().trim();let shown=0;for(const item of rows){item.node.hidden=!!q&&!item.text.includes(q);if(!item.node.hidden)shown++;}count.textContent=shown+' / '+rows.length+((prod||lab)?' pistas privadas':' pistas aprobadas');};filter.addEventListener('input',apply);apply();
-  }catch{
-   if(active&&gen===epoch&&!catalog.signal.aborted)state.textContent='Biblioteca privada aún no disponible desde la cabina.';
-  }finally{pending.delete(catalog);}
+   catalogRoot.append(list);const apply=()=>{if(!active||gen!==epoch)return;const q=String(filter.value||'').toLowerCase().trim();let shown=0;for(const item of rows){item.node.hidden=!!q&&!item.text.includes(q);if(!item.node.hidden)shown++;}count.textContent=shown+' / '+rows.length+((prod||lab)?' pistas privadas':' pistas aprobadas');};filter.addEventListener('input',apply);apply();
+   }catch{
+    if(stillCurrent()){studio.setCloudCatalog?.([],null);state.textContent='Biblioteca privada aún no disponible desde la cabina.';}
+   }finally{pending.delete(catalog);if(stillCurrent()){currentCatalog=null;reload.disabled=false;}}
+  }
+  if(uploadEnabled===true)uploadForm(gen,refreshCatalog);
+  root.append(reload,catalogRoot);reload.addEventListener('click',()=>void refreshCatalog());
+  await refreshCatalog();
  }
  root.hidden=true;
  return Object.freeze({setAccess(allowed){if(allowed===true){if(active)return;active=true;root.hidden=false;void render();}

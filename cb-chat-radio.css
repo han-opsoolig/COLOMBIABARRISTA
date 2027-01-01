@@ -1,0 +1,88 @@
+#member-tribuna .cb-chat-room,#dj-chat-slot{min-width:0;margin-block:0 1rem}
+#chat-en-vivo{--cb-chat-ink:#eef6ff;--cb-chat-muted:#b9c7d6;--cb-chat-base:#0a1520;position:relative;box-sizing:border-box;min-width:0;padding:clamp(.85rem,2.5vw,1.45rem);border:1px solid #385263;border-radius:20px;background:radial-gradient(ellipse at 95% 0%,#213547 0%,transparent 55%),var(--cb-chat-base);color:var(--cb-chat-ink);box-shadow:0 14px 38px #0005;overflow:hidden;scroll-margin-top:5rem}
+#chat-en-vivo:before{content:"";height:4px;position:absolute;inset:0 0 auto;background:linear-gradient(90deg,#f7cb45 0 50%,#287be1 50% 75%,#f25d5d 75%)}
+#chat-en-vivo .cb-chat-kicker{color:#f7cb45;text-transform:uppercase;font-weight:800;letter-spacing:.16em;font-size:.75rem;margin:.45rem 0}
+#cb-chat-title{line-height:1.18;color:#fff;font-size:clamp(1.35rem,3vw,2rem);overflow-wrap:anywhere;margin:.25rem 0 .4rem}
+#chat-en-vivo>p,#chat-en-vivo label{color:var(--cb-chat-muted)}
+#chat-en-vivo .cb-chat-window{min-width:0;min-height:10rem;max-height:min(38dvh,17rem);overflow:auto;overscroll-behavior:contain;scrollbar-color:#7088a0 #122434;border:1px solid #385263;border-radius:12px;background:#0e1d29;padding:.65rem;color:#eef6ff}
+#chat-en-vivo .cb-chat-feed{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+#chat-en-vivo .cb-chat-feed li{min-width:0;border:1px solid #324d60;border-left:3px solid #f7cb45;padding:.7rem;border-radius:9px;background:#172b3c;color:#eef6ff}
+#chat-en-vivo .cb-chat-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;color:#e7f2ff;font-size:.85rem}
+#chat-en-vivo .cb-chat-meta time{color:#b9c7d6;font-size:.75rem}
+#chat-en-vivo .cb-chat-message{margin:.35rem 0 0;overflow-wrap:anywhere;color:#eef6ff}
+#chat-en-vivo textarea,#chat-en-vivo input,#chat-en-vivo select{box-sizing:border-box;max-width:100%;background:#102231;border:1px solid #526d85;color:#eef6ff;border-radius:9px;padding:.65rem;min-height:44px}
+#chat-en-vivo textarea{width:100%;resize:vertical}
+#chat-en-vivo button,.cb-radio-optin button{min-height:44px;min-width:44px;border:1px solid #7790a5;border-radius:10px;background:#233c51;color:#fff;font-weight:700;padding:.55rem .8rem;cursor:pointer}
+#chat-en-vivo button:disabled{opacity:.55;cursor:not-allowed}
+#chat-en-vivo button:focus-visible,#chat-en-vivo textarea:focus-visible,#chat-en-vivo input:focus-visible,#chat-en-vivo select:focus-visible{outline:3px solid #f7cb45;outline-offset:2px}
+#chat-en-vivo #cb-chat-submit,.cb-radio-optin button{background:#f7cb45;color:#16212a;border-color:#f7cb45}
+#chat-en-vivo .cb-chat-actions,#chat-en-vivo .cb-chat-emoji{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+#chat-en-vivo .cb-chat-actions{justify-content:space-between}
+#chat-en-vivo .cb-chat-state{font-size:.82rem;min-height:1em;color:#b9c7d6}
+#chat-en-vivo .cb-chat-controls{border:1px solid #526d85;border-radius:12px;padding:.7rem;margin:.75rem 0;background:#142a3a}
+#chat-en-vivo .cb-chat-controls form{display:flex;align-items:end;gap:.5rem;flex-wrap:wrap}
+#chat-en-vivo .cb-chat-controls label{display:flex;flex-direction:column;flex:1 1 12rem}
+#chat-en-vivo .cb-chat-mutes{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.5rem}
+#chat-en-vivo .cb-chat-mutes li{display:flex;align-items:center;gap:.5rem;justify-content:space-between;flex-wrap:wrap;padding:.45rem;border-bottom:1px solid #385263}
+#chat-en-vivo [hidden],.cb-chat-room[hidden],.cb-radio-optin[hidden]{display:none!important}
+#chat-en-vivo .cb-chat-feed [data-hidden="true"]{border-left-color:#f6a365;opacity:.85}
+#chat-en-vivo .cb-chat-mute-notice{border:1px solid #d99a4e;border-radius:9px;padding:.6rem;color:#ffd9a6;background:#322619}
+#member-tribuna #radio-al-aire{margin-top:1rem}
+#radio-al-aire.cb-radio-controls-here #trib-play{display:none!important}
+#radio-al-aire .cb-radio-room-anchor{height:0}
+#radio-al-aire #account-radio-player{width:100%;max-width:100%;margin:.7rem 0}
+.cb-radio-optin{padding:1rem;background:#172b3c;border:1px solid #385263;border-radius:14px;color:#f4f8ff;margin-block:1rem}
+@media(max-width:480px){#chat-en-vivo{padding:.75rem;border-radius:14px}#chat-en-vivo .cb-chat-window{max-height:13rem}#chat-en-vivo .cb-chat-actions{align-items:stretch}#chat-en-vivo #cb-chat-submit{flex:1 1 100%}#chat-en-vivo .cb-chat-emoji button{padding:.35rem;min-width:44px}}
+@media(prefers-reduced-motion:reduce){#chat-en-vivo *{scroll-behavior:auto!important;transition:none!important}}
+
+#staff-moderation:has(#staff-chat-slot:empty){display:none}
+#member-tribuna{box-sizing:border-box;width:min(100% - 1rem,88rem);max-width:none;min-height:calc(100svh - 5rem);margin-inline:auto;padding:clamp(.45rem,1.5vw,1.4rem);scroll-margin-top:1rem;color:#eef6ff;background:radial-gradient(ellipse at 85% -5%,#27465a 0,transparent 45%),radial-gradient(ellipse at 5% 5%,#334325 0,transparent 38%),#0a151d;border:1px solid #496276;border-radius:20px;box-shadow:0 14px 55px #0006}
+.cb-radio-lounge-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(.5rem,2vw,1.3rem);margin-bottom:.65rem;padding:.65rem .85rem;border-bottom:1px solid #4d6372}
+.cb-radio-lounge-head img{width:clamp(44px,6vw,64px);height:auto;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
+.cb-radio-lounge-head h2{margin:.1rem 0;color:#fff;font-size:clamp(1.4rem,3vw,2.3rem);line-height:1.04;overflow-wrap:anywhere}
+.cb-radio-lounge-head p{margin:.25rem 0 0;color:#bfcede;font-size:clamp(.78rem,1.3vw,.95rem)}
+.cb-radio-lounge-head .cb-radio-lounge-kicker{color:#ffe16b;letter-spacing:.12em;font-size:.68rem;font-weight:900}
+.cb-radio-lounge-back{min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:.4rem .75rem;border:1px solid #748c9d;border-radius:10px;background:#172b3c;color:#eef6ff;text-decoration:none;font-weight:700}
+#member-tribuna .cb-chat-room,#member-tribuna #listener-chat-slot{width:100%;margin:0;min-width:0}
+#member-tribuna #chat-en-vivo{display:flex;flex-direction:column;gap:.28rem;padding:clamp(.65rem,1.6vw,1.15rem);min-width:0}
+#member-tribuna #chat-en-vivo>p{margin:.2rem 0;line-height:1.3}
+#member-tribuna #cb-chat-window{height:clamp(10rem,calc(100dvh - 30rem),32rem);max-height:42dvh;min-height:8rem}
+#member-tribuna #cb-chat-form{margin:0}
+#member-tribuna #cb-chat-form textarea{min-height:46px;max-height:8rem;resize:vertical;line-height:1.3}
+#member-tribuna #chat-en-vivo .cb-chat-feed li{max-width:min(100%,78ch)}
+#member-tribuna #radio-al-aire{position:sticky;bottom:max(.25rem,env(safe-area-inset-bottom));z-index:15;margin:.65rem 0 1rem;border:1px solid #59778b;border-radius:15px;box-shadow:0 -8px 24px #0007;background:#102535;color:#eef6ff;overflow:hidden}
+#member-tribuna #radio-al-aire .trib-pitch{opacity:.24;pointer-events:none}
+#member-tribuna #radio-al-aire .trib-radio__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.25rem .75rem;padding:.6rem .85rem;min-height:0}
+#member-tribuna #radio-al-aire .trib-radio__top{grid-column:1/-1;display:flex;justify-content:space-between;gap:.5rem;margin:0}
+#member-tribuna #radio-al-aire .trib-radio__kicker{font-size:.67rem;letter-spacing:.12em;margin:0}
+#member-tribuna #radio-al-aire .trib-radio__badge{margin:0;font-size:.74rem}
+#member-tribuna #radio-al-aire #trib-title{grid-column:1/-1;font-size:clamp(1rem,1.5vw,1.35rem);margin:0;line-height:1.14;color:#fff}
+#member-tribuna #radio-al-aire .trib-radio__intro{display:none}
+#member-tribuna #radio-al-aire .trib-radio__track{padding:.2rem .4rem;min-width:0;overflow-wrap:anywhere;margin:0;grid-column:1}
+#member-tribuna #radio-al-aire .trib-radio__track p{font-size:.86rem;line-height:1.2;margin:.1rem 0}
+#member-tribuna #radio-al-aire .trib-radio__actions{grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin:0;gap:.3rem}
+#member-tribuna #radio-al-aire .trib-radio__status{grid-column:1/-1;margin:.05rem 0;font-size:.75rem;line-height:1.2;overflow-wrap:anywhere}
+#member-tribuna #radio-al-aire .trib-radio__status:empty{display:none}
+#member-tribuna #radio-al-aire #account-radio-player{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-column:1/-1;align-items:center;gap:.25rem .5rem;margin:0;padding:.15rem 0;min-width:0}
+#member-tribuna #radio-al-aire #account-radio-player .cb-radio-member-meta{grid-column:1/-1;margin:0}
+#member-tribuna #radio-al-aire #account-radio-player .cb-radio-track,#member-tribuna #radio-al-aire #account-radio-player .cb-radio-station{display:none}
+#member-tribuna #radio-al-aire #account-radio-player .cb-radio-transport{grid-column:1;display:flex;flex-wrap:wrap;gap:.35rem}
+#member-tribuna #radio-al-aire #account-radio-player #trib-account-status{grid-column:1/-1;font-size:.75rem;margin:0;overflow-wrap:anywhere}
+#member-tribuna #radio-al-aire #account-radio-player #trib-account-status:empty{display:none}
+#member-tribuna #radio-al-aire #account-radio-player .cb-radio-extra-controls{grid-column:2;grid-row:1;margin:0}
+#member-tribuna #radio-al-aire .cb-radio-room-anchor{grid-column:1/-1;display:none}
+.cb-greeting-recorder{border:1px solid #66899e;border-radius:12px;background:linear-gradient(110deg,#142c3d,#19374c);margin:.3rem 0;color:#f0f8ff}
+.cb-greeting-recorder summary{font-size:.93rem;font-weight:850;color:#f8dc74;cursor:pointer;padding:.65rem .8rem;min-height:44px;box-sizing:border-box}
+.cb-greeting-panel{padding:.25rem .8rem .8rem;display:grid;gap:.45rem;min-width:0}
+.cb-greeting-panel p{margin:.1rem 0;font-size:.83rem;overflow-wrap:anywhere}
+.cb-greeting-panel label{display:flex;gap:.4rem;align-items:flex-start;font-size:.82rem;color:#eaf4ff}
+#chat-en-vivo .cb-greeting-panel input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none;margin:.15rem 0;accent-color:#ffda25}
+.cb-greeting-panel audio{width:100%;max-width:100%;max-height:3rem;min-width:0}
+.cb-greeting-actions{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.cb-greeting-time{font-variant-numeric:tabular-nums;color:#f9df82;font-weight:750}
+@media(max-width:640px){#member-tribuna{width:calc(100% - .5rem);border-radius:12px;padding:.4rem}.cb-radio-lounge-head{grid-template-columns:auto 1fr;padding:.45rem .25rem;gap:.35rem .5rem}.cb-radio-lounge-back{grid-column:1/-1;min-height:44px}.cb-radio-lounge-head h2{font-size:1.3rem}.cb-radio-lounge-head .cb-radio-lounge-kicker{font-size:.58rem;letter-spacing:.07em}#member-tribuna #cb-chat-window{height:clamp(8rem,27dvh,18rem);max-height:none}#member-tribuna #radio-al-aire .trib-radio__body{padding:.45rem .55rem;grid-template-columns:1fr}#member-tribuna #radio-al-aire .trib-radio__actions{grid-column:1;justify-content:flex-start}#member-tribuna #radio-al-aire #account-radio-player{grid-template-columns:1fr}#member-tribuna #radio-al-aire #account-radio-player .cb-radio-extra-controls{grid-column:1;grid-row:auto;justify-content:flex-start}#member-tribuna #radio-al-aire #account-radio-player .cb-radio-transport{display:flex;align-items:center;flex-wrap:wrap}#member-tribuna #radio-al-aire #account-radio-player .cb-radio-volume{flex:1 1 7rem;width:auto}#member-tribuna #radio-al-aire #account-radio-player .cb-radio-volume-slider{width:clamp(3.5rem,18vw,6rem);min-height:44px}#member-tribuna #chat-en-vivo .cb-chat-emoji button{min-width:44px;padding:.2rem}}
+@media(max-height:620px){#member-tribuna #radio-al-aire{position:relative;bottom:auto}}
+@media(prefers-reduced-motion:reduce){#member-tribuna *{scroll-behavior:auto!important;animation:none!important}}
+@media(forced-colors:active){#member-tribuna,#chat-en-vivo,.cb-radio-lounge-back,.cb-greeting-recorder{border:1px solid CanvasText}}
+
+.cb-call-logo{min-width:52px;min-height:52px;cursor:pointer}.cb-call-logo:disabled{cursor:not-allowed} #cb-call-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center} #cb-call-controls button,#dj-call-panel button{min-height:44px;white-space:normal} #cb-call-controls [role=status]{flex-basis:100%}

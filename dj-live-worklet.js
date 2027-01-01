@@ -1,0 +1,6 @@
+/* Colombia Barrista: post-master PCM tap, no monitoring output. */
+class CBMasterPCM extends AudioWorkletProcessor {
+ constructor(){super();this.active=false;this.inFlight=false;this.buf=new ArrayBuffer(192000);this.view=new DataView(this.buf);this.frames=0;this.port.onmessage=e=>{if(e.data==='start'&&!this.active&&sampleRate===48000){this.active=true;this.frames=0;this.inFlight=false;}else if(e.data==='ack')this.inFlight=false;else if(e.data==='stop')this.active=false;};}
+ process(inputs,outputs){for(const ch of outputs[0]||[])ch.fill(0);if(!this.active)return true;const l=inputs[0]?.[0],r=inputs[0]?.[1]||l;const n=outputs[0]?.[0]?.length||128;for(let i=0;i<n;i++){const pcm=v=>Math.round(Math.max(-1,Math.min(1,Number.isFinite(v)?v:0))*(v<0?32768:32767));this.view.setInt16(this.frames*4,pcm(l?.[i]),true);this.view.setInt16(this.frames*4+2,pcm(r?.[i]),true);if(++this.frames===48000){if(this.inFlight){this.active=false;this.port.postMessage({error:'backpressure'});break;}this.inFlight=true;const b=this.buf;this.port.postMessage({pcm:b},[b]);this.buf=new ArrayBuffer(192000);this.view=new DataView(this.buf);this.frames=0;}}return true;}
+}
+registerProcessor('cb-master-pcm',CBMasterPCM);

@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>CB08 QA · loopback WebRTC sin transmisión</title>
+<style>body{background:#0a1020;color:#efefef;font:16px system-ui;margin:3rem;max-width:960px}button{background:#9eec44;color:#071018;padding:12px;border:0;border-radius:8px;font-weight:bold}pre{white-space:pre-wrap;background:#152338;padding:1rem;border-radius:8px}small{color:#bccbe0}</style>
+<h1>CB08 QA: llamada privada y mezcla sin retorno</h1><p>Prueba local sintética de dos conexiones WebRTC reales, sin micrófonos físicos, servidor, canciones, sesión, STUN ni TURN. No emite al aire ni utiliza recursos de nube. No es una prueba de la aplicación publicada.</p>
+<button id="run">Ejecutar prueba aislada</button><pre id="result" data-state="idle">En espera</pre>
+<script>
+'use strict';
+const run=document.getElementById('run'),out=document.getElementById('result');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const F={background:311,dj:613,caller:997};
+function assert(x,m){if(!x)throw Error(m)}
+function tone(ctx,f,amp){
+ const src=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();
+ src.frequency.value=f;src.type='sine';gain.gain.value=amp;src.connect(gain).connect(dest);src.start();return {src,gain,dest,stream:dest.stream};
+}
+function analyser(ctx,input){const a=ctx.createAnalyser(),silence=ctx.createGain();a.fftSize=8192;a.smoothingTimeConstant=0;silence.gain.value=0;input.connect(a).connect(silence).connect(ctx.destination);return a}
+function power(ctx,a,f){const d=new Float32Array(a.frequencyBinCount);a.getFloatFrequencyData(d);const center=Math.round(f*a.fftSize/ctx.sampleRate);let top=-160;for(let i=center-3;i<=center+3;i++)top=Math.max(top,Number.isFinite(d[i])?d[i]:-160);return top}
+async function measure(ctx,a){let v={};for(const k of Object.keys(F))v[k]=-160;for(let i=0;i<6;i++){await delay(120);for(const k of Object.keys(F))v[k]=Math.max(v[k],power(ctx,a,F[k]));}return v}
+function trackPromise(pc){return new Promise(r=>pc.addEventListener('track',e=>r(e.streams[0]||new MediaStream([e.track])),{once:true}))}
+function gather(pc){if(pc.iceGatheringState==='complete')return Promise.resolve();return new Promise((r,j)=>{const timer=setTimeout(()=>j(Error('ICE gathering Timeout')),9000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);r()}},{once:false})})}
+async function eventually(f,label,ms=12000){let end=Date.now()+ms;while(Date.now()<end){if(await f())return;await delay(100)}throw Error(label)}
+async function selectedTypes(pc){const s=await pc.getStats();let pair;for(const x of s.values())if(x.type==='transport'&&x.selectedCandidatePairId)pair=s.get(x.selectedCandidatePairId);if(!pair)for(const x of s.values())if(x.type==='candidate-pair'&&x.state==='succeeded'&&x.nominated)pair=x;if(!pair)return null;return {local:s.get(pair.localCandidateId)?.candidateType,remote:s.get(pair.remoteCandidateId)?.candidateType}}
+async function inboundPackets(pc){const s=await pc.getStats();let n=0;for(const x of s.values())if(x.type==='inbound-rtp'&&x.kind==='audio')n+=x.packetsReceived||0;return n}
+run.addEventListener('click',async()=>{
+ run.disabled=true;out.dataset.state='running';out.textContent='Generando tonos sintéticos y negociando RTP local…';
+ let ctx, djPc, callerPc, music,dj,caller;
+ try{
+  assert(isSecureContext,'Se requiere contexto local seguro / loopback');
+  ctx=new AudioContext({sampleRate:48000});await ctx.resume();
+  music=tone(ctx,F.background,0.15);dj=tone(ctx,F.dj,0.15);caller=tone(ctx,F.caller,0.15);
+  const master=ctx.createGain();master.gain.value=0.8;
+  const background=ctx.createMediaStreamSource(music.stream),backgroundGain=ctx.createGain();backgroundGain.gain.value=0.6;background.connect(backgroundGain).connect(master);
+  const masterAnalyser=analyser(ctx,master),before=await measure(ctx,masterAnalyser);
+  // Local host candidates ONLY for this isolated test, not production policy. No STUN, relay, network service.
+  djPc=new RTCPeerConnection({iceServers:[],iceTransportPolicy:'all',bundlePolicy:'max-bundle'});
+  callerPc=new RTCPeerConnection({iceServers:[],iceTransportPolicy:'all',bundlePolicy:'max-bundle'});
+  const fromCaller=trackPromise(djPc),returnToCaller=trackPromise(callerPc);
+  // Exact mix-minus topology: DJ peer sends only its synthetic mic; caller peer sends only its mic.
+  djPc.addTrack(dj.stream.getAudioTracks()[0],dj.stream);callerPc.addTrack(caller.stream.getAudioTracks()[0],caller.stream);
+  await callerPc.setLocalDescription(await callerPc.createOffer());await gather(callerPc);
+  await djPc.setRemoteDescription(callerPc.localDescription);await djPc.setLocalDescription(await djPc.createAnswer());await gather(djPc);await callerPc.setRemoteDescription(djPc.localDescription);
+  await eventually(()=>[callerPc,djPc].every(p=>p.connectionState==='connected'),'Peers no conectados');
+  const [callerRemote,djRemote]=await Promise.all([fromCaller,returnToCaller]);const recv=ctx.createMediaStreamSource(djRemote),callerAnalyser=analyser(ctx,recv);
+  await eventually(async()=>await inboundPackets(djPc)>10&&await inboundPackets(callerPc)>10,'Sin RTP bidireccional');
+  const pair=await selectedTypes(djPc);assert(pair?.local==='host'&&pair?.remote==='host','No se verificó par ICE host; no afirmar relay');
+  // Candidate source is isolated from master until both parties/local permission accept.
+  const prePermit=await measure(ctx,masterAnalyser);
+  assert(prePermit.caller<prePermit.background-30&&prePermit.dj<prePermit.background-30,'Audio de llamada antes de permiso');
+  const cSrc=ctx.createMediaStreamSource(callerRemote),dSrc=ctx.createMediaStreamSource(dj.stream),cGain=ctx.createGain(),dGain=ctx.createGain();
+  cGain.gain.value=.45;dGain.gain.value=.45;cSrc.connect(cGain).connect(master);dSrc.connect(dGain).connect(master);
+  const onAir=await measure(ctx,masterAnalyser),returnMix=await measure(ctx,callerAnalyser);
+  assert(Math.abs(onAir.background-before.background)<3,'Cambio de volumen fondo en llamada');assert(onAir.caller>-50&&onAir.dj>-50,'Falta caller o DJ en mezcla de QA');
+  assert(returnMix.dj>-50&&returnMix.caller<returnMix.dj-25&&returnMix.background<returnMix.dj-25,'Retorno contiene caller o fondo');
+  cSrc.disconnect();cGain.disconnect();dSrc.disconnect();dGain.disconnect();
+  const after=await measure(ctx,masterAnalyser);
+  assert(Math.abs(after.background-before.background)<3,'Fondo alterado al colgar');assert(after.caller<after.background-30&&after.dj<after.background-30,'Rastro caller o DJ tras fin');
+  out.dataset.state='pass';out.textContent=JSON.stringify({result:'PASS',scope:'RTP P2P real solo en navegador local; no TURN, no aplicación ni señal pública',pair,packets:{dj:await inboundPackets(djPc),caller:await inboundPackets(callerPc)},dBFS:{before,prePermit,onAir,returnMix,after},checks:['sin mezcla antes de permiso','RTP bidireccional','caller + DJ al master sintético','fondo inalterado','retorno solo DJ, sin caller propio','retirada audio al colgar'],network:'host only, no STUN/TURN, sin credenciales'},null,2);
+ }catch(e){out.dataset.state='fail';out.textContent=JSON.stringify({result:'FAIL',reason:String(e?.message||e),scope:'loopback aislado'},null,2)}
+ finally{for(const p of [djPc,callerPc])try{p?.close()}catch{}for(const x of [music,dj,caller]){try{x?.src.stop();x?.stream.getTracks().forEach(t=>t.stop())}catch{}}try{await ctx?.close()}catch{}run.disabled=false;}
+});
+</script></html>

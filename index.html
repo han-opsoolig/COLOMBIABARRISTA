@@ -15,6 +15,7 @@
     <script defer src="./radio/config.js"></script>
     <script defer src="./tribuna.js?v=radio-retry-1"></script>
     <link rel="stylesheet" href="./cb-member-radio.css">
+    <link rel="stylesheet" href="./cb-chat-radio.css">
     <script defer src="./cb-member-radio.js"></script>
 <link rel="canonical" href="https://colombiabarrista.com.co/">
 <meta property="og:type" content="website">
@@ -406,8 +407,7 @@
                         <p id="trib-account-status" role="status"></p>
                     </div>
                         </div>
-                        <a href="#member-tribuna" data-cb-member-target="member-tribuna">Abrir radio</a>
-                        <a href="#member-chat" data-cb-member-target="member-chat">Chat</a>
+                        <a href="#member-tribuna" data-cb-member-target="member-tribuna">Abrir chat y radio</a>
                     </section>
                     <div class="cb-member-hero">
                         <div><p class="cb-member-eyebrow">Bienvenido a tu comunidad</p><h3 id="cb-member-title" tabindex="-1">Mi Colombia <em>Barrista</em></h3><p>Tu pasión tiene un lugar. Explora el fútbol colombiano, nuestra memoria y los servicios de tu cuenta.</p><p class="cb-member-user"><img id="cb-member-avatar-preview" width="44" height="44" alt="" hidden><span id="cb-member-display-name"></span></p><p id="cb-member-summary" class="cb-member-summary"></p></div>
@@ -529,8 +529,8 @@
                     </details>
                 </section>
                 <nav class="cb-role-links" aria-label="Accesos de tu cuenta">
-                    <a class="cb-action" id="account-tribuna-link" href="#member-tribuna" hidden>Radio</a>
-                    <a class="cb-action" id="account-chat-link" href="#member-chat" hidden>Chat de miembros</a>
+                    <a class="cb-action" id="account-tribuna-link" href="#member-tribuna" hidden>Chat y radio</a>
+                    <a class="cb-action" id="account-chat-link" href="#member-tribuna" hidden>Chat de miembros</a>
                     <a class="cb-action" id="account-dj-link" href="#cabina-dj" hidden>Ir a mi cabina DJ</a>
                     <a class="cb-action" id="account-admin-link" href="#panel-admin" hidden>Administración</a>
                     <a class="cb-action" id="account-staff-link" href="#staff-dm" hidden>Mensajes privados</a>
@@ -721,96 +721,11 @@
     </section>
 
     <section id="member-tribuna" class="container" aria-labelledby="member-tribuna-title" hidden>
-        <h2 id="member-tribuna-title" tabindex="-1">Tu radio</h2>
-        <p><a href="/radio-gadget">Panel del gadget ESP32</a></p>
-        <section id="member-team-identity" aria-labelledby="member-team-name" hidden>
-            <figure id="member-team-figure" hidden>
-                <img id="member-team-art" width="384" height="384" decoding="async" alt="">
-            </figure>
-            <div class="cb-member-identity__copy">
-                <p class="cb-member-identity__kicker">Mi tribuna</p>
-                <h3 id="member-team-name"></h3>
-                <p class="cb-member-identity__label">Barra registrada</p>
-                <p id="member-team-group"></p>
-                <p id="member-team-note"></p>
-            </div>
-        </section>
-        <p id="radio-disabled-tip" hidden>Puedes activar la radio en <a href="#cb-member-radio-card">tu cuenta de oyente</a>.</p>
-        <section id="radio-al-aire" class="trib-radio" aria-labelledby="trib-title" translate="no">
-            <div class="trib-pitch" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="trib-radio__body">
-                <div class="trib-radio__top">
-                    <p class="trib-radio__kicker">El Fútbol de la Vida <span aria-hidden="true">/</span> Radio</p>
-                    <p class="trib-radio__badge" id="trib-mode">Radio 24/7</p>
-                </div>
-                <h2 id="trib-title">Radio en vivo: <em>la cancha suena.</em></h2>
-                <p class="trib-radio__intro">Colombia Barrista Radio · Música de tribuna para miembros.</p>
-                <div class="trib-radio__track">
-                    <small>En la emisora</small>
-                    <p id="trib-track">Colombia Barrista Radio</p>
-                    <p id="trib-artist" hidden></p>
-                </div>
-                <audio id="trib-audio" preload="none" aria-hidden="true"></audio>
-                <div class="trib-radio__actions">
-                    <button class="trib-play" id="trib-play" type="button" aria-controls="trib-audio" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
-                    <a class="trib-link" href="#sessionPanel" id="trib-account-link">Mi cuenta <span aria-hidden="true">↓</span></a>
-                </div>
-                <p class="trib-radio__status" id="trib-status" role="status"></p>
-            </div>
-        </section>
-
-    </section>
-
-    <section id="cabina-dj" class="container cb-dj" hidden aria-labelledby="dj-title">
-        <header class="pro-dj-room-head">
-          <div class="cb-dj-brand-heading">
-            <img src="/cb-logo-oficial-340.webp" alt="" width="70" height="70" decoding="async">
-            <div class="cb-dj-brand-copy">
-              <p class="cb-kicker">Radio Barrista Nacional · Colombia Barrista</p>
-              <h2 id="dj-title" tabindex="-1">Cabina DJ</h2>
-              <p id="dj-station-status" role="status">Consultando el estado de la emisora…</p>
-            </div>
-          </div>
-          <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
-            <button type="button" class="cb-action" id="dj-cloud-open">Agregar canción a la nube</button><a class="cb-action" href="#dj-programar">Programar la emisora</a>
-            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a><a class="cb-action pro-dj-link--secondary" href="#dj-rehearsal">Mesa de mezclas</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat y moderación</a>
-          </nav>
-        </header>
-        <section class="panel" id="dj-programar" aria-labelledby="dj-programar-title">
-          <h3 id="dj-programar-title">Programar la emisora · AutoDJ</h3>
-          <p>La lista habilitada en AzuraCast define lo que sale al aire para todos. Los oyentes reciben la misma señal; no escogen canciones en esta web.</p>
-          <ol>
-            <li>En Multimedia, sube solo pistas autorizadas y asígnalas a una lista.</li>
-            <li>En Listas y horarios, confirma que la lista esté habilitada y programada para la franja que quieres cubrir.</li>
-            <li>Si estás transmitiendo por Web DJ y quieres descansar, desconecta tu sesión de locutor después de comprobar la rotación. AutoDJ retoma la señal si ya tiene una lista activa para ese horario.</li>
-          </ol>
-          <p>Necesitas una cuenta de AzuraCast con acceso a la emisora y permiso <strong>Manage Station Media</strong>. El rol DJ del sitio no concede ese permiso.</p>
-          <p class="pro-dj-room-nav">
-            <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
-            <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
-          </p>
-        </section>
-        <section class="panel" id="dj-en-vivo" aria-labelledby="dj-en-vivo-title">
-            <h3 id="dj-en-vivo-title">Salir en vivo · Web DJ</h3>
-            <p>Úsalo solo para locución en directo. Abrir Web DJ no inicia la transmisión: conéctate allí con tu cuenta de locutor de AzuraCast.</p>
-            <button class="cb-action pro-dj-link--secondary" id="dj-web-open" type="button">Cargar Web DJ</button>
-            <a href="https://radio.colombiabarrista.com.co/public/colombiabarrista/dj" target="_blank" rel="noopener noreferrer">Abrir Web DJ en otra pestaña</a>
-            <div id="dj-web-frame"></div>
-        </section>
-        <details id="dj-rehearsal">
-          <summary><span>Ensayo local opcional</span><span class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
-          <p>Los archivos que abres aquí suenan solo en tu equipo. Este ensayo no programa ni alimenta la señal de la emisora.</p>
-          <div id="dj-rehearsal-mount" aria-label="Consola de ensayo de dos decks"></div>
-          <details id="dj-cloud-library" data-enabled="0" data-upload-enabled="0" class="pro-dj-cloud" hidden>
-            <summary>Agregar canción a la nube · Biblioteca privada A/B</summary>
-            <div id="dj-cloud-mount"></div>
-          </details>
-        </details>
-        <p><a href="#chat-en-vivo" class="cb-action pro-dj-link--secondary">Moderar el chat de la tribuna</a></p>
-    </section>
-    <div id="member-chat" class="container" hidden role="region" aria-labelledby="cb-chat-title">
+        <header class="cb-radio-lounge-head"><button id="cb-radio-call" type="button" class="cb-member-service-icon cb-call-logo" data-call-enabled="0" disabled aria-label="Llamar al DJ en vivo"><img src="/cb-logo-oficial-340.webp" width="64" height="64" alt="" decoding="async"></button><div><p class="cb-radio-lounge-kicker">COLOMBIA BARRISTA · CONECTADOS POR EL FÚTBOL</p><h2 id="member-tribuna-title" tabindex="-1">Radio Barrista · La tribuna</h2><p>Participa en el chat sin dejar de escuchar.</p></div><a href="#cb-member-home" class="cb-radio-lounge-back">Mi cuenta</a></header>
+        <section id="cb-call-controls" aria-label="Llamada al DJ"><label class="cb-preference"><input id="cb-call-consent" type="checkbox"> Quiero hablar con el DJ y autorizo que mi voz se emita al público si acepta.</label><p id="cb-call-status" role="status" aria-live="polite">Llamadas no habilitadas.</p><p>Para evitar retorno acústico, usa audífonos. El retorno digital contiene solo la voz del DJ.</p><button id="cb-call-connect" type="button" disabled>Conectar micrófono</button><button id="cb-call-hear" type="button" disabled>Escuchar retorno del DJ</button><button id="cb-call-end" type="button" disabled>Cancelar / colgar</button></section>
+<div id="member-chat" class="cb-chat-room" hidden role="region" aria-labelledby="cb-chat-title">
         <div id="listener-chat-slot">
-        <section class="cb-chat" id="chat-en-vivo" aria-labelledby="cb-chat-title">
+        <section class="cb-chat" id="chat-en-vivo" data-chat-controls-enabled="0" data-greetings-enabled="0" aria-labelledby="cb-chat-title">
             <p class="cb-chat-kicker">La tribuna · Conversación</p>
             <h2 id="cb-chat-title">Chat en vivo</h2>
             <p>Comenta lo que suena con respeto. Los miembros conectados ven tus mensajes con un alias. No compartas datos personales.</p>
@@ -840,6 +755,75 @@
         </div>
     </div>
 
+        <div id="radio-disabled-tip" class="cb-radio-optin" hidden><strong>Activa Radio Barrista en tu cuenta</strong><p>No empieza automáticamente. Tú decides cuándo escuchar.</p><button class="cb-action" id="radio-inline-enable" type="button">Activar radio aquí</button><p id="radio-inline-preference-status" role="status"></p></div>
+        <section id="radio-al-aire" class="trib-radio" aria-labelledby="trib-title" translate="no">
+            <div class="trib-pitch" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="trib-radio__body">
+                <div class="trib-radio__top">
+                    <p class="trib-radio__kicker">El Fútbol de la Vida <span aria-hidden="true">/</span> Radio</p>
+                    <p class="trib-radio__badge" id="trib-mode">Radio 24/7</p>
+                </div>
+                <h2 id="trib-title">Radio en vivo: <em>la cancha suena.</em></h2>
+                <p class="trib-radio__intro">Colombia Barrista Radio · Música de tribuna para miembros.</p>
+                <div class="trib-radio__track">
+                    <small>En la emisora</small>
+                    <p id="trib-track">Colombia Barrista Radio</p>
+                    <p id="trib-artist" hidden></p>
+                </div>
+                <audio id="trib-audio" preload="none" aria-hidden="true"></audio>
+                <div class="trib-radio__actions">
+                    <button class="trib-play" id="trib-play" type="button" aria-controls="trib-audio" hidden><span aria-hidden="true" id="trib-icon">▶</span><span id="trib-button-label">Escuchar en vivo</span></button>
+                    <a class="trib-link" href="#sessionPanel" id="trib-account-link">Mi cuenta <span aria-hidden="true">↓</span></a>
+                </div>
+                <p class="trib-radio__status" id="trib-status" role="status"></p>
+            </div>
+        </section>
+
+
+        <p><a href="/radio-gadget">Panel del gadget ESP32</a></p>
+        <section id="member-team-identity" aria-labelledby="member-team-name" hidden>
+            <figure id="member-team-figure" hidden>
+                <img id="member-team-art" width="384" height="384" decoding="async" alt="">
+            </figure>
+            <div class="cb-member-identity__copy">
+                <p class="cb-member-identity__kicker">Mi tribuna</p>
+                <h3 id="member-team-name"></h3>
+                <p class="cb-member-identity__label">Barra registrada</p>
+                <p id="member-team-group"></p>
+                <p id="member-team-note"></p>
+            </div>
+        </section>
+
+    </section>
+
+    <section id="cabina-dj" class="container cb-dj" hidden aria-labelledby="dj-title">
+        <header class="pro-dj-room-head">
+          <div class="cb-dj-brand-heading">
+            <img src="/cb-logo-oficial-340.webp" alt="" width="70" height="70" decoding="async">
+            <div class="cb-dj-brand-copy">
+              <p class="cb-kicker">Radio Barrista Nacional · Colombia Barrista</p>
+              <h2 id="dj-title" tabindex="-1">Cabina DJ</h2>
+              <p id="dj-station-status" role="status">Consultando el estado de la emisora…</p>
+            </div>
+          </div>
+          <nav class="pro-dj-room-nav" aria-label="Controles de la cabina">
+            <a class="cb-action" href="#dj-programar">Programar la emisora</a>
+            <a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Salir en vivo</a><a class="cb-action pro-dj-link--secondary" href="#dj-rehearsal">Mesa de mezclas</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat y moderación</a>
+          </nav>
+        </header>
+        <div id="dj-chat-slot" class="cb-dj-chat-slot"></div>
+        <section class="panel" id="dj-en-vivo" aria-labelledby="dj-en-vivo-title" data-live-enabled="0"><h3 id="dj-en-vivo-title">Control de emisión</h3><p id="dj-live-status" role="status" aria-live="polite">Estado de emisión sin confirmar.</p><label class="pro-dj-check"><input id="dj-live-rights" type="checkbox"> Confirmo que todo audio que emitiré tiene derechos de difusión autorizados.</label><div class="pro-dj-actions"><button class="cb-action" id="dj-live-start" type="button" disabled>Salir al aire</button><button class="cb-action pro-dj-link--secondary" id="dj-live-stop" type="button" disabled>Detener emisión (seguridad)</button><button id="dj-activate-auto" type="button" class="cb-action" disabled>Volver a AutoDJ</button></div><p class="pro-dj-note">La conexión usa tu misma sesión. No se muestra EN VIVO hasta recibir confirmación del servidor.</p><p class="pro-dj-note">El DJ usa únicamente su sesión de Colombia Barrista. Si la emisión no está habilitada, continúa en ensayo sin abrir otra cuenta ni otro panel.</p></section>
+        <details id="dj-rehearsal" open>
+          <summary><span>Mesa Colombia Barrista · PRO</span><span id="dj-live-badge" class="pro-dj-badge">NO ESTÁ AL AIRE</span></summary>
+          <p>Mezcla pistas autorizadas, micrófono y efectos. El bus principal solo se transmite después de confirmación.</p>
+          <details id="dj-cloud-library" data-enabled="0" data-upload-enabled="0" class="pro-dj-cloud" hidden>
+            <summary>Agregar canción a la nube · Biblioteca privada A/B</summary>
+            <div id="dj-cloud-mount"></div>
+          </details>
+          <div id="dj-rehearsal-mount" aria-label="Mesa DJ de dos decks"></div>
+        </details>
+        <p><a href="#chat-en-vivo" class="cb-action pro-dj-link--secondary">Moderar el chat de la tribuna</a></p>
+    </section>
     <section class="container cb-staff" id="staff-dm" hidden aria-labelledby="dm-title">
         <h2 id="dm-title" tabindex="-1">Mensajes privados de la emisora</h2>
         <p>Solo pueden ver cada conversación sus dos participantes. No envíes contraseñas ni datos sensibles.</p>
@@ -879,7 +863,7 @@
 <section class="cb-admin-station" aria-labelledby="admin-programar-title">
   <h3 id="admin-programar-title">Programar la emisora · AutoDJ</h3>
   <p>La señal pública sale de la lista habilitada en AzuraCast. Para cargar pistas o cambiar horarios necesitas permiso <strong>Manage Station Media</strong> en esa emisora; ser administrador del sitio no concede acceso en AzuraCast.</p>
-  <p class="pro-dj-room-nav">
+  <p class="pro-dj-room-nav" data-cb-azura-fallback hidden>
     <a class="cb-action" href="https://radio.colombiabarrista.com.co/station/1/playlists" target="_blank" rel="noopener noreferrer">Programar AutoDJ (nueva pestaña)</a>
     <a class="cb-action pro-dj-link--secondary" href="https://radio.colombiabarrista.com.co/station/1/files" target="_blank" rel="noopener noreferrer">Abrir Multimedia (nueva pestaña)</a>
   </p>
@@ -890,7 +874,7 @@
     <div><dt>Estado de la emisión</dt><dd id="admin-station-mode" role="status">Sin consultar</dd></div>
     <div><dt>Conexiones de escucha simultáneas</dt><dd id="admin-station-listeners" class="cb-admin-station__count">No disponible</dd></div>
   </dl>
-  <p>Conteo agregado informado por AzuraCast. No equivale a personas únicas ni a cuentas registradas.</p>
+  <p>Conteo agregado informado por la emisora. No equivale a personas únicas ni a cuentas registradas.</p>
   <p id="admin-station-checked" hidden>Última consulta: <time id="admin-station-time"></time> (hora de Bogotá).</p>
 </section>
 <section id="weekly-away-admin" class="cb-team-route cb-weekly" hidden></section>
@@ -959,9 +943,9 @@
             </form>
             <details><summary>Ver métricas en los servicios conectados</summary>
             <ul>
+                <li data-cb-azura-fallback hidden><a href="https://radio.colombiabarrista.com.co/dashboard" target="_blank" rel="noopener noreferrer">AzuraCast · audiencia y estado de la emisora</a></li>
                 <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare · tráfico y rendimiento del sitio</a></li>
                 <li><a href="https://search.google.com/search-console?resource_id=sc-domain%3Acolombiabarrista.com.co" target="_blank" rel="noopener noreferrer">Search Console · impresiones y clics de Google</a></li>
-                <li><a href="https://radio.colombiabarrista.com.co/dashboard" target="_blank" rel="noopener noreferrer">AzuraCast · audiencia y estado de la emisora</a></li>
             </ul><p>Estos paneles conservan su propio inicio de sesión. Sus cifras no se suman a las de registro y conversación.</p>
         </details>
         <p id="admin-status" role="status"></p>
@@ -971,12 +955,15 @@
     <template id="dj-template">
       <div class="pro-dj">
         <header class="pro-dj-console-head">
-          <div><p class="pro-dj-kicker">ESTUDIO LOCAL / 2 DECKS · NO ESTÁ AL AIRE</p><h3>Mesa Colombia Barrista · PRO</h3></div>
-          <button class="cb-action" id="enable" type="button">Activar audio</button>
+          <div><p class="pro-dj-kicker">ESTUDIO / 2 DECKS · MESA ÚNICA</p><h3>Mesa Colombia Barrista · PRO</h3></div>
+          <button class="cb-action" id="enable" type="button">Activar audio</button><button id="dj-add-cloud" type="button" class="cb-action" disabled>Agregar canción a la nube</button><button id="dj-autodj-open" class="cb-action" type="button" disabled>AutoDJ · elegir canciones</button><button id="dj-mode-toggle" type="button" role="switch" aria-checked="false" aria-label="AutoDJ activado" disabled>AutoDJ sin confirmar</button><span id="dj-live-ball" class="cb-dj-live-ball" data-live="0" role="status" aria-live="polite" aria-atomic="true"><span class="cb-dj-live-ball-disc"><img src="/cb-logo-oficial-340.webp" alt="" width="48" height="48" decoding="async"></span><span id="dj-live-ball-text">Sin emisión propia confirmada</span></span>
         </header>
+        <section class="panel" id="dj-programar" data-autodj-enabled="0" aria-labelledby="dj-programar-title"><h3 id="dj-programar-title">AutoDJ · programación</h3><div id="dj-autodj-editor" hidden><label for="dj-autodj-search">Buscar pistas aprobadas</label><input id="dj-autodj-search" type="search" maxlength="120"><label for="dj-autodj-available">Biblioteca aprobada</label><select id="dj-autodj-available"></select><button id="dj-autodj-add" type="button">Añadir a la lista</button><h4>Orden de reproducción</h4><ol id="dj-autodj-order" aria-label="Lista de reproducción ordenada"></ol><button id="dj-autodj-reload" type="button">Recargar lista guardada</button><button id="dj-autodj-done" class="cb-action" type="button" disabled>Terminado · guardar lista</button></div><p id="dj-program-status" role="status" aria-live="polite">Programación AutoDJ no habilitada.</p><p class="pro-dj-note">Selecciona las canciones de la biblioteca de la emisora cuando el servicio de programación esté disponible. No necesitas acceso administrativo a AzuraCast. Guardar una lista no inicia la transmisión.</p></section>
+        <section id="dj-call-panel" class="panel" data-call-enabled="0"><h3>Llamada en vivo de oyentes</h3><label><input id="dj-call-consent" type="checkbox"> Acepto activar mi voz y emitir la conversación al público.</label><p id="dj-call-status" role="status" aria-live="polite">Llamadas no habilitadas.</p><div class="pro-dj-actions"><button id="dj-call-accept" type="button" disabled>Aceptar y conectar micrófono</button><button id="dj-call-reject" type="button" disabled>Rechazar</button><button id="dj-call-end" type="button" disabled>Colgar</button></div><label>Nivel del oyente<input id="dj-call-remote-level" type="range" min="0" max="100" value="65"></label><label>Nivel de mi voz en emisión<input id="dj-call-mic-level" type="range" min="0" max="100" value="65"></label><label><input id="dj-call-duck" type="checkbox"> Bajar música durante llamada</label><p class="pro-dj-note">Retorno privado: el oyente escucha exclusivamente tu micrófono, no la mezcla de radio.</p></section>
+        <section id="dj-gadget-greetings" data-gadget-enabled="0" class="panel cb-gadget-tv" aria-labelledby="gadget-queue-title"><h3 id="gadget-queue-title">Bandeja de saludos · oyentes y dispositivos · máximo 1000</h3><p class="pro-dj-note">Oyentes web hasta 60 s y gadgets hasta 20 s. Un saludo pendiente por oyente, verificado servidor. Preescucha en audífonos, revisa y asigna a uno de cinco pads. Nunca se transmite automáticamente.</p><p id="gadget-queue-status" role="status" aria-live="polite">Recepción de dispositivos aún no habilitada.</p><div class="pro-dj-actions"><button id="gadget-queue-refresh" type="button" disabled>Actualizar bandeja</button><button id="gadget-queue-first" type="button" disabled>Primera página</button><button id="gadget-queue-next" type="button" disabled>Siguiente</button><label>Nivel preview<input id="gadget-preview-level" type="range" min="0" max="80" value="55"></label><button id="gadget-preview-stop" type="button" disabled>Detener preescucha</button></div><ol id="gadget-queue-list" aria-label="Saludo por dispositivo"></ol><h4>Cinco pads de saludos</h4><ol id="gadget-queue-pads" class="cb-gadget-pads" aria-label="Cinco espacios de saludos"></ol><div class="pro-dj-actions"><button id="gadget-speech-stop" type="button" disabled>Detener saludo al aire</button><button id="gadget-queue-clear" type="button" disabled>Vaciar cinco pads</button></div></section>
         <p id="message" class="pro-dj-status" role="status"></p>
-        <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Web DJ · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
-        <p id="dj-console-station" class="pro-dj-note">Estado de señal no confirmado.</p><p class="pro-dj-note">Las acciones al aire y AutoDJ conservan los permisos de AzuraCast. Esta mesa es de mezcla local: no inicia transmisión.</p>
+        <nav class="pro-dj-actions pro-dj-desk-nav" aria-label="Acciones del DJ"><a class="cb-action pro-dj-link--secondary" href="#dj-programar">AutoDJ · programar</a><a class="cb-action pro-dj-link--secondary" href="#dj-en-vivo">Emisión · salir al aire</a><a class="cb-action pro-dj-link--secondary" href="#chat-en-vivo">Chat · moderar</a><a class="cb-action pro-dj-link--secondary" href="#staff-dm">Mensajes DJ / administración</a></nav>
+        <p id="dj-console-station" class="pro-dj-note">Estado de señal no confirmado.</p><p class="pro-dj-note">La mesa se escucha localmente hasta confirmar la conexión de emisión. Las listas de ensayo no modifican AutoDJ.</p>
         <div class="mix pro-dj-decks" aria-label="Dos decks y mezclador">
           <section class="panel deck pro-dj-deck" id="deckA" aria-label="Deck A"></section>
           <section class="panel mixer pro-dj-mixer" aria-labelledby="pro-dj-mixer-title">
@@ -998,31 +985,32 @@
             </fieldset>
             <fieldset class="pro-dj-monitor">
               <legend>Salidas y CUE</legend>
-              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button></div>
-              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label>
+              <div class="pro-dj-actions"><button id="program-output" type="button">Salida principal</button><button id="cue-output" type="button">Salida de preescucha</button><button id="split-output" type="button">Audífonos: A izquierda / B derecha</button><button id="split-system" type="button">Usar audífonos del sistema (Windows)</button><button id="split-stop" type="button" disabled>Salir de modo separado</button><button id="program-restore" type="button" disabled>Restaurar monitor del sistema</button></div>
+              <label for="cue-level">Nivel de preescucha<input id="cue-level" type="range" min="0" max="100" value="65"></label><label for="split-mode">Modo de audífonos<select id="split-mode" disabled><option value="ab">A izquierda / B derecha</option><option value="program-b">Programa izquierda / B derecha</option><option value="a-program">A izquierda / programa derecha</option><option value="mono-a">Solo A en ambos oídos (mono)</option><option value="mono-b">Solo B en ambos oídos (mono)</option></select></label><label for="split-a-level"><span id="split-left-label">Izquierda · A</span><input id="split-a-level" type="range" min="0" max="100" value="75" disabled></label><label for="split-b-level"><span id="split-right-label">Derecha · B</span><input id="split-b-level" type="range" min="0" max="100" value="75" disabled></label><small>Si el dispositivo solo admite mono, selecciona un plato: no es posible separar dos señales físicamente. Desactiva audio mono del sistema para separar A y B.</small>
               <p id="output-status" role="status"></p>
-              <p class="pro-dj-note">Usa audífonos. Las salidas separadas dependen del dispositivo y del navegador.</p>
+              <p class="pro-dj-note">Usa audífonos estéreo. CUE escucha la mezcla seleccionada. Modo separado: A izquierda y B derecha antes del fader. Con una sola salida elegida se silencia el monitor principal del equipo sin cambiar emisión/grabación. Si no puedes escoger la salida, conecta y selecciona tus audífonos en Windows y usa «audífonos del sistema». Verifica físicamente ambos oídos.</p>
             </fieldset>
           </section>
           <section class="panel deck pro-dj-deck" id="deckB" aria-label="Deck B"></section>
         </div>
         <section class="panel pro-dj-instruments" aria-labelledby="pro-dj-instruments-title">
-          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">INSTRUMENTOS ORIGINALES / ENSAYO</p><h3 id="pro-dj-instruments-title">Pads, teclado y muestras</h3></div><label>Nivel de instrumentos<input id="instrument-level" type="range" min="0" max="100" value="38"></label></div>
+          <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">INSTRUMENTOS ORIGINALES / EFECTOS</p><h3 id="pro-dj-instruments-title">Pads, teclado y muestras</h3></div><label>Nivel de instrumentos<input id="instrument-level" type="range" min="0" max="100" value="38"></label></div>
           <div class="pro-dj-pads" aria-label="Pads de percusión"><button type="button" data-pad="kick">Bombo</button><button type="button" data-pad="snare">Caja</button><button type="button" data-pad="hat">Hi-hat</button><button type="button" data-pad="tom">Tom</button></div>
           <div id="dj-keys" class="pro-dj-keys" role="group" aria-label="Teclado virtual de una octava"></div>
           <p class="pro-dj-note">Toca una nota o un pad. Sonidos aislados sintetizados, sin melodías precargadas.</p>
           <div class="pro-dj-actions"><label>Tu muestra A, máx. 10s / 2 MiB<input id="sample-a" type="file" accept="audio/*"></label><button id="sample-play-a" type="button" disabled>Disparar muestra A</button><label>Tu muestra B, máx. 10s / 2 MiB<input id="sample-b" type="file" accept="audio/*"></label><button id="sample-play-b" type="button" disabled>Disparar muestra B</button></div>
+          <div class="pro-dj-actions"><label>Banco de saludos y efectos · Pad A<select id="sample-cloud-a" disabled></select></label><button id="sample-cloud-load-a" type="button" disabled>Asignar al pad A</button><button id="sample-cloud-save-a" type="button" disabled>Guardar efecto A en nube</button><label>Banco de saludos y efectos · Pad B<select id="sample-cloud-b" disabled></select></label><button id="sample-cloud-load-b" type="button" disabled>Asignar al pad B</button><button id="sample-cloud-save-b" type="button" disabled>Guardar efecto B en nube</button><label>Efecto sintetizado original<select id="fx-original"><option value="kick">Bombo</option><option value="snare">Caja</option><option value="hat">Hi-hat</option><option value="tom">Tom</option></select></label><button id="fx-original-save" type="button" disabled>Guardar efecto original en nube</button></div><div class="pro-dj-actions"><label>Banco saludo completo (≤60 s)<select id="greeting-cloud" disabled></select></label><button id="greeting-cloud-load" type="button" disabled>Cargar saludo completo</button><button id="greeting-play" type="button" disabled>Disparar saludo</button><button id="greeting-stop" type="button" disabled>Detener saludo</button><label>Nivel del saludo<input id="greeting-level" type="range" min="0" max="100" value="60"></label></div><p class="pro-dj-note">Saludo hasta 60 s; pads hasta 10 s. Los archivos guardados atraviesan revisión antes de aparecer en el banco. Solo material con autorización de emisión vigente suena al aire.</p>
         </section>
         <section class="panel pro-dj-rec" aria-labelledby="pro-dj-rec-title">
           <h3 id="pro-dj-rec-title">Grabación privada de mezcla local</h3><p class="pro-dj-note">Solo bus master de esta cabina. Micrófono desactivado mientras se graba. Máximo 10 minutos; no se sube ni transmite.</p>
           <div class="pro-dj-actions"><button id="record-start" type="button">Iniciar grabación</button><button id="record-stop" type="button" disabled>Detener grabación</button><button id="record-download" type="button" disabled>Descargar grabación</button><output id="record-clock">0:00</output></div><p id="record-status" role="status">Sin grabación.</p>
         </section>
         <section class="panel pro-dj-voice" aria-labelledby="pro-dj-voice-title">
-          <h3 id="pro-dj-voice-title">Micrófono de ensayo</h3>
+          <h3 id="pro-dj-voice-title">Micrófono</h3>
           <div class="pro-dj-actions"><button id="mic" type="button">Activar micrófono</button> <button id="mute" type="button" disabled>Hablar</button></div>
           <label for="micgain">Nivel de voz<input id="micgain" type="range" min="0" max="100" value="70"></label>
           <label class="pro-dj-check"><input id="duck" type="checkbox" checked> Bajar música al hablar</label>
-          <fieldset><legend>Grabar saludo propio · voz local</legend><p class="pro-dj-note">Activa el micrófono con consentimiento; durante la grabación la voz no se envía al master. Detener libera el micrófono. Máximo 60 segundos.</p><div class="pro-dj-actions"><button id="voice-record" type="button" disabled>Grabar voz</button><button id="voice-stop" type="button" disabled>Detener voz</button><button id="voice-download" type="button" disabled>Descargar voz</button><button id="voice-to-pad" type="button" disabled>Usar saludo corto en muestra A</button></div><audio id="voice-preview" controls preload="none"></audio><p id="voice-record-status" role="status">Sin grabación de voz.</p></fieldset>
+          <fieldset><legend>Grabar saludo propio · voz local</legend><p class="pro-dj-note">Activa el micrófono con consentimiento; durante la grabación la voz no se envía al master. Detener libera el micrófono. Máximo 60 segundos.</p><div class="pro-dj-actions"><button id="voice-record" type="button" disabled>Grabar voz</button><button id="voice-stop" type="button" disabled>Detener voz</button><button id="voice-download" type="button" disabled>Descargar voz</button><button id="voice-to-pad" type="button" disabled>Usar saludo corto en muestra A</button><button id="voice-cloud-save" type="button" disabled>Guardar saludo en nube</button></div><audio id="voice-preview" controls preload="none"></audio><p id="voice-record-status" role="status">Sin grabación de voz.</p></fieldset>
         </section>
         <section class="panel pro-dj-library" aria-labelledby="pro-dj-library-title">
           <div class="pro-dj-console-head"><div><p class="pro-dj-kicker">PISTAS / LISTAS PRIVADAS</p><h3 id="pro-dj-library-title">Biblioteca de ensayo</h3></div></div>
@@ -1062,9 +1050,13 @@
 
     <!-- FUNCIONALIDAD DE LA PORTADA -->
     <script src="./dj-pro-engine.js"></script>
+    <script src="./dj-wav.js"></script>
     <script src="./cb-stadium-spectrum.js"></script>
-    <script src="./cabina.js"></script>
-    <script src="./dj-cloud-panel.js?v=cb08-d7prod-20261230"></script>
+    <script src="./cabina.js?v=cb08-integral-20261230"></script>
+    <script src="./dj-cloud-panel.js?v=cb08-d7qa-20261230"></script>
+    <script src="./dj-live-panel.js"></script>
+    <script src="./dj-autodj-panel.js"></script>
+    <script src="./dj-gadget-greetings.js"></script>
     <script src="./live-chat.js"></script>
     <script src="./access-panels.js"></script>
     <script src="./admin-station.js"></script>
@@ -1078,7 +1070,9 @@
     <script src="./cards-profile.js"></script>
     <!-- Módulos editoriales y patrocinio reservados hasta validación de servicios en producción. -->
     <script src="./cb-member-home.js"></script>
-    <script src="./script.js?v=cb08-d7prod-20261230"></script>
+    <script src="./cb-chat-greetings.js"></script>
+    <script src="./cb-radio-call.js"></script>
+    <script src="./script.js"></script>
 </body>
 </html>
 

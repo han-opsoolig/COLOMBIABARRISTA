@@ -1,0 +1,106 @@
+diff --git a/admin-station.js b/admin-station.js
+index 2f360d9..3b58e3b 100644
+--- a/admin-station.js
++++ b/admin-station.js
+@@ -1,7 +1,7 @@
+ /* Admin-only widget; never sends account data to the station. */
+ (() => {
+  'use strict';
+- const URL='https://radio.colombiabarrista.com.co/api/nowplaying/colombiabarrista';
++ const URL='https://radio.colombiabarrista.com.co/estado.json';
+  const POLL_MS=25000,TIMEOUT_MS=6500;
+  const $=id=>document.getElementById('admin-station-'+id);
+  const panel=document.getElementById('panel-admin'),mode=$('mode'),count=$('listeners'),checked=$('checked'),time=$('time');
+@@ -26,7 +26,7 @@
+   const entry={controller:new AbortController(),deadline:null};request=entry;
+   entry.deadline=setTimeout(()=>entry.controller.abort(),TIMEOUT_MS);
+   try{
+-   const res=await fetch(URL,{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:entry.controller.signal});
++   const res=await fetch(URL,{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:entry.controller.signal});
+    if(!res.ok)throw new Error('Station unavailable');
+    const data=await res.json();
+    if(request!==entry||!active())return;
+diff --git a/radio/config.js b/radio/config.js
+index c76b6dc..161b760 100644
+--- a/radio/config.js
++++ b/radio/config.js
+@@ -1,5 +1,5 @@
+ window.RADIO_CONFIG = Object.freeze({
+-  liveUrl: 'https://radio.colombiabarrista.com.co/listen/colombiabarrista/radio.mp3',
+-  statusUrl: 'https://radio.colombiabarrista.com.co/api/nowplaying/colombiabarrista',
++  liveUrl: 'https://radio.colombiabarrista.com.co/escuchar.mp3',
++  statusUrl: 'https://radio.colombiabarrista.com.co/estado.json',
+   demoUrl: 'intro.mp3'
+ });
+diff --git a/tribuna.js b/tribuna.js
+index 82c55a5..23247b2 100644
+--- a/tribuna.js
++++ b/tribuna.js
+@@ -7,10 +7,7 @@
+   const accountButton=$('trib-account-play'), accountStatus=$('trib-account-status');
+   const canPlay=()=>document.getElementById('member-tribuna')?.hidden===false && document.getElementById('radio-al-aire')?.hidden===false;
+   const canReadStation=()=>canPlay()||document.getElementById('cabina-dj')?.hidden===false;
+-  const icecastPublicMount='https://radio.colombiabarrista.com.co/listen/colombiabarrista/radio.mp3';
+-  const icecastStatusUrl='https://radio.colombiabarrista.com.co/radio/8000/status-json.xsl';
+   let wantsAudio=false, pending=false, countPending=false,callHold=null;
+-  let icecastCheckedAt=-Infinity, icecastTrack=null;
+   const safeText=(value,fallback='')=>typeof value==='string'&&value.trim()?value.trim().slice(0,180):fallback;
+   const titleOf=track=>safeText(track?.title,safeText(track?.text));
+   function renderTrack(track,fallback='Colombia Barrista Radio'){
+@@ -27,38 +24,6 @@
+     if(age < -60||age>windowSeconds||!titleOf(playing.song))return null;
+     return playing.song;
+   }
+-  function icecastTimestamp(value){
+-    if(typeof value!=='string')return NaN;
+-    const part=/^(\d{2})\/([A-Z][a-z]{2})\/(\d{4}):(\d{2}:\d{2}:\d{2}) ([+-]\d{4})$/.exec(value);
+-    if(!part)return NaN;
+-    return Date.parse(part[1]+' '+part[2]+' '+part[3]+' '+part[4]+' '+part[5]);
+-  }
+-  function freshIcecastTrack(track,now){
+-    const age=now-track?.updatedAt;
+-    // Icecast does not report duration; allow mixes, but never keep an old track indefinitely.
+-    return Number.isFinite(age)&&age>=-60000&&age<=20*60000?track:null;
+-  }
+-  async function readIcecastTrack(){
+-    if(cfg.liveUrl!==icecastPublicMount||!canPlay()||document.hidden)return null;
+-    const now=Date.now();
+-    if(now-icecastCheckedAt>=30000||now<icecastCheckedAt){
+-      icecastCheckedAt=now;
+-      const controller=new AbortController();
+-      const timer=setTimeout(()=>controller.abort(),3000);
+-      try{
+-        const response=await fetch(icecastStatusUrl,{
+-          cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal
+-        });
+-        if(!response.ok)throw Error('título no disponible');
+-        const source=(await response.json())?.icestats?.source;
+-        const match=(Array.isArray(source)?source:[source]).filter(item=>item?.listenurl===cfg.liveUrl);
+-        const title=match.length===1?safeText(match[0].title):'';
+-        icecastTrack=title?{title,updatedAt:icecastTimestamp(match[0].metadata_updated)}:null;
+-      }catch{icecastTrack=null;}
+-      finally{clearTimeout(timer);}
+-    }
+-    return freshIcecastTrack(icecastTrack,Date.now());
+-  }
+   const say=message=>{status.textContent=message;if(accountStatus)accountStatus.textContent=message;};
+   const setButton=(label,icon)=>{$('trib-button-label').textContent=label;$('trib-icon').textContent=icon;if(accountButton)accountButton.textContent=label;};
+   const retryDelays=[1000,3000,7000], waitLimit=15000, stableDelay=30000;
+@@ -161,7 +126,7 @@
+     try{
+       let data=null;
+       try{
+-        const r=await fetch(cfg.statusUrl,{cache:'no-store',credentials:'omit',signal:controller.signal});
++        const r=await fetch(cfg.statusUrl,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+         if(!r.ok)throw Error('estado no disponible');
+         const candidate=await r.json();
+         if(typeof candidate?.is_online==='boolean')data=candidate;
+@@ -188,7 +153,7 @@
+         renderTrack(null);
+         return;
+       }
+-      const track=freshTrack(data?.now_playing,Date.now()/1000)||await readIcecastTrack();
++      const track=data?.is_online===true?freshTrack(data?.now_playing,Date.now()/1000):null;
+       if(!canReadStation()||document.hidden)return;
+       renderTrack(track,'Tema sin confirmar');
+     }finally{pending=false;}
