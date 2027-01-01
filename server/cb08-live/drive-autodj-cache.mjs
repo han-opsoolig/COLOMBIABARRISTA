@@ -7,7 +7,10 @@ import {open,unlink} from 'node:fs/promises';
 import {dirname,join,isAbsolute} from 'node:path';
 
 const SHA=/^[a-f0-9]{64}$/;
-const ID=/^drv_[A-Za-z0-9_-]{43}$/;
+const DRIVE_ID=/^drv_[A-Za-z0-9_-]{43}$/;
+const UPLOAD_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ID={test:id=>DRIVE_ID.test(id)||UPLOAD_ID.test(id)};
+const canonicalSource=r=>DRIVE_ID.test(r.id)?(r.sourceKind===undefined||r.sourceKind==='drive')&&r.id==='drv_'+Buffer.from(r.sourceSha256,'hex').toString('base64url'):UPLOAD_ID.test(r.id)&&r.sourceKind==='upload'&&r.uploadId===r.id&&r.uploadReviewStatus==='approved_local_playback'&&r.ownerUid===r.uploadOwnerUid&&r.sourceSha256===r.uploadSha256&&r.sourceSize===r.uploadSize&&['mp3','wav'].includes(r.format);
 const FMT=new Set(['mp3','aac','m4a','wav','ogg','flac']);
 const TTL=30*60*1000, MAX_BYTES=64*1024*1024, MAX_TRACK=32*1024*1024, MAX_ENTRIES=8, MIN_FREE=64*1024*1024;
 const good=(x,s)=>{if(!x)throw Error(s);};
@@ -18,8 +21,8 @@ function privatePath(p,directory){
  const st=lstatSync(p);good(!st.isSymbolicLink()&&(directory?st.isDirectory():st.isFile())&&(st.mode&0o077)===0,'private_path_required');
  return st;
 }
-const sourceIdentity=(r,s,clock,allowed)=>Boolean(r&&ID.test(r.id||'')&&SHA.test(r.sourceSha256||'')&&r.id==='drv_'+Buffer.from(r.sourceSha256,'hex').toString('base64url')&&pos(r.sourceSize)&&r.sourceSize<=MAX_TRACK&&/^[0-9]+$/.test(r.version||'')&&FMT.has(r.format)&&r.status==='approved_broadcast'&&r.revokedAt==null&&r.allowLocalPlayback===true&&r.allowAutoDJ===true&&str(r.ownerUid)&&(r.ownerUid===s.uid||r.sharedWithDJ===true||s.isAdmin===true)&&r.rights?.composition===true&&r.rights?.recording===true&&r.rights?.internetRadioColombia===true&&str(r.rights.evidenceRef)&&r.rights.sourceSha256===r.sourceSha256&&Number.isSafeInteger(r.rights.validUntil)&&r.rights.validUntil>clock()&&allowed.has(r.sourceSha256));
-const sameSource=(a,b)=>a.id===b.id&&a.sourceSha256===b.sourceSha256&&a.sourceSize===b.sourceSize&&a.version===b.version&&a.format===b.format&&a.ownerUid===b.ownerUid;
+const sourceIdentity=(r,s,clock,allowed)=>Boolean(r&&ID.test(r.id||'')&&SHA.test(r.sourceSha256||'')&&canonicalSource(r)&&pos(r.sourceSize)&&r.sourceSize<=MAX_TRACK&&/^[0-9]+$/.test(r.version||'')&&FMT.has(r.format)&&r.status==='approved_broadcast'&&r.revokedAt==null&&r.allowLocalPlayback===true&&r.allowAutoDJ===true&&str(r.ownerUid)&&(r.sourceKind!=='upload'||r.ownerUid===s.uid)&&(r.ownerUid===s.uid||r.sharedWithDJ===true||s.isAdmin===true)&&r.rights?.composition===true&&r.rights?.recording===true&&r.rights?.internetRadioColombia===true&&str(r.rights.evidenceRef)&&r.rights.sourceSha256===r.sourceSha256&&Number.isSafeInteger(r.rights.validUntil)&&r.rights.validUntil>clock()&&allowed.has(r.sourceSha256));
+const sameSource=(a,b)=>a.id===b.id&&a.sourceSha256===b.sourceSha256&&a.sourceSize===b.sourceSize&&a.version===b.version&&a.format===b.format&&a.ownerUid===b.ownerUid&&a.sourceKind===b.sourceKind&&a.uploadId===b.uploadId&&a.uploadOwnerUid===b.uploadOwnerUid&&a.uploadSha256===b.uploadSha256&&a.uploadSize===b.uploadSize&&a.uploadReviewStatus===b.uploadReviewStatus;
 function auth(s){good(s?.isDJ===true&&s.sessionValid===true&&str(s.uid),'dj_session_required');}
 async function shaFile(p){
  const st=lstatSync(p);good(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&st.size<=MAX_TRACK&&(st.mode&0o077)===0,'cache_file_invalid');
