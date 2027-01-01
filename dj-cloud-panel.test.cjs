@@ -25,7 +25,8 @@ const window={};
 vm.runInNewContext(source,{window,AbortController,fetch:fetchFixture,document:{createElement:tag=>new Element(tag)}});
 const panel=window.CBDjCloud.mount(root,{client:{auth:{getSession:async()=>session()}},
  studio:{loadCloudBlob:(deck,track)=>loaded.push({deck,title:track.name,size:track.blob.size})},userId:'mock-dj'});
-const buttons=()=>root.children.find(e=>e.tag==='ul')?.children[0].children.filter(e=>e.tag==='button')??[];
+const findTag=(node,tag)=>node.tag===tag?node:node.children.map(x=>findTag(x,tag)).find(Boolean);
+const buttons=()=>findTag(root,'ul')?.children[0]?.children.filter(e=>e.tag==='button')??[];
 (async()=>{
  assert.equal(root.hidden,true); assert.equal(calls.length,0);
  panel.setAccess(true); await wait();
