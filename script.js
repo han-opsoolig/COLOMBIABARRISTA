@@ -199,6 +199,7 @@ function renderMemberClub(user,allowed) {
 }
 
 function clearRole(){
+    for(const node of document.querySelectorAll('[data-cb-azura-fallback]'))node.hidden=true;
     const old=listenerCall;listenerCall=null;try{old?.destroy();}catch{}
     window.CBMemberHome?.clear();
     renderMemberClub(null,false);
@@ -299,7 +300,7 @@ function openAccountView(id,force){
 // Legacy external access is production-only; no microphone iframe, token forwarding or automatic action.
 function showAzuraFallback(){
     const production=location.origin==='https://colombiabarrista.com.co'||location.origin==='https://www.colombiabarrista.com.co';
-    for(const node of document.querySelectorAll('[data-cb-azura-fallback]'))node.hidden=!production;
+    for(const node of document.querySelectorAll('[data-cb-azura-fallback]'))node.hidden=!(production&&canAdmin());
 }
 function placeLiveChat(){
     showAzuraFallback();
