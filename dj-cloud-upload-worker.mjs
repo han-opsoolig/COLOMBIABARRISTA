@@ -116,4 +116,4 @@ async function handleUpload(request,env,{fetchFn=fetch,db=uploadRpc(env,fetchFn)
   throw fail(405,'method_not_allowed');
  }catch(e){return response([400,401,403,404,405,409,413,415,422,429,503].includes(e.code)?e.code:503,typeof e.status==='string'&&/^[a-z_]+$/.test(e.status)?e.status:'unavailable');}
 }
-export {handleUpload,BASE,MAX,digest,fail};
+export {handleUpload,BASE,MAX,digest,fail,isMedia};
